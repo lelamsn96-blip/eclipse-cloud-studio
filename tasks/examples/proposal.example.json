@@ -1,0 +1,13 @@
+{
+  "proposal_version": "1.0",
+  "task_id": "STUDIO-020",
+  "repository": "lelamsn96-blip/eclipse-cloud-studio",
+  "base_branch": "main",
+  "working_branch": "agent/studio-020-docs",
+  "files": [
+    {"path": "docs/PROPOSAL_INTAKE.md", "change": "added"}
+  ],
+  "validation_evidence": [
+    {"command": "python -m unittest discover -s tests", "result": "Example evidence only; not independently verified."}
+  ]
+}
