@@ -34,9 +34,11 @@ jobs:
           test -s scripts/task_manager.py
           test -s scripts/agent_planner.py
           test -s scripts/task_contract.py
+          test -s scripts/contract_intake.py
           test -s tests/test_agent_planner.py
           test -s tests/test_task_manager.py
           test -s tests/test_task_contract.py
+          test -s tests/test_contract_intake.py
 
       - name: Run all unit tests
         run: python -m unittest discover -s tests -v
