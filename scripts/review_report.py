@@ -8,12 +8,12 @@ from pathlib import Path
 PROTECTED_PREFIXES = (".git/", ".github/workflows/")
 PROTECTED_EXACT = {"config/agent-provider.json", "tasks/execution-status.json"}
 SECRET_PATTERNS = [
-    re.compile(r"(?i)(api[_-]?key|access[_-]?token|client[_-]?secret|password)\\s*[:=]\\s*[^\\s]{8,}"),
+    re.compile(r"(?i)(api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[^\s]{8,}"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 ]
 
 def assess(changed_files, diff_text=""):
-    paths = sorted(set(p.replace("\\\\", "/") for p in changed_files if p))
+    paths = sorted(set(p.replace(chr(92), "/") for p in changed_files if p))
     protected = []
     findings = []
     for path in paths:
@@ -54,14 +54,14 @@ def main():
     paths = args.files.read_text(encoding="utf-8").splitlines()
     diff = args.diff.read_text(encoding="utf-8", errors="replace") if args.diff else ""
     report = assess(paths, diff)
-    args.json.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     lines = ["# Pull request review report", "", "**Decision: REVIEW REQUIRED**", "",
              "Automatic merge: **disabled**", "", "## Changed files"]
     lines += ["- " + p for p in report["changed_files"]] or ["- None detected"]
     lines += ["", "## Findings"] + (["- WARNING: " + x for x in report["findings"]] or ["- No static policy warnings detected."])
     lines += ["", "## Required human checks", "- Review the complete diff and test evidence.",
               "- Confirm no secrets or unrelated files were introduced.", "- Approve and merge manually only after review.", "", report["note"]]
-    args.markdown.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    args.markdown.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Review report written; decision=review_required")
     return 0
 
