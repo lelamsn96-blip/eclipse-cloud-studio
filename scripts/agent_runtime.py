@@ -6,8 +6,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from scripts.agent_planner import build_plan
-from scripts.task_contract import validate_contract
+try:
+    from scripts.agent_planner import build_plan
+    from scripts.task_contract import validate_contract
+except ModuleNotFoundError:
+    from agent_planner import build_plan
+    from task_contract import validate_contract
 
 EXPECTED_REPOSITORY = "lelamsn96-blip/eclipse-cloud-studio"
 MAX_PACKET_BYTES = 24000
