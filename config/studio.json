@@ -1,7 +1,7 @@
 {
   "studio_name": "ECLIPSE CLOUD STUDIO",
   "slug": "eclipse-cloud-studio",
-  "purpose": "Phone-first autonomous cloud workflow for Unreal Engine game development",
+  "purpose": "Phone-first control plane for Unreal Engine game-development work",
   "engine": {
     "name": "Unreal Engine",
     "major_version": 5,
@@ -11,7 +11,8 @@
   "constraints": {
     "budget_mode": "free_only",
     "mobile_first": true,
-    "autonomous_execution": true,
+    "autonomous_execution_target": true,
+    "execution_mode_current": "chat_assisted",
     "require_approval_for_paid_services": true,
     "require_approval_for_destructive_actions": true,
     "require_approval_for_public_release": true,
@@ -21,8 +22,9 @@
     "enabled": false,
     "provider": null,
     "runtime": null,
-    "credentials_source": "encrypted_environment_secret",
-    "max_retries_per_task": 2
+    "credentials_source": "not_configured",
+    "max_retries_per_task": 2,
+    "background_execution": false
   },
   "cloud_runner": {
     "enabled": false,
