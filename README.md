@@ -6,9 +6,9 @@ An independent, phone-first control plane for planning and coordinating Unreal E
 
 ## Current status
 
-**Foundation initialized — not yet an autonomous Unreal build service.**
+**Dashboard deployed and task orchestration validated — not yet an autonomous Unreal build service.**
 
-The repository currently contains the project charter, architecture, roadmap, task queue format, and a basic validation workflow. A real autonomous agent still needs an approved model/runtime connection and a cloud runner with Unreal Engine installed. A free, always-on GPU runner is not assumed to exist.
+The repository includes a live mobile dashboard, persistent task queue and manager, approval/retry controls, and passing GitHub Actions validation. The dashboard is published at https://lelamsn96-blip.github.io/eclipse-cloud-studio/. A real autonomous agent still needs an approved model/runtime connection and a cloud runner with Unreal Engine installed. A free, always-on GPU runner is not assumed to exist.
 
 ## Design goals
 
