@@ -13,6 +13,8 @@
     .hero,.card{background:linear-gradient(145deg,rgba(28,37,54,.97),rgba(18,24,36,.97));border:1px solid var(--line);border-radius:18px;padding:18px}.hero{margin-bottom:12px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.1em}h1{font-size:clamp(27px,7vw,42px);line-height:1.08;margin:8px 0;letter-spacing:-.04em}h2{font-size:17px;margin:0 0 13px}.sub{color:var(--muted);margin:0;max-width:700px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.btn,button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;border:0;border-radius:11px;padding:10px 14px;background:var(--accent);color:#0b1020;font:700 13px system-ui;text-decoration:none;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button:disabled{opacity:.55;cursor:wait}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.metric b{display:block;font-size:17px}.metric span{font-size:11px;color:var(--muted)}
     .section{margin-top:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{min-height:42px;min-width:0;flex:1;background:#0f1521;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}.task{border-top:1px solid var(--line);padding:12px 0}.task:first-child{border-top:0}.taskhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.task strong{font-size:14px}.task small{display:block;color:var(--muted);margin-top:3px}.status{color:var(--amber);text-transform:uppercase}.status.completed{color:var(--green)}.status.failed{color:var(--red)}.details{margin-top:9px;background:#101725;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--muted)}.details ul{padding-left:18px;margin:6px 0}.empty,.notice{padding:11px 12px;background:#211f1a;border-radius:9px;color:#e9d9b7;font-size:12px}.notice{margin-top:12px;border-left:3px solid var(--amber)}.rules .task{display:block}.muted{color:var(--muted);font-size:12px}footer{color:var(--muted);font-size:11px;margin-top:18px}
+
+    .contract-form{display:grid;gap:10px}.contract-form label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:700}.contract-form input,.contract-form textarea,.contract-form select{width:100%;min-height:42px;background:#0f1521;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit}.contract-form textarea{min-height:88px;resize:vertical}.contract-form .actions{margin-top:2px}.contract-preview{display:block;white-space:pre;overflow:auto;max-height:340px;background:#0b111c;border:1px solid var(--line);border-radius:10px;padding:12px;color:#d7e1f7;font:11px/1.5 ui-monospace,monospace}.hint{color:var(--muted);font-size:11px;margin:0}
     @media(min-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero,.card{padding:21px}}@media(max-width:420px){main{width:calc(100% - 18px)}.hero,.card{padding:14px}.taskhead{flex-direction:column}.status{align-self:flex-start}.actions .btn{flex:1}}
   </style>
 </head>
@@ -116,6 +118,48 @@
       refreshBtn.textContent = "↻ Refresh queue";
     }
   }
+
+  let generatedContract = null;
+  const byId = id => document.getElementById(id);
+  const pathDefaults = {
+    gameplay:["scripts/**","tests/**","docs/**"], assets:["tasks/**","docs/**"],
+    ui:["dashboard/**","tests/**","docs/**"], bugfix:["scripts/**","tests/**","dashboard/**","docs/**"],
+    docs:["docs/**","README.md","tasks/**"]
+  };
+  byId("contractCategory").addEventListener("change", () => {
+    const category = byId("contractCategory").value;
+    byId("contractPaths").value = pathDefaults[category].join("\\n");
+  });
+  byId("generateContract").addEventListener("click", () => {
+    const title = byId("contractTitle").value.trim();
+    const objective = byId("contractObjective").value.trim();
+    const paths = byId("contractPaths").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+    const criteria = byId("contractCriteria").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+    const protectedPath = p => p.startsWith("/") || p.includes("..") || p.startsWith(".git/") || p.startsWith(".github/workflows/") || p.includes("\\\\");
+    if (!title || !objective || !paths.length || !criteria.length) { byId("contractStatus").textContent = "Fill in the title, desired result, at least one allowed path, and one acceptance check."; return; }
+    if (paths.some(protectedPath) || new Set(paths).size !== paths.length) { byId("contractStatus").textContent = "Invalid scope: remove protected paths, '..', backslashes, and duplicate entries."; return; }
+    if (paths.length > 30 || criteria.length > 30) { byId("contractStatus").textContent = "Maximum 30 allowed paths and 30 acceptance checks."; return; }
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,36) || "task";
+    const stamp = Date.now();
+    generatedContract = {
+      contract_version:"1.0", task_id:"DRAFT-"+String(stamp).slice(-8), title, objective,
+      target:{repository:"lelamsn96-blip/eclipse-cloud-studio",base_branch:"main",working_branch:"agent/"+slug+"-"+String(stamp).slice(-5)},
+      scope:{allowed_paths:paths,excluded_paths:[".git/**",".github/workflows/**"]},
+      acceptance_criteria:criteria,
+      constraints:{budget_mode:"free_only",network_access:false,secrets_access:false,shell_commands:false,paid_services:false,destructive_actions:false,public_release:false}
+    };
+    const json = JSON.stringify(generatedContract,null,2);
+    byId("contractPreview").textContent = json;
+    byId("copyContract").disabled = false;
+    byId("openIssue").href = "https://github.com/lelamsn96-blip/eclipse-cloud-studio/issues/new?template=development-task.yml&title="+encodeURIComponent("[TASK] "+title);
+    byId("contractStatus").textContent = "Contract generated. Copy the JSON, then paste it into the issue form’s “Desired result” field. No task has been executed.";
+  });
+  byId("copyContract").addEventListener("click", async () => {
+    if (!generatedContract) return;
+    const json = JSON.stringify(generatedContract,null,2);
+    try { await navigator.clipboard.writeText(json); byId("contractStatus").textContent = "Contract JSON copied. Open the task issue form and paste it into “Desired result”."; }
+    catch (_) { byId("contractPreview").focus(); byId("contractStatus").textContent = "Clipboard access was blocked. Long-press the preview, select all, and copy it manually."; }
+  });
   document.getElementById("search").addEventListener("input", render);
   document.getElementById("filter").addEventListener("change", render);
   refreshBtn.addEventListener("click", loadQueue);
