@@ -1,0 +1,39 @@
+name: Pull request review gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  review-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out proposed revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Collect changed paths and diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" > /tmp/changed-files.txt
+          git diff --no-ext-diff --unified=0 "$BASE_SHA" "$HEAD_SHA" > /tmp/proposed.diff
+      - name: Generate review-only report
+        run: |
+          python scripts/review_report.py --files /tmp/changed-files.txt --diff /tmp/proposed.diff --json review-report.json --markdown review-report.md
+          cat review-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload review report
+        uses: actions/upload-artifact@v4
+        with:
+          name: eclipse-studio-pr-review-report
+          path: |
+            review-report.json
+            review-report.md
+          if-no-files-found: error
