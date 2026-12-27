@@ -23,6 +23,7 @@ jobs:
           python -m json.tool tasks/queue.json > /dev/null
           python -m json.tool tasks/execution-status.json > /dev/null
           python -m json.tool tasks/examples/task-contract.example.json > /dev/null
+          python -m json.tool tasks/examples/proposal.example.json > /dev/null
 
       - name: Check required project files
         run: |
@@ -42,6 +43,7 @@ jobs:
           test -s scripts/agent_adapter.py
           test -s scripts/agent_runtime.py
           test -s scripts/review_report.py
+          test -s scripts/proposal_intake.py
           test -s tests/test_agent_planner.py
           test -s tests/test_task_manager.py
           test -s tests/test_task_contract.py
@@ -50,6 +52,7 @@ jobs:
           test -s tests/test_agent_adapter.py
           test -s tests/test_agent_runtime.py
           test -s tests/test_review_report.py
+          test -s tests/test_proposal_intake.py
 
       - name: Run all unit tests
         run: python -m unittest discover -s tests -v
@@ -77,6 +80,12 @@ jobs:
           python -m unittest discover -s tests -p 'test_agent_runtime.py' -v
           python scripts/agent_runtime.py tasks/examples/task-contract.example.json --output /tmp/agent-work-packet.json
           python -c "import json; d=json.load(open('/tmp/agent-work-packet.json')); assert d['mode']=='prepared_packet_only'; assert d['status']=='waiting_for_agent'; assert d['dispatch_allowed'] is False; assert d['agent_connected'] is False"
+
+      - name: Check review-only proposal intake
+        run: |
+          python -m unittest discover -s tests -p 'test_proposal_intake.py' -v
+          python scripts/proposal_intake.py tasks/examples/task-contract.example.json tasks/examples/proposal.example.json --output /tmp/proposal-review.json
+          python -c "import json; d=json.load(open('/tmp/proposal-review.json')); assert d['status']=='review_required'; assert d['proposal_valid'] is True; assert d['dispatch_allowed'] is False; assert d['patch_applied'] is False; assert d['automatic_merge'] is False"
 
       - name: Check disconnected agent adapter
         run: python scripts/agent_adapter.py config/agent-provider.json --output /tmp/agent-adapter-report.json
