@@ -3,59 +3,124 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131d">
+  <meta name="theme-color" content="#0c0f17">
+  <meta name="description" content="Mobile-first task dashboard for ECLIPSE CLOUD STUDIO.">
   <title>ECLIPSE CLOUD STUDIO</title>
   <style>
-    :root{color-scheme:dark;--bg:#0c0f17;--panel:#151a26;--panel2:#1c2332;--line:#2b3448;--text:#edf1fa;--muted:#9aa6bc;--accent:#8b9cff;--green:#65d6a0;--amber:#f0c674}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#28345c 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-    main{width:min(100% - 28px,900px);margin:0 auto;padding:26px 0 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
-    .brand{font-weight:800;letter-spacing:.08em;font-size:14px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--amber);font-size:12px;white-space:nowrap}
-    h1{font-size:clamp(27px,7vw,42px);line-height:1.08;margin:8px 0 10px;letter-spacing:-.04em}.sub{color:var(--muted);max-width:650px;margin:0}
-    .hero,.card{background:linear-gradient(145deg,rgba(28,35,50,.96),rgba(18,23,34,.96));border:1px solid var(--line);border-radius:18px;padding:20px}
-    .hero{margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-    .metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.metric b{display:block;font-size:20px}.metric span{color:var(--muted);font-size:12px}
-    h2{font-size:17px;margin:0 0 14px}.section{margin-top:18px}.task{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}
-    .task strong{display:block;font-size:14px}.task small{display:block;color:var(--muted);margin-top:3px}.status{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--amber);white-space:nowrap}
-    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--accent);color:#0b1020;font-weight:750;padding:11px 15px;border-radius:11px;min-height:44px}a.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
-    .notice{border-left:3px solid var(--amber);padding:10px 12px;background:#211e18;border-radius:8px;color:#e9d9b7;font-size:13px;margin-top:14px}
-    footer{color:var(--muted);font-size:12px;margin-top:20px}
-    @media(max-width:520px){main{width:min(100% - 20px,900px);padding-top:18px}.grid{gap:8px}.hero,.card{padding:16px}.task{flex-direction:column}.status{align-self:flex-start}}
+    :root{color-scheme:dark;--bg:#0c0f17;--panel:#151b28;--panel2:#1c2536;--line:#2b3850;--text:#edf2ff;--muted:#9ba9c1;--accent:#9aa8ff;--green:#67d9a5;--amber:#f2c875;--red:#ff9292}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#29365f 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(100% - 24px,920px);margin:auto;padding:20px 0 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-size:13px;font-weight:850;letter-spacing:.09em}.pill,.status{border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:11px;white-space:nowrap;color:var(--amber)}
+    .hero,.card{background:linear-gradient(145deg,rgba(28,37,54,.97),rgba(18,24,36,.97));border:1px solid var(--line);border-radius:18px;padding:18px}.hero{margin-bottom:12px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.1em}h1{font-size:clamp(27px,7vw,42px);line-height:1.08;margin:8px 0;letter-spacing:-.04em}h2{font-size:17px;margin:0 0 13px}.sub{color:var(--muted);margin:0;max-width:700px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.btn,button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;border:0;border-radius:11px;padding:10px 14px;background:var(--accent);color:#0b1020;font:700 13px system-ui;text-decoration:none;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button:disabled{opacity:.55;cursor:wait}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.metric b{display:block;font-size:17px}.metric span{font-size:11px;color:var(--muted)}
+    .section{margin-top:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{min-height:42px;min-width:0;flex:1;background:#0f1521;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}.task{border-top:1px solid var(--line);padding:12px 0}.task:first-child{border-top:0}.taskhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.task strong{font-size:14px}.task small{display:block;color:var(--muted);margin-top:3px}.status{color:var(--amber);text-transform:uppercase}.status.completed{color:var(--green)}.status.failed{color:var(--red)}.details{margin-top:9px;background:#101725;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--muted)}.details ul{padding-left:18px;margin:6px 0}.empty,.notice{padding:11px 12px;background:#211f1a;border-radius:9px;color:#e9d9b7;font-size:12px}.notice{margin-top:12px;border-left:3px solid var(--amber)}.rules .task{display:block}.muted{color:var(--muted);font-size:12px}footer{color:var(--muted);font-size:11px;margin-top:18px}
+    @media(min-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero,.card{padding:21px}}@media(max-width:420px){main{width:calc(100% - 18px)}.hero,.card{padding:14px}.taskhead{flex-direction:column}.status{align-self:flex-start}.actions .btn{flex:1}}
   </style>
 </head>
 <body>
 <main>
-  <div class="top"><div class="brand">ECLIPSE <span style="color:var(--accent)">CLOUD STUDIO</span></div><span class="pill">FOUNDATION MODE</span></div>
+  <header class="top"><div class="brand">ECLIPSE <span style="color:var(--accent)">CLOUD STUDIO</span></div><span class="pill">FREE · MOBILE FIRST</span></header>
   <section class="hero">
-    <div style="color:var(--green);font-size:12px;font-weight:700;letter-spacing:.08em">INDEPENDENT PROJECT WORKSPACE</div>
+    <div class="eyebrow">INDEPENDENT PROJECT WORKSPACE</div>
     <h1>Your cloud game studio.</h1>
-    <p class="sub">A mobile-first control surface for planning and tracking Unreal Engine 5 development. This dashboard is a status view; autonomous agent execution and Unreal cloud builds are not connected yet.</p>
+    <p class="sub">Track the studio queue and development progress from your phone. This dashboard reads the repository task queue; it does not itself run an AI agent or Unreal Engine.</p>
     <div class="actions">
-      <a class="btn" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio/issues/new?template=development-task.yml">＋ Submit development task</a>
-      <a class="btn secondary" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio">Open repository</a>
+      <a class="btn" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio/issues/new?template=development-task.yml">＋ Submit a task</a>
+      <a class="btn secondary" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio">Repository</a>
+      <button class="secondary" id="refresh" type="button">↻ Refresh queue</button>
     </div>
   </section>
   <div class="grid">
     <div class="metric"><b>Unreal Engine 5</b><span>Selected engine</span></div>
     <div class="metric"><b>Free only</b><span>Budget policy</span></div>
-    <div class="metric"><b>Android first</b><span>Control device</span></div>
-    <div class="metric"><b>Not connected</b><span>Agent / GPU runner</span></div>
+    <div class="metric"><b>Android</b><span>Primary control device</span></div>
+    <div class="metric"><b id="agentState">Not connected</b><span>AI agent / GPU runner</span></div>
   </div>
   <section class="card section">
-    <h2>Build roadmap</h2>
-    <div class="task"><div><strong>01 · Mobile dashboard</strong><small>Responsive studio status and task intake</small></div><span class="status">UI added</span></div>
-    <div class="task"><div><strong>02 · Task orchestration</strong><small>Persistent queue, dependencies, retries and logs</small></div><span class="status">Planned</span></div>
-    <div class="task"><div><strong>03 · AI agent runtime</strong><small>Scoped access and autonomous coding workflow</small></div><span class="status">Not connected</span></div>
-    <div class="task"><div><strong>04 · Unreal cloud runner</strong><small>Verify a compatible free runner before enabling</small></div><span class="status">Not configured</span></div>
-    <div class="task"><div><strong>05 · Build and preview</strong><small>Validated package and optional remote preview</small></div><span class="status">Planned</span></div>
+    <h2>Task control center</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search tasks…" aria-label="Search tasks">
+      <select id="filter" aria-label="Filter tasks">
+        <option value="all">All statuses</option><option value="planned">Planned</option><option value="blocked">Blocked</option><option value="ready">Ready</option><option value="running">Running</option><option value="validating">Validating</option><option value="review_required">Review required</option><option value="completed">Completed</option><option value="failed">Failed</option>
+      </select>
+    </div>
+    <div class="grid" style="margin-top:0">
+      <div class="metric"><b id="totalCount">—</b><span>Total tasks</span></div>
+      <div class="metric"><b id="activeCount">—</b><span>Active / pending</span></div>
+      <div class="metric"><b id="doneCount">—</b><span>Completed</span></div>
+      <div class="metric"><b id="failedCount">—</b><span>Failed</span></div>
+    </div>
+    <div id="queue" aria-live="polite"><p class="muted">Loading task queue…</p></div>
+    <p class="muted" id="updatedAt">Queue source: tasks/queue.json</p>
+    <div class="notice">Task status is read from the repository. To create a task, submit an issue above. Status changes are made through reviewed repository updates, not directly from this public-facing dashboard.</div>
   </section>
   <section class="card section">
-    <h2>Operating rules</h2>
-    <div class="task"><div><strong>No surprise charges</strong><small>Paid resources stay disabled unless the owner explicitly approves.</small></div></div>
-    <div class="task"><div><strong>Keep projects separate</strong><small>This studio must not read or modify older ECLIPSE game repositories.</small></div></div>
-    <div class="task"><div><strong>Evidence before success</strong><small>A build is complete only after a real runner reports successful validation.</small></div></div>
-    <div class="notice">Task submissions currently create GitHub issues for tracking. They do not yet trigger an AI agent or compile an Unreal project.</div>
+    <h2>Build roadmap</h2>
+    <div class="task"><strong>01 · Mobile dashboard</strong><small>Responsive queue viewer and task intake</small><span class="status completed">UI added</span></div>
+    <div class="task"><strong>02 · Task orchestration</strong><small>Persistent queue, dependencies, retry limits and logs</small><span class="status">Validation pending</span></div>
+    <div class="task"><strong>03 · AI agent runtime</strong><small>Scoped AI coding integration</small><span class="status">Not connected</span></div>
+    <div class="task"><strong>04 · Unreal cloud runner</strong><small>Verify a genuinely free Unreal-capable host</small><span class="status">Not configured</span></div>
+    <div class="task"><strong>05 · Build and preview</strong><small>Validated game package and remote preview</small><span class="status">Planned</span></div>
   </section>
-  <footer> ECLIPSE CLOUD STUDIO · Private project workspace · Dashboard source: dashboard/index.html</footer>
+  <section class="card section rules">
+    <h2>Studio operating rules</h2>
+    <div class="task"><strong>No surprise charges</strong><small>Paid services remain disabled unless explicitly approved.</small></div>
+    <div class="task"><strong>Separate projects</strong><small>This studio must not access older ECLIPSE game repositories.</small></div>
+    <div class="task"><strong>Evidence before success</strong><small>Source edits, automated tests, Unreal builds and playable builds are reported as separate outcomes.</small></div>
+  </section>
+  <footer>ECLIPSE CLOUD STUDIO · Dashboard source: dashboard/index.html · Queue source: tasks/queue.json</footer>
 </main>
+<script>
+(() => {
+  "use strict";
+  const QUEUE_URL = "https://raw.githubusercontent.com/lelamsn96-blip/eclipse-cloud-studio/main/tasks/queue.json";
+  const queueEl = document.getElementById("queue");
+  const refreshBtn = document.getElementById("refresh");
+  let tasks = [];
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  function render() {
+    const query = document.getElementById("search").value.trim().toLowerCase();
+    const filter = document.getElementById("filter").value;
+    const visible = tasks.filter(task => (filter === "all" || task.status === filter) && (String(task.id+" "+task.title).toLowerCase().includes(query)));
+    document.getElementById("totalCount").textContent = tasks.length;
+    document.getElementById("activeCount").textContent = tasks.filter(t => !["completed","failed"].includes(t.status)).length;
+    document.getElementById("doneCount").textContent = tasks.filter(t => t.status === "completed").length;
+    document.getElementById("failedCount").textContent = tasks.filter(t => t.status === "failed").length;
+    if (!visible.length) {
+      queueEl.innerHTML = '<div class="empty">No tasks match this filter.</div>';
+      return;
+    }
+    queueEl.innerHTML = visible.map((task,index) => {
+      const logs = Array.isArray(task.logs) ? task.logs : [];
+      const deps = Array.isArray(task.depends_on) ? task.depends_on : [];
+      const criteria = Array.isArray(task.acceptance_criteria) ? task.acceptance_criteria : [];
+      return '<article class="task"><div class="taskhead"><div><strong>'+escapeHtml(task.id)+' · '+escapeHtml(task.title)+'</strong><small>Priority: '+escapeHtml(task.priority || "normal")+' · Retries: '+escapeHtml(task.retry_count ?? 0)+'/'+escapeHtml(task.max_retries ?? 2)+'</small></div><span class="status '+escapeHtml(task.status)+'">'+escapeHtml(String(task.status || "unknown").replaceAll("_"," "))+'</span></div><details class="details"><summary>Task details and logs ('+logs.length+')</summary>'+(deps.length?'<p>Dependencies: '+deps.map(escapeHtml).join(", ")+'</p>':'')+(criteria.length?'<p>Acceptance checks:</p><ul>'+criteria.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul>':'')+(logs.length?'<p>Recent activity:</p><ul>'+logs.slice(-5).reverse().map(log=>'<li>'+escapeHtml(log.at || "")+' — '+escapeHtml(log.message || "")+'</li>').join("")+'</ul>':'<p>No activity logs yet.</p>')+'</details></article>';
+    }).join("");
+  }
+  async function loadQueue() {
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "Loading…";
+    queueEl.innerHTML = '<p class="muted">Fetching latest repository queue…</p>';
+    try {
+      const response = await fetch(QUEUE_URL + "?v=" + Date.now(), {cache:"no-store"});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (!data || data.schema_version !== 1 || !Array.isArray(data.tasks)) throw new Error("Invalid queue format");
+      tasks = data.tasks;
+      render();
+      document.getElementById("updatedAt").textContent = "Last refreshed: " + new Date().toLocaleString() + " · Source: tasks/queue.json";
+    } catch (error) {
+      queueEl.innerHTML = '<div class="empty">Could not load the live queue. Open the repository or try refreshing when internet access is available.<br><small>'+escapeHtml(error.message)+'</small></div>';
+      document.getElementById("updatedAt").textContent = "Queue unavailable · Source: tasks/queue.json";
+    } finally {
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "↻ Refresh queue";
+    }
+  }
+  document.getElementById("search").addEventListener("input", render);
+  document.getElementById("filter").addEventListener("change", render);
+  refreshBtn.addEventListener("click", loadQueue);
+  loadQueue();
+})();
+</script>
 </body>
 </html>
