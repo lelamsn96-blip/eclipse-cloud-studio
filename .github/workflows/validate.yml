@@ -37,7 +37,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Run agent planner tests
-        run: python -m unittest tests.test_agent_planner -v
+        run: python -m unittest discover -s tests -p 'test_agent_planner.py' -v
 
       - name: Check task planner output
         run: python scripts/agent_planner.py --title "Create Unreal combat prototype" --output /tmp/agent-plan.md && grep -q "Unreal gameplay" /tmp/agent-plan.md
