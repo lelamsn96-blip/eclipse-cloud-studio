@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <title>ECLIPSE CLOUD STUDIO</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c0f17;--panel:#151a26;--panel2:#1c2332;--line:#2b3448;--text:#edf1fa;--muted:#9aa6bc;--accent:#8b9cff;--green:#65d6a0;--amber:#f0c674}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#28345c 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(100% - 28px,900px);margin:0 auto;padding:26px 0 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+    .brand{font-weight:800;letter-spacing:.08em;font-size:14px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--amber);font-size:12px;white-space:nowrap}
+    h1{font-size:clamp(27px,7vw,42px);line-height:1.08;margin:8px 0 10px;letter-spacing:-.04em}.sub{color:var(--muted);max-width:650px;margin:0}
+    .hero,.card{background:linear-gradient(145deg,rgba(28,35,50,.96),rgba(18,23,34,.96));border:1px solid var(--line);border-radius:18px;padding:20px}
+    .hero{margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+    .metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.metric b{display:block;font-size:20px}.metric span{color:var(--muted);font-size:12px}
+    h2{font-size:17px;margin:0 0 14px}.section{margin-top:18px}.task{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}
+    .task strong{display:block;font-size:14px}.task small{display:block;color:var(--muted);margin-top:3px}.status{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--amber);white-space:nowrap}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--accent);color:#0b1020;font-weight:750;padding:11px 15px;border-radius:11px;min-height:44px}a.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+    .notice{border-left:3px solid var(--amber);padding:10px 12px;background:#211e18;border-radius:8px;color:#e9d9b7;font-size:13px;margin-top:14px}
+    footer{color:var(--muted);font-size:12px;margin-top:20px}
+    @media(max-width:520px){main{width:min(100% - 20px,900px);padding-top:18px}.grid{gap:8px}.hero,.card{padding:16px}.task{flex-direction:column}.status{align-self:flex-start}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">ECLIPSE <span style="color:var(--accent)">CLOUD STUDIO</span></div><span class="pill">FOUNDATION MODE</span></div>
+  <section class="hero">
+    <div style="color:var(--green);font-size:12px;font-weight:700;letter-spacing:.08em">INDEPENDENT PROJECT WORKSPACE</div>
+    <h1>Your cloud game studio.</h1>
+    <p class="sub">A mobile-first control surface for planning and tracking Unreal Engine 5 development. This dashboard is a status view; autonomous agent execution and Unreal cloud builds are not connected yet.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio/issues/new?template=development-task.yml">＋ Submit development task</a>
+      <a class="btn secondary" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio">Open repository</a>
+    </div>
+  </section>
+  <div class="grid">
+    <div class="metric"><b>Unreal Engine 5</b><span>Selected engine</span></div>
+    <div class="metric"><b>Free only</b><span>Budget policy</span></div>
+    <div class="metric"><b>Android first</b><span>Control device</span></div>
+    <div class="metric"><b>Not connected</b><span>Agent / GPU runner</span></div>
+  </div>
+  <section class="card section">
+    <h2>Build roadmap</h2>
+    <div class="task"><div><strong>01 · Mobile dashboard</strong><small>Responsive studio status and task intake</small></div><span class="status">UI added</span></div>
+    <div class="task"><div><strong>02 · Task orchestration</strong><small>Persistent queue, dependencies, retries and logs</small></div><span class="status">Planned</span></div>
+    <div class="task"><div><strong>03 · AI agent runtime</strong><small>Scoped access and autonomous coding workflow</small></div><span class="status">Not connected</span></div>
+    <div class="task"><div><strong>04 · Unreal cloud runner</strong><small>Verify a compatible free runner before enabling</small></div><span class="status">Not configured</span></div>
+    <div class="task"><div><strong>05 · Build and preview</strong><small>Validated package and optional remote preview</small></div><span class="status">Planned</span></div>
+  </section>
+  <section class="card section">
+    <h2>Operating rules</h2>
+    <div class="task"><div><strong>No surprise charges</strong><small>Paid resources stay disabled unless the owner explicitly approves.</small></div></div>
+    <div class="task"><div><strong>Keep projects separate</strong><small>This studio must not read or modify older ECLIPSE game repositories.</small></div></div>
+    <div class="task"><div><strong>Evidence before success</strong><small>A build is complete only after a real runner reports successful validation.</small></div></div>
+    <div class="notice">Task submissions currently create GitHub issues for tracking. They do not yet trigger an AI agent or compile an Unreal project.</div>
+  </section>
+  <footer> ECLIPSE CLOUD STUDIO · Private project workspace · Dashboard source: dashboard/index.html</footer>
+</main>
+</body>
+</html>
