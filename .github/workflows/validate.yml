@@ -28,3 +28,11 @@ jobs:
           test -s docs/ROADMAP.md
           test -s config/studio.json
           test -s tasks/queue.json
+          test -s scripts/task_manager.py
+          test -s tests/test_task_manager.py
+
+      - name: Run task manager tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check task queue CLI
+        run: python scripts/task_manager.py list
