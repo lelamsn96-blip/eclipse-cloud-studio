@@ -9,30 +9,26 @@ permissions:
   contents: read
 
 jobs:
-  acknowledge:
+  plan:
     if: contains(github.event.issue.title, '[TASK]')
     runs-on: ubuntu-latest
     steps:
-      - name: Acknowledge task for triage
+      - name: Check out studio
+        uses: actions/checkout@v4
+      - name: Generate review-first task plan
+        env:
+          TASK_TITLE: ${{ github.event.issue.title }}
+          TASK_BODY: ${{ github.event.issue.body }}
+        run: python scripts/agent_planner.py --output agent-plan.md
+      - name: Publish plan to task
         uses: actions/github-script@v7
         with:
           script: |
-            const issue = context.payload.issue;
-            const body = [
-              "## ECLIPSE CLOUD STUDIO — task received",
-              "",
-              "This task has been added to the studio's GitHub tracking queue.",
-              "",
-              "- Status: **Received — awaiting agent integration**",
-              "- No cloud machine has been started.",
-              "- No paid service has been enabled.",
-              "- No Unreal build has been claimed.",
-              "",
-              "A maintainer can review the task and update its status."
-            ].join("\n");
+            const fs = require("fs");
+            const plan = fs.readFileSync("agent-plan.md", "utf8");
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: issue.number,
-              body
+              issue_number: context.issue.number,
+              body: plan
             });
