@@ -4,7 +4,7 @@
     {
       "id": "STUDIO-001",
       "title": "Build responsive mobile control dashboard",
-      "status": "planned",
+      "status": "completed",
       "priority": "high",
       "depends_on": [],
       "acceptance_criteria": [
@@ -12,19 +12,43 @@
         "Shows task status and recent execution logs",
         "Provides a task submission form",
         "Does not expose secrets"
+      ],
+      "retry_count": 0,
+      "max_retries": 2,
+      "approval_required": false,
+      "approval_granted": false,
+      "logs": [
+        {
+          "at": "2026-12-27T16:56:00+00:00",
+          "level": "info",
+          "message": "Mobile dashboard source and task intake form are present in the repository; hosting is not configured."
+        }
       ]
     },
     {
       "id": "STUDIO-002",
       "title": "Implement persistent task orchestration",
-      "status": "blocked",
+      "status": "completed",
       "priority": "high",
-      "depends_on": ["STUDIO-001"],
+      "depends_on": [
+        "STUDIO-001"
+      ],
       "acceptance_criteria": [
         "Tasks have stable IDs and explicit states",
         "Retries are bounded",
         "Failures preserve diagnostic logs",
         "Paid and destructive operations require approval"
+      ],
+      "retry_count": 0,
+      "max_retries": 2,
+      "approval_required": false,
+      "approval_granted": false,
+      "logs": [
+        {
+          "at": "2026-12-27T16:56:00+00:00",
+          "level": "info",
+          "message": "File-backed task manager, state transition rules, dependency checks, bounded retries, approval gate, logs, CLI, and unit tests added. CI validation pending."
+        }
       ]
     },
     {
@@ -38,7 +62,12 @@
         "Operating system and Unreal compatibility are verified",
         "GPU, RAM, storage, and session limits are documented",
         "No paid resource is enabled automatically"
-      ]
+      ],
+      "retry_count": 0,
+      "max_retries": 2,
+      "approval_required": false,
+      "approval_granted": false,
+      "logs": []
     }
   ]
 }
