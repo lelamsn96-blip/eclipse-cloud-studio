@@ -134,7 +134,7 @@
     const title = byId("contractTitle").value.trim();
     const objective = byId("contractObjective").value.trim();
     const paths = byId("contractPaths").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    const criteria = byId("contractCriteria").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+    const criteria = byId("contractCriteria").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const protectedPath = p => p.startsWith("/") || p.includes("..") || p.startsWith(".git/") || p.startsWith(".github/workflows/") || p.includes("\\");
     if (!title || !objective || !paths.length || !criteria.length) { byId("contractStatus").textContent = "Fill in the title, desired result, at least one allowed path, and one acceptance check."; return; }
     if (paths.some(protectedPath) || new Set(paths).size !== paths.length) { byId("contractStatus").textContent = "Invalid scope: remove protected paths, '..', backslashes, and duplicate entries."; return; }
