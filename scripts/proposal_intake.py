@@ -15,18 +15,18 @@ MAX_EVIDENCE = 30
 PROTECTED_PREFIXES = (".git/", ".github/workflows/")
 PROTECTED_EXACT = {"config/agent-provider.json", "tasks/execution-status.json"}
 SECRET_PATTERNS = (
-    re.compile(r"(?i)(api[_-]?key|access[_-]?token|client[_-]?secret|password)\\s*[:=]\\s*[^\\s]{8,}"),
+    re.compile(r"(?i)(api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[^\s]{8,}"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 )
 
 def _safe_path(value: object) -> bool:
     if not isinstance(value, str) or not value or len(value) > 240:
         return False
-    path = value.replace("\\\\", "/")
+    path = value.replace("\\", "/")
     parts = path.split("/")
     return not (path.startswith("/") or PurePosixPath(path).is_absolute()
                 or any(part in {"", ".", ".."} for part in parts)
-                or "\\x00" in path)
+                or "\x00" in path)
 
 def _matches(path: str, patterns: list[str]) -> bool:
     return any(fnmatch.fnmatchcase(path, pattern) or
@@ -47,6 +47,8 @@ def validate_proposal(contract: object, proposal: object, diff_text: str = "") -
     if proposal.get("task_id") != contract.get("task_id"):
         errors.append("Proposal task_id does not match the validated task contract.")
     target = contract.get("target", {})
+    if not isinstance(target, dict):
+        target = {}
     if proposal.get("repository") != EXPECTED_REPOSITORY or proposal.get("repository") != target.get("repository"):
         errors.append("Proposal repository must exactly match the studio repository and contract.")
     if proposal.get("base_branch") != "main" or proposal.get("base_branch") != target.get("base_branch"):
@@ -57,8 +59,17 @@ def validate_proposal(contract: object, proposal: object, diff_text: str = "") -
     if not isinstance(files, list) or not 1 <= len(files) <= MAX_FILES:
         errors.append(f"files must contain 1 to {MAX_FILES} entries.")
         files = []
-    allowed = contract.get("scope", {}).get("allowed_paths", [])
-    excluded = contract.get("scope", {}).get("excluded_paths", [])
+    scope = contract.get("scope", {})
+    if not isinstance(scope, dict):
+        scope = {}
+    allowed = scope.get("allowed_paths", [])
+    excluded = scope.get("excluded_paths", [])
+    if not isinstance(allowed, list) or not all(isinstance(x, str) for x in allowed):
+        allowed = []
+        errors.append("Contract allowed_paths is malformed.")
+    if not isinstance(excluded, list) or not all(isinstance(x, str) for x in excluded):
+        excluded = []
+        errors.append("Contract excluded_paths is malformed.")
     seen: set[str] = set()
     normalized: list[dict[str, str]] = []
     for index, item in enumerate(files):
@@ -69,7 +80,7 @@ def validate_proposal(contract: object, proposal: object, diff_text: str = "") -
         if not _safe_path(path):
             errors.append(f"files[{index}] has an unsafe path.")
             continue
-        path = path.replace("\\\\", "/")
+        path = path.replace("\\", "/")
         if path in seen:
             errors.append("Duplicate proposed path: " + path)
         seen.add(path)
@@ -91,8 +102,9 @@ def validate_proposal(contract: object, proposal: object, diff_text: str = "") -
                 errors.append(f"validation_evidence[{index}] must contain exactly command and result.")
             elif not all(isinstance(item.get(k), str) and 0 < len(item[k].strip()) <= 1000 for k in ("command", "result")):
                 errors.append(f"validation_evidence[{index}] fields must be non-empty strings up to 1000 characters.")
-    if len(diff_text.encode("utf-8")) > MAX_DIFF_BYTES:
-        errors.append("Diff exceeds the 128 KB review intake limit.")
+    if not isinstance(diff_text, str) or len(diff_text.encode("utf-8")) > MAX_DIFF_BYTES:
+        errors.append("Diff exceeds the 128 KB review intake limit or is not text.")
+        diff_text = ""
     if any(pattern.search(diff_text) for pattern in SECRET_PATTERNS):
         warnings.append("Diff may contain a credential or private key; do not publish it and inspect securely.")
     if not evidence:
@@ -132,7 +144,7 @@ def main() -> int:
         parser.error(f"cannot read input: {exc}")
     result = validate_proposal(contract, proposal, diff)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if result["proposal_valid"] else 1
 
