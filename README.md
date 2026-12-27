@@ -38,3 +38,16 @@ The repository currently contains the project charter, architecture, roadmap, ta
 ## Important limitation
 
 GitHub Actions is useful for lightweight automation and validation, but a normal hosted runner is not a substitute for a dedicated Unreal Editor workstation with a suitable GPU. Pixel Streaming and full editor interaction require additional infrastructure.
+
+## Task queue CLI
+
+A dependency-free local task manager is available in `scripts/task_manager.py`. It reads and writes `tasks/queue.json` and records timestamped logs.
+
+```bash
+python scripts/task_manager.py list
+python scripts/task_manager.py add STUDIO-010 "Create combat prototype" --priority high
+python scripts/task_manager.py update STUDIO-010 --status ready
+python -m unittest discover -s tests -v
+```
+
+The manager enforces valid state transitions, completed dependencies, a two-retry default limit, and explicit approval flags for tasks marked as requiring approval. It is a repository-backed workflow tool, not an always-on AI agent or a cloud Unreal runner. GitHub Actions runs the unit tests on pushes and pull requests.
