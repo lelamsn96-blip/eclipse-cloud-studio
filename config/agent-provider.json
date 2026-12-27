@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "adapter": "provider_neutral_agent_adapter",
+  "enabled": false,
+  "mode": "manual_review_only",
+  "provider_id": null,
+  "endpoint_configured": false,
+  "credential_reference_configured": false,
+  "background_execution": false,
+  "repository_write_access": false,
+  "network_access": false,
+  "shell_execution": false,
+  "budget_mode": "free_only",
+  "status": "disconnected",
+  "reason": "No eligible, verified, free coding-agent provider is connected. This config intentionally contains no API keys or secrets."
+}
