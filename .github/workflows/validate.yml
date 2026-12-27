@@ -1,0 +1,30 @@
+name: Validate studio foundation
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON configuration
+        run: |
+          python -m json.tool config/studio.json > /dev/null
+          python -m json.tool tasks/queue.json > /dev/null
+
+      - name: Check required project files
+        run: |
+          test -s README.md
+          test -s docs/ARCHITECTURE.md
+          test -s docs/ROADMAP.md
+          test -s config/studio.json
+          test -s tasks/queue.json
