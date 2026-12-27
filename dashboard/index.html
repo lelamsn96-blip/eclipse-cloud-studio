@@ -61,6 +61,12 @@ Relevant validation checks pass.</textarea></label>
     <p id="executionUpdated" class="muted">Source: tasks/execution-status.json</p>
   </section>
   <section class="card section">
+    <h2>Change review gate</h2>
+    <p class="muted">Pull requests receive a static review report. Sensitive paths and possible credential patterns are flagged; every change still requires human review.</p>
+    <div class="task"><strong>Automatic merge</strong><small>Disabled. No PR is approved, changed, or merged by this workflow.</small><span class="status">Human review required</span></div>
+    <div class="actions"><a class="btn secondary" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio/actions/workflows/pull-request-review.yml">Open review reports</a></div>
+  </section>
+  <section class="card section">
     <h2>Task control center</h2>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Search tasks…" aria-label="Search tasks">
