@@ -28,7 +28,7 @@
     {
       "id": "STUDIO-002",
       "title": "Implement persistent task orchestration",
-      "status": "completed",
+      "status": "validating",
       "priority": "high",
       "depends_on": [
         "STUDIO-001"
@@ -48,6 +48,11 @@
           "at": "2026-12-27T16:56:00+00:00",
           "level": "info",
           "message": "File-backed task manager, state transition rules, dependency checks, bounded retries, approval gate, logs, CLI, and unit tests added. CI validation pending."
+        },
+        {
+          "at": "2026-12-27T16:56:30+00:00",
+          "level": "warning",
+          "message": "GitHub Actions run has not yet been observed; do not mark task complete until CI evidence is available."
         }
       ]
     },
