@@ -30,3 +30,7 @@ The dashboard is deployed through GitHub Pages from GitHub Actions. Its public p
 ## Execution readiness panel
 
 The dashboard reads `tasks/execution-status.json` and displays the latest committed dry-run assessment, target repository and branch proposal, allowed paths, blockers, and dispatch state. The snapshot is a status report, not a live executor. It must keep `mode: dry_run_only` and `dispatch_allowed: false` until a separately reviewed and safe runtime is genuinely available. The task contract builder is presented directly in the mobile dashboard.
+
+## Pull request review gate
+
+The dashboard links to the read-only pull request review workflow. Each proposed change gets a static report listing changed files, protected-path warnings, and common credential-pattern warnings. Every report remains review_required; no automatic approval or merge is possible. See docs/PULL_REQUEST_REVIEW.md for limitations.
