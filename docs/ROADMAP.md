@@ -5,16 +5,17 @@
 - [x] Define architecture and project boundaries.
 - [x] Add task queue schema and lightweight validation.
 - [x] Add responsive mobile dashboard.
+- [x] Deploy dashboard to GitHub Pages (workflow run 52142847024).
 
 ## Current mode — Manual-assisted execution
 - [x] Document the free-only task submission and review workflow.
-- [ ] Execute the first user-submitted task and record validation evidence.
+- [x] Execute the first studio foundation validation and record CI evidence (workflow run 52142847042).
 
 ## Stage 1 — Task orchestration
-- [ ] Task creation and dependency tracking.
-- [ ] Persistent task status and execution logs.
-- [ ] Bounded retries and failure reporting.
-- [ ] Human approval gates for sensitive or costly operations.
+- [x] Task creation and dependency tracking.
+- [x] Persistent task status and execution logs.
+- [x] Bounded retries and failure reporting.
+- [x] Human approval gates for sensitive or costly operations.
 
 ## Stage 2 — Agent integration
 - [ ] Select an agent runtime compatible with the available free tier.
