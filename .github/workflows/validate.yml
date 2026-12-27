@@ -44,6 +44,11 @@ jobs:
       - name: Validate sample task contract
         run: python scripts/task_contract.py tasks/examples/task-contract.example.json
 
+      - name: Check dashboard JavaScript syntax
+        run: |
+          python -c "from pathlib import Path; import re; s=Path('dashboard/index.html').read_text(encoding='utf-8'); m=re.search(r'<script>(.*?)</script>', s, re.S); assert m, 'dashboard script missing'; Path('/tmp/dashboard.js').write_text(m.group(1), encoding='utf-8')"
+          node --check /tmp/dashboard.js
+
       - name: Check task planner output
         run: python scripts/agent_planner.py --title "Create Unreal combat prototype" --output /tmp/agent-plan.md && grep -q "Unreal gameplay" /tmp/agent-plan.md
 
