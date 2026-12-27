@@ -20,6 +20,7 @@ jobs:
         run: |
           python -m json.tool config/studio.json > /dev/null
           python -m json.tool tasks/queue.json > /dev/null
+          python -m json.tool tasks/execution-status.json > /dev/null
           python -m json.tool tasks/examples/task-contract.example.json > /dev/null
 
       - name: Check required project files
@@ -31,6 +32,7 @@ jobs:
           test -s docs/AGENT_RUNTIME.md
           test -s config/studio.json
           test -s tasks/queue.json
+          test -s tasks/execution-status.json
           test -s scripts/task_manager.py
           test -s scripts/agent_planner.py
           test -s scripts/task_contract.py
@@ -60,6 +62,7 @@ jobs:
         run: |
           python scripts/execution_engine.py tasks/examples/task-contract.example.json --output /tmp/execution-manifest.json
           python -c "import json; d=json.load(open('/tmp/execution-manifest.json')); assert d['mode']=='dry_run_only'; assert d['status']=='blocked'; assert d['dispatch_allowed'] is False; assert d['actions_performed']==[]"
+          python -c "import json; d=json.load(open('tasks/execution-status.json')); assert d['mode']=='dry_run_only'; assert d['dispatch_allowed'] is False; assert d['status']=='blocked'"
 
       - name: Check task queue CLI
         run: python scripts/task_manager.py list
