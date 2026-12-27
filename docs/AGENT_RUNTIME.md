@@ -1,0 +1,42 @@
+# Agent runtime: current mode and future requirements
+
+## Current mode: chat-driven coding operator
+
+When the owner requests a task in a ChatGPT conversation with the GitHub integration available, ChatGPT can:
+1. Inspect the approved repository and relevant files.
+2. Propose a scoped change.
+3. Create or update files through the connected GitHub integration.
+4. Trigger or inspect repository validation workflows.
+5. Report commit identifiers, workflow results, and any unverified behavior.
+
+This is real, tool-mediated repository work. It is **not** a persistent background agent. It does not keep running after the conversation ends, monitor the task queue continuously, or autonomously build Unreal projects.
+
+## Why background model execution is disabled
+
+The studio must remain free-only and comply with the model provider's terms and age requirements. Do not select a provider merely because an old tutorial calls it free. Verify current account eligibility, age requirements, country availability, model quotas, data handling, and whether the free allowance is actually sufficient.
+
+For example, Google AI Studio is restricted to users aged 18 or older. It is therefore not an appropriate provider to configure for this user. Do not create an account, request a key, or route this user's work through that service.
+
+No provider is currently configured in `config/studio.json`; `agent.enabled` and `agent.background_execution` must remain false until a compliant option is independently verified.
+
+## Requirements before enabling a background agent
+
+- A provider and runtime with terms compatible with the intended user and project.
+- A verified, sustainable free allowance; no billing account, paid credits, or automatic upgrade.
+- Credentials stored only as protected repository/environment secrets, never in issues, chat, commits, logs, or client-side dashboard code.
+- Manual dispatch or an explicit maintainer approval gate; issue text alone is never authorization.
+- A dedicated branch and workspace with access limited to the approved repository.
+- No arbitrary commands, secret access, permission changes, destructive operations, billing changes, or public releases by default.
+- Automated tests and a pull request for human review; never merge or publish automatically.
+- Clear logs that distinguish generated suggestions, files actually changed, tests actually run, and results not verified.
+
+## Unreal runner remains separate
+
+A model that can edit source code does not provide Unreal Engine, a GPU, or a running game preview. A real Unreal build requires a compatible runner and successful build evidence. Keep `cloud_runner.enabled` false until that infrastructure is verified.
+
+## Configuration truth
+
+- `autonomous_execution_target`: the desired future capability.
+- `execution_mode_current`: what is available today (`chat_assisted`).
+- `agent.enabled`: whether a background model-backed agent is configured (currently false).
+- `cloud_runner.enabled`: whether an Unreal-capable runner is configured (currently false).
