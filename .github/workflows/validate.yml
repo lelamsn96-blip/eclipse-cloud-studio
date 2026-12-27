@@ -16,28 +16,33 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate JSON configuration
+      - name: Validate JSON configuration and example contract
         run: |
           python -m json.tool config/studio.json > /dev/null
           python -m json.tool tasks/queue.json > /dev/null
+          python -m json.tool tasks/examples/task-contract.example.json > /dev/null
 
       - name: Check required project files
         run: |
           test -s README.md
           test -s docs/ARCHITECTURE.md
           test -s docs/ROADMAP.md
+          test -s docs/AGENT_CONTRACT.md
+          test -s docs/AGENT_RUNTIME.md
           test -s config/studio.json
           test -s tasks/queue.json
           test -s scripts/task_manager.py
           test -s scripts/agent_planner.py
+          test -s scripts/task_contract.py
           test -s tests/test_agent_planner.py
           test -s tests/test_task_manager.py
+          test -s tests/test_task_contract.py
 
-      - name: Run task manager tests
+      - name: Run all unit tests
         run: python -m unittest discover -s tests -v
 
-      - name: Run agent planner tests
-        run: python -m unittest discover -s tests -p 'test_agent_planner.py' -v
+      - name: Validate sample task contract
+        run: python scripts/task_contract.py tasks/examples/task-contract.example.json
 
       - name: Check task planner output
         run: python scripts/agent_planner.py --title "Create Unreal combat prototype" --output /tmp/agent-plan.md && grep -q "Unreal gameplay" /tmp/agent-plan.md
