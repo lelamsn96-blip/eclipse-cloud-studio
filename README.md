@@ -39,10 +39,12 @@ See `docs/AGENT_RUNTIME.md` for the exact current boundary and the future requir
 - `docs/ROADMAP.md` — staged implementation plan.
 - `docs/AGENT_PLANNER.md` — current planner behavior and limitations.
 - `docs/AGENT_RUNTIME.md` — current chat-driven operation and future agent requirements.
+- `docs/AGENT_CONTRACT.md` — structured task contract and deny-by-default rules.
 - `config/studio.json` — machine-readable studio configuration.
 - `tasks/queue.json` — initial task queue.
 - `scripts/task_manager.py` — task queue CLI.
 - `scripts/agent_planner.py` — deterministic plan generator, not an AI agent.
+- `scripts/task_contract.py` — strict task-contract validator; validation only, no execution.
 - `.github/workflows/` — validation, dashboard deployment, and task intake automation.
 
 ## Task intake
@@ -58,6 +60,7 @@ python scripts/task_manager.py list
 python scripts/task_manager.py add STUDIO-010 "Create combat prototype" --priority high
 python scripts/task_manager.py update STUDIO-010 --status ready
 python -m unittest discover -s tests -v
+python scripts/task_contract.py tasks/examples/task-contract.example.json
 ```
 
 The manager enforces valid state transitions, completed dependencies, a two-retry default limit, and explicit approval flags for tasks marked as requiring approval. GitHub Actions runs the tests on pushes and pull requests.
