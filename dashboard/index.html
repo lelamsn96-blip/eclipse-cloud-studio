@@ -61,6 +61,13 @@ Relevant validation checks pass.</textarea></label>
     <p id="executionUpdated" class="muted">Source: tasks/execution-status.json</p>
   </section>
   <section class="card section">
+    <h2>Agent runtime packet</h2>
+    <p class="muted">Task contracts can now be validated and converted into a bounded hand-off packet for a future coding agent.</p>
+    <div class="task"><strong>Packet preparation</strong><small>Ready · validates target, allowed paths, exclusions, acceptance checks, and free-only guardrails.</small><span class="status completed">Prepared packet only</span></div>
+    <div class="task"><strong>Live coding agent</strong><small>No model provider is connected; tasks are not being generated or executed in the background.</small><span class="status">Not connected</span></div>
+    <div class="actions"><a class="btn secondary" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio/blob/main/docs/AGENT_RUNTIME_PACKET.md">Runtime documentation</a></div>
+  </section>
+  <section class="card section">
     <h2>Change review gate</h2>
     <p class="muted">Pull requests receive a static review report. Sensitive paths and possible credential patterns are flagged; every change still requires human review.</p>
     <div class="task"><strong>Automatic merge</strong><small>Disabled. No PR is approved, changed, or merged by this workflow.</small><span class="status">Human review required</span></div>
@@ -88,7 +95,7 @@ Relevant validation checks pass.</textarea></label>
     <h2>Build roadmap</h2>
     <div class="task"><strong>01 · Mobile dashboard</strong><small>Responsive queue viewer and task intake</small><span class="status completed">UI added</span></div>
     <div class="task"><strong>02 · Task orchestration</strong><small>Persistent queue, dependencies, retry limits and logs</small><span class="status">Validation pending</span></div>
-    <div class="task"><strong>03 · AI agent runtime</strong><small>Scoped AI coding integration</small><span class="status">Not connected</span></div>
+    <div class="task"><strong>03 · Agent runtime packet</strong><small>Validated task hand-off format is ready; live AI provider remains disconnected</small><span class="status">Packet ready · agent disconnected</span></div>
     <div class="task"><strong>04 · Unreal cloud runner</strong><small>Verify a genuinely free Unreal-capable host</small><span class="status">Not configured</span></div>
     <div class="task"><strong>05 · Build and preview</strong><small>Validated game package and remote preview</small><span class="status">Planned</span></div>
   </section>
