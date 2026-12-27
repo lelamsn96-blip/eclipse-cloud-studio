@@ -19,6 +19,8 @@
 - [x] Test planner behavior and include it in CI validation.
 - [x] Document planner limits and future security model.
 - [x] Define ChatGPT-assisted repository operation through the connected GitHub integration.
+- [x] Add a strict task-contract format with fixed deny-by-default constraints.
+- [x] Add path-scope validation and tests for traversal/protected workflow paths.
 - [ ] Select a background model/runtime only if it is eligible, policy-compatible, and genuinely free.
 - [ ] Define structured agent input/output contracts and scoped permissions.
 - [ ] Add isolated branch-based code changes and pull-request review for a background agent.
