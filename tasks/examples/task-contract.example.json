@@ -1,0 +1,33 @@
+{
+  "contract_version": "1.0",
+  "task_id": "STUDIO-020",
+  "title": "Document the agent workflow",
+  "objective": "Create a clear, reviewable implementation guide.",
+  "target": {
+    "repository": "lelamsn96-blip/eclipse-cloud-studio",
+    "base_branch": "main",
+    "working_branch": "agent/studio-020-docs"
+  },
+  "scope": {
+    "allowed_paths": [
+      "docs/**",
+      "README.md"
+    ],
+    "excluded_paths": [
+      ".github/workflows/**"
+    ]
+  },
+  "acceptance_criteria": [
+    "The guide explains current limitations.",
+    "Validation tests pass."
+  ],
+  "constraints": {
+    "budget_mode": "free_only",
+    "network_access": false,
+    "secrets_access": false,
+    "shell_commands": false,
+    "paid_services": false,
+    "destructive_actions": false,
+    "public_release": false
+  }
+}
