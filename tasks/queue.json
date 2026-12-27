@@ -69,7 +69,7 @@
     {
       "id": "STUDIO-003",
       "title": "Evaluate a free Unreal-capable cloud runner",
-      "status": "planned",
+      "status": "blocked",
       "priority": "high",
       "depends_on": [],
       "acceptance_criteria": [
@@ -82,7 +82,13 @@
       "max_retries": 2,
       "approval_required": false,
       "approval_granted": false,
-      "logs": []
+      "logs": [
+        {
+          "at": "2026-12-27T17:12:10Z",
+          "level": "warning",
+          "message": "Assessment: GitHub-hosted standard runners are free for public repositories but do not provide a GPU; Epic's current Linux guidance recommends 32 GB RAM and an 8 GB GPU for smooth Unreal Editor use. No genuinely free, ongoing Unreal-capable GPU host has been verified. Do not enable promotional credits or paid compute."
+        }
+      ]
     }
   ]
 }
