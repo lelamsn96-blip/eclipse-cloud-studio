@@ -1,0 +1,22 @@
+{
+  "manifest_version": "1.0",
+  "task_id": "STUDIO-020",
+  "mode": "dry_run_only",
+  "target_repository": "lelamsn96-blip/eclipse-cloud-studio",
+  "base_branch": "main",
+  "working_branch": "agent/studio-020-docs",
+  "allowed_paths": [
+    "docs/**",
+    "README.md"
+  ],
+  "status": "blocked",
+  "dispatch_allowed": false,
+  "actions_performed": [],
+  "findings": [
+    "Explicit human approval has not been granted.",
+    "No compliant background coding agent is configured.",
+    "Background execution is disabled.",
+    "No approved cloud runner is configured."
+  ],
+  "safety_note": "Assessment only. No branch was created, no files were changed, no commands were run, and no Unreal build was started."
+}
