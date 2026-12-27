@@ -6,7 +6,7 @@ An independent, phone-first control plane for planning and coordinating Unreal E
 
 ## Current status
 
-**Mobile dashboard deployed; task orchestration and deterministic planning validated. This is not yet an autonomous AI coding service or an Unreal build service.**
+**Mobile dashboard deployed; task orchestration, deterministic planning, and repository validation are working. Background autonomous AI coding and Unreal builds are not connected.**
 
 Dashboard: https://lelamsn96-blip.github.io/eclipse-cloud-studio/
 
@@ -16,7 +16,13 @@ The repository currently provides:
 - A GitHub issue intake workflow that creates a deterministic task plan.
 - Automated validation through GitHub Actions.
 
-The planner uses keyword rules. It does **not** call an AI model, edit game code, execute arbitrary commands, or run Unreal Engine. An actual coding agent still needs a model/runtime connection and tightly scoped credentials. Full Unreal builds require a separate compatible runner. No qualifying always-on free GPU runner has been verified.
+The planner uses keyword rules. It does **not** call an AI model, edit game code, execute arbitrary commands, or run Unreal Engine. No qualifying always-on free Unreal GPU runner has been verified.
+
+## Current way to execute work
+
+ChatGPT can act as a **chat-driven coding operator** when the user asks for a task in this conversation and the GitHub connection is available. It can inspect repository files, make scoped commits, and check GitHub Actions results. This is real repository work, but it is not a background service: it does not keep working after the conversation ends or autonomously watch the queue.
+
+See `docs/AGENT_RUNTIME.md` for the exact current boundary and the future requirements for a background agent.
 
 ## Design goals
 
@@ -32,6 +38,7 @@ The planner uses keyword rules. It does **not** call an AI model, edit game code
 - `docs/ARCHITECTURE.md` — system boundaries and service roles.
 - `docs/ROADMAP.md` — staged implementation plan.
 - `docs/AGENT_PLANNER.md` — current planner behavior and limitations.
+- `docs/AGENT_RUNTIME.md` — current chat-driven operation and future agent requirements.
 - `config/studio.json` — machine-readable studio configuration.
 - `tasks/queue.json` — initial task queue.
 - `scripts/task_manager.py` — task queue CLI.
@@ -66,7 +73,7 @@ The manager enforces valid state transitions, completed dependencies, a two-retr
 
 ## First setup and future integrations
 
-Keep this studio repository private. Create a separate private Unreal game repository when ready. Only configure a model provider or runner after verifying its current free-tier limits, permissions, and compatibility. Store any required credentials only as encrypted repository/environment secrets, never in chat or source files.
+Keep this studio repository private. Create a separate private Unreal game repository when ready. Only configure a model provider or runner after verifying its current eligibility, terms, free-tier limits, permissions, and compatibility. Never paste credentials into chat or source files.
 
 ## Evidence rule
 
