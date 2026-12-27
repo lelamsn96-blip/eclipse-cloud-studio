@@ -39,7 +39,9 @@ def build_report(body: str) -> tuple[str, bool]:
         return "\n".join(lines) + "\n", False
 
     errors = validate_contract(contract)
-    target = contract.get("target", {})
+    target = contract.get("target")
+    if not isinstance(target, dict):
+        target = {}
     if target.get("repository") != EXPECTED_REPOSITORY:
         errors.append("target.repository must exactly match " + EXPECTED_REPOSITORY + ".")
     if target.get("base_branch") != "main":
