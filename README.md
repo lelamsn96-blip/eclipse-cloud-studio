@@ -81,3 +81,8 @@ Keep this studio repository private. Create a separate private Unreal game repos
 ## Evidence rule
 
 A stage is complete only when its automated checks pass and evidence is recorded. A written plan or generated files alone do not count as a successful Unreal build.
+
+
+## Mobile task contract builder
+
+The dashboard includes a phone-friendly JSON contract generator. It creates a review-only contract with bounded paths, acceptance checks, and fixed free-only safety constraints. Copy the JSON into the GitHub task issue form's Desired result field. This does not execute tasks or connect an Unreal project.
