@@ -40,12 +40,14 @@ jobs:
           test -s scripts/contract_intake.py
           test -s scripts/execution_engine.py
           test -s scripts/agent_adapter.py
+          test -s scripts/review_report.py
           test -s tests/test_agent_planner.py
           test -s tests/test_task_manager.py
           test -s tests/test_task_contract.py
           test -s tests/test_contract_intake.py
           test -s tests/test_execution_engine.py
           test -s tests/test_agent_adapter.py
+          test -s tests/test_review_report.py
 
       - name: Run all unit tests
         run: python -m unittest discover -s tests -v
@@ -60,6 +62,13 @@ jobs:
 
       - name: Check task planner output
         run: python scripts/agent_planner.py --title "Create Unreal combat prototype" --output /tmp/agent-plan.md && grep -q "Unreal gameplay" /tmp/agent-plan.md
+
+      - name: Check pull request review report
+        run: |
+          python -m unittest tests.test_review_report -v
+          printf 'scripts/review_report.py\n' > /tmp/review-files.txt
+          python scripts/review_report.py --files /tmp/review-files.txt --json /tmp/review.json --markdown /tmp/review.md
+          python -c "import json; d=json.load(open('/tmp/review.json')); assert d['decision']=='review_required'; assert d['automatic_merge'] is False"
 
       - name: Check disconnected agent adapter
         run: python scripts/agent_adapter.py config/agent-provider.json --output /tmp/agent-adapter-report.json
