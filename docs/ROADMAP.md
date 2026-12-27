@@ -13,16 +13,17 @@
 - [x] Bounded retries and failure reporting.
 - [x] Human approval gates for sensitive or costly operations.
 
-## Stage 2 — Planning and agent integration
+## Stage 2 — Planning and current operator workflow
 - [x] Add deterministic task classification and plan generation.
 - [x] Trigger plan generation from GitHub task issues.
 - [x] Test planner behavior and include it in CI validation.
-- [x] Document the current planner's limits and future security model.
-- [ ] Select a genuinely available model/runtime compatible with the free-only budget.
+- [x] Document planner limits and future security model.
+- [x] Define ChatGPT-assisted repository operation through the connected GitHub integration.
+- [ ] Select a background model/runtime only if it is eligible, policy-compatible, and genuinely free.
 - [ ] Define structured agent input/output contracts and scoped permissions.
-- [ ] Add isolated branch-based code changes and pull-request review.
+- [ ] Add isolated branch-based code changes and pull-request review for a background agent.
 - [ ] Add automated review and test summaries.
-- [ ] Keep model usage disabled until explicitly configured.
+- [ ] Keep background model execution disabled until explicitly configured and approved.
 
 ## Stage 3 — Unreal runner
 - [ ] Identify a legally usable cloud machine with Unreal-compatible OS, RAM, storage, and GPU. **Blocked: no qualifying ongoing free GPU host verified; see `docs/RUNNER_ASSESSMENT.md`.**
