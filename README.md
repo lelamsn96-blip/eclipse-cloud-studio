@@ -6,9 +6,17 @@ An independent, phone-first control plane for planning and coordinating Unreal E
 
 ## Current status
 
-**Dashboard deployed and task orchestration validated — not yet an autonomous Unreal build service.**
+**Mobile dashboard deployed; task orchestration and deterministic planning validated. This is not yet an autonomous AI coding service or an Unreal build service.**
 
-The repository includes a live mobile dashboard, persistent task queue and manager, approval/retry controls, and passing GitHub Actions validation. The dashboard is published at https://lelamsn96-blip.github.io/eclipse-cloud-studio/. A real autonomous agent still needs an approved model/runtime connection and a cloud runner with Unreal Engine installed. A free, always-on GPU runner is not assumed to exist.
+Dashboard: https://lelamsn96-blip.github.io/eclipse-cloud-studio/
+
+The repository currently provides:
+- A mobile-first dashboard for viewing the task queue.
+- A JSON-backed task manager with dependencies, state transitions, logs, bounded retries, and approval flags.
+- A GitHub issue intake workflow that creates a deterministic task plan.
+- Automated validation through GitHub Actions.
+
+The planner uses keyword rules. It does **not** call an AI model, edit game code, execute arbitrary commands, or run Unreal Engine. An actual coding agent still needs a model/runtime connection and tightly scoped credentials. Full Unreal builds require a separate compatible runner. No qualifying always-on free GPU runner has been verified.
 
 ## Design goals
 
@@ -23,25 +31,20 @@ The repository includes a live mobile dashboard, persistent task queue and manag
 
 - `docs/ARCHITECTURE.md` — system boundaries and service roles.
 - `docs/ROADMAP.md` — staged implementation plan.
+- `docs/AGENT_PLANNER.md` — current planner behavior and limitations.
 - `config/studio.json` — machine-readable studio configuration.
 - `tasks/queue.json` — initial task queue.
-- `.github/workflows/validate.yml` — validates the configuration and queue.
+- `scripts/task_manager.py` — task queue CLI.
+- `scripts/agent_planner.py` — deterministic plan generator, not an AI agent.
+- `.github/workflows/` — validation, dashboard deployment, and task intake automation.
 
-## First setup
+## Task intake
 
-1. Keep this studio repository private.
-2. Create a separate private repository for the Unreal game project when ready.
-3. Add a cloud runner only after checking its free-tier limits and Unreal compatibility.
-4. Add model credentials only as encrypted repository or environment secrets. Never commit API keys.
-5. Require manual approval for paid services, destructive actions, and release publishing.
-
-## Important limitation
-
-GitHub Actions is useful for lightweight automation and validation, but a normal hosted runner is not a substitute for a dedicated Unreal Editor workstation with a suitable GPU. Pixel Streaming and full editor interaction require additional infrastructure.
+Open a GitHub issue whose title contains `[TASK]`. The intake workflow runs the rule-based planner and posts a proposed plan as an issue comment. Review that plan manually. It does not implement the task.
 
 ## Task queue CLI
 
-A dependency-free local task manager is available in `scripts/task_manager.py`. It reads and writes `tasks/queue.json` and records timestamped logs.
+A dependency-free task manager is available in `scripts/task_manager.py`. It reads and writes `tasks/queue.json` and records timestamped logs.
 
 ```bash
 python scripts/task_manager.py list
@@ -50,4 +53,21 @@ python scripts/task_manager.py update STUDIO-010 --status ready
 python -m unittest discover -s tests -v
 ```
 
-The manager enforces valid state transitions, completed dependencies, a two-retry default limit, and explicit approval flags for tasks marked as requiring approval. It is a repository-backed workflow tool, not an always-on AI agent or a cloud Unreal runner. GitHub Actions runs the unit tests on pushes and pull requests.
+The manager enforces valid state transitions, completed dependencies, a two-retry default limit, and explicit approval flags for tasks marked as requiring approval. GitHub Actions runs the tests on pushes and pull requests.
+
+## Security and cost boundaries
+
+1. Keep this studio repository separate from the actual game repository.
+2. Never commit API keys, tokens, passwords, or other credentials.
+3. Do not execute arbitrary shell commands taken from issue text.
+4. Keep model use, paid infrastructure, destructive changes, and public releases disabled until explicitly reviewed and approved.
+5. Give any future agent access only to the specific repository and branch it needs; prefer pull requests over direct writes to the default branch.
+6. A normal GitHub-hosted runner is not a substitute for an Unreal Editor workstation with a suitable GPU.
+
+## First setup and future integrations
+
+Keep this studio repository private. Create a separate private Unreal game repository when ready. Only configure a model provider or runner after verifying its current free-tier limits, permissions, and compatibility. Store any required credentials only as encrypted repository/environment secrets, never in chat or source files.
+
+## Evidence rule
+
+A stage is complete only when its automated checks pass and evidence is recorded. A written plan or generated files alone do not count as a successful Unreal build.
