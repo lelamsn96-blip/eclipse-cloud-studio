@@ -38,6 +38,29 @@
     <div class="metric"><b id="agentState">Not connected</b><span>AI agent / GPU runner</span></div>
   </div>
   <section class="card section">
+    <h2>Create a task contract</h2>
+    <p class="muted">Prepare a scoped task request from your phone. This creates a review document only; it does not start development.</p>
+    <div class="contract-form">
+      <label>Task title<input id="contractTitle" maxlength="100" placeholder="Example: Improve player dodge controls"></label>
+      <label>Work category<select id="contractCategory"><option value="gameplay">Unreal gameplay</option><option value="assets">Assets and presentation</option><option value="ui">Dashboard / UI</option><option value="bugfix">Bug fix</option><option value="docs">Documentation</option></select></label>
+      <label>Desired result<textarea id="contractObjective" maxlength="1200" placeholder="Describe the result you want."></textarea></label>
+      <label>Allowed repository paths<textarea id="contractPaths">scripts/**
+tests/**
+docs/**</textarea></label>
+      <label>Acceptance checks (one per line)<textarea id="contractCriteria" placeholder="The change works as described.&#10;Relevant tests pass.">The requested result is implemented and reviewable.
+Relevant validation checks pass.</textarea></label>
+      <div class="actions"><button id="generateContract" type="button">Generate contract</button><button id="copyContract" class="secondary" type="button" disabled>Copy JSON</button><a id="openIssue" class="btn secondary" href="https://github.com/lelamsn96-blip/eclipse-cloud-studio/issues/new?template=development-task.yml">Open task form</a></div>
+      <p id="contractStatus" class="hint" aria-live="polite">Free-only limits and protected paths are enforced in the generated contract.</p>
+      <pre id="contractPreview" class="contract-preview">Your generated task contract will appear here.</pre>
+    </div>
+  </section>
+  <section class="card section">
+    <h2>Execution readiness</h2>
+    <p class="muted">Latest committed dry-run assessment. This panel reports readiness only; it cannot launch an agent or Unreal Engine.</p>
+    <div id="executionStatus" aria-live="polite"><p class="muted">Loading execution assessment…</p></div>
+    <p id="executionUpdated" class="muted">Source: tasks/execution-status.json</p>
+  </section>
+  <section class="card section">
     <h2>Task control center</h2>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Search tasks…" aria-label="Search tasks">
@@ -78,6 +101,7 @@
   const queueEl = document.getElementById("queue");
   const refreshBtn = document.getElementById("refresh");
   let tasks = [];
+  let execution = null;
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   function render() {
     const query = document.getElementById("search").value.trim().toLowerCase();
@@ -98,6 +122,36 @@
       return '<article class="task"><div class="taskhead"><div><strong>'+escapeHtml(task.id)+' · '+escapeHtml(task.title)+'</strong><small>Priority: '+escapeHtml(task.priority || "normal")+' · Retries: '+escapeHtml(task.retry_count ?? 0)+'/'+escapeHtml(task.max_retries ?? 2)+'</small></div><span class="status '+escapeHtml(task.status)+'">'+escapeHtml(String(task.status || "unknown").replaceAll("_"," "))+'</span></div><details class="details"><summary>Task details and logs ('+logs.length+')</summary>'+(deps.length?'<p>Dependencies: '+deps.map(escapeHtml).join(", ")+'</p>':'')+(criteria.length?'<p>Acceptance checks:</p><ul>'+criteria.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul>':'')+(logs.length?'<p>Recent activity:</p><ul>'+logs.slice(-5).reverse().map(log=>'<li>'+escapeHtml(log.at || "")+' — '+escapeHtml(log.message || "")+'</li>').join("")+'</ul>':'<p>No activity logs yet.</p>')+'</details></article>';
     }).join("");
   }
+  function renderExecution() {
+    const panel = document.getElementById("executionStatus");
+    if (!panel) return;
+    if (!execution) {
+      panel.innerHTML = '<div class="empty">Execution assessment is unavailable. Refresh the page or inspect the repository status file.</div>';
+      return;
+    }
+    const blocked = execution.status === "blocked";
+    const findings = Array.isArray(execution.findings) ? execution.findings : [];
+    panel.innerHTML = '<div class="taskhead"><strong>Assessment: '+escapeHtml(String(execution.status || "unknown").replaceAll("_"," "))+'</strong><span class="status '+(blocked?'failed':'')+'">'+(execution.dispatch_allowed?'Dispatch enabled':'Dispatch disabled')+'</span></div>'+
+      '<div class="details"><p><strong>Mode:</strong> '+escapeHtml(execution.mode)+'</p><p><strong>Task:</strong> '+escapeHtml(execution.task_id)+'</p><p><strong>Target:</strong> '+escapeHtml(execution.target_repository)+' / '+escapeHtml(execution.base_branch)+'</p><p><strong>Working branch proposal:</strong> '+escapeHtml(execution.working_branch || "Not set")+'</p><p><strong>Allowed paths:</strong> '+(Array.isArray(execution.allowed_paths)?execution.allowed_paths.map(escapeHtml).join(", "):"None")+'</p>'+
+      '<p><strong>Readiness blockers:</strong></p>'+(findings.length?'<ul>'+findings.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul>':'<p>None reported.</p>')+
+      '<p>'+escapeHtml(execution.safety_note || "Assessment only; no task was dispatched.")+'</p></div>';
+  }
+  async function loadExecution() {
+    const panel = document.getElementById("executionStatus");
+    try {
+      const response = await fetch("https://raw.githubusercontent.com/lelamsn96-blip/eclipse-cloud-studio/main/tasks/execution-status.json?v=" + Date.now(), {cache:"no-store"});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (!data || data.mode !== "dry_run_only" || typeof data.dispatch_allowed !== "boolean" || !Array.isArray(data.findings)) throw new Error("Invalid execution assessment");
+      execution = data;
+      renderExecution();
+      document.getElementById("executionUpdated").textContent = "Latest committed assessment · Source: tasks/execution-status.json";
+    } catch (error) {
+      if (panel) panel.innerHTML = '<div class="empty">Could not load the execution assessment. '+escapeHtml(error.message)+'</div>';
+      document.getElementById("executionUpdated").textContent = "Assessment unavailable · Source: tasks/execution-status.json";
+    }
+  }
+
   async function loadQueue() {
     refreshBtn.disabled = true;
     refreshBtn.textContent = "Loading…";
@@ -164,6 +218,7 @@
   document.getElementById("filter").addEventListener("change", render);
   refreshBtn.addEventListener("click", loadQueue);
   loadQueue();
+  loadExecution();
 })();
 </script>
 </body>
