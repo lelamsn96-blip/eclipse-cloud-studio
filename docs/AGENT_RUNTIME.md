@@ -42,3 +42,7 @@ A model that can edit source code does not provide Unreal Engine, a GPU, or a ru
 - execution_mode_current: what is available today (chat_assisted plus GitHub intake planning).
 - agent.enabled: whether a background model-backed agent is configured (currently false).
 - cloud_runner.enabled: whether an Unreal-capable runner is configured (currently false).
+
+## Execution-engine foundation
+
+The repository now includes `scripts/execution_engine.py`, which evaluates task-contract and runtime readiness signals and emits a dry-run manifest. It is deliberately non-dispatching: `dispatch_allowed` is always false and no task actions are performed. CI verifies that the current configuration produces a blocked, review-only manifest. See [EXECUTION_ENGINE.md](EXECUTION_ENGINE.md).
