@@ -30,7 +30,7 @@ This is not a continuously running autonomous agent. Creating an issue does not 
 - No autonomous AI agent is connected to this repository.
 - No Unreal Engine 5 cloud runner or GPU host is configured.
 - GitHub Actions validation can check repository files, but a standard lightweight runner is not a substitute for a suitable Unreal workstation.
-- The dashboard is a repository file; it is not necessarily deployed as a live website.
+- The dashboard is deployed through GitHub Pages at https://lelamsn96-blip.github.io/eclipse-cloud-studio/.
 
 ## Task completion report
 
