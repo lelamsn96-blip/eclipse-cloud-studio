@@ -25,14 +25,14 @@ def _is_text(value: object, limit: int = MAX_TEXT) -> bool:
     return isinstance(value, str) and 0 < len(value.strip()) <= limit
 
 
-def _valid_path_pattern(value: object) -> bool:
+def _valid_path_pattern(value: object, allow_protected: bool = False) -> bool:
     if not _is_text(value, 240):
         return False
     path = str(value).replace("\\", "/")
     parsed = PurePosixPath(path)
     if parsed.is_absolute() or path.startswith("/") or any(part in {"", ".", ".."} for part in path.split("/")):
         return False
-    if any(path.startswith(prefix) for prefix in PROTECTED_PREFIXES):
+    if not allow_protected and any(path.startswith(prefix) for prefix in PROTECTED_PREFIXES):
         return False
     return True
 
@@ -75,7 +75,7 @@ def validate_contract(data: object) -> list[str]:
             if not isinstance(values, list) or len(values) > MAX_ITEMS:
                 errors.append(f"scope.{key} must be a list with at most {MAX_ITEMS} entries.")
                 continue
-            if any(not _valid_path_pattern(item) for item in values):
+            if any(not _valid_path_pattern(item, allow_protected=(key == "excluded_paths")) for item in values):
                 errors.append(f"scope.{key} contains an invalid or protected path pattern.")
         allowed = scope.get("allowed_paths", [])
         excluded = scope.get("excluded_paths", [])
