@@ -25,8 +25,8 @@ body:
     id: objective
     attributes:
       label: Desired result
-      description: Describe what should be created or changed.
-      placeholder: Explain the intended result and relevant details.
+      description: Generate a contract in the mobile dashboard, then paste its JSON here. Plain text requests are still accepted for planning only.
+      placeholder: Paste one complete task contract JSON object, then add any useful context.
     validations:
       required: true
   - type: textarea
