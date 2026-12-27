@@ -28,13 +28,13 @@ jobs:
 
       - name: Generate review-first task plan
         env:
-          TASK_TITLE: \${{ github.event.issue.title }}
-          TASK_BODY: \${{ github.event.issue.body }}
+          TASK_TITLE: ${{ github.event.issue.title }}
+          TASK_BODY: ${{ github.event.issue.body }}
         run: python scripts/agent_planner.py --output agent-plan.md
 
       - name: Validate submitted task contract
         run: |
-          python scripts/contract_intake.py --body-file "\${{ steps.issue.outputs.body_path }}" --report contract-intake.md
+          python scripts/contract_intake.py --body-file "${{ steps.issue.outputs.body_path }}" --report contract-intake.md
 
       - name: Publish plan and contract result
         uses: actions/github-script@v7
