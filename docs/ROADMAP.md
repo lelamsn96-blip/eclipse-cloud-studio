@@ -25,7 +25,7 @@
 - [ ] Keep model usage disabled until explicitly configured.
 
 ## Stage 3 — Unreal runner
-- [ ] Identify a legally usable cloud machine with Unreal-compatible OS, RAM, storage, and GPU.
+- [ ] Identify a legally usable cloud machine with Unreal-compatible OS, RAM, storage, and GPU. **Blocked: no qualifying ongoing free GPU host verified; see `docs/RUNNER_ASSESSMENT.md`.**
 - [ ] Verify actual free-tier availability before relying on it.
 - [ ] Install and pin a supported Unreal Engine version.
 - [ ] Add headless validation/build steps where supported.
