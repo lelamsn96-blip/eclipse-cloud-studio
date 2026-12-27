@@ -1,20 +1,28 @@
 # Mobile dashboard
 
-The dashboard source is `dashboard/index.html`. It is a responsive, static status page designed for Android browsers.
+The dashboard source is dashboard/index.html. It is a responsive, static status page designed for Android browsers.
+
+## Task contract builder
+
+The dashboard can generate a version 1.0 JSON task contract from a phone. The form captures a title, work category, objective, permitted repository paths, and acceptance checks. It creates a unique draft task ID and working-branch suggestion, and fixes the safety constraints to free-only with network, secrets, shell commands, paid services, destructive actions, and public release disabled.
+
+Use Generate contract, then Copy JSON. Open the GitHub Development Task issue form and paste the JSON into Desired result. The contract is a review artifact only: it does not create a queue entry, authorize code changes, run an agent, or start a build. The issue intake workflow still posts the deterministic planning response.
+
+The current contract target is this studio repository only. Its connected Unreal game project is not configured, so the builder must not imply that game source or assets can already be edited. Keep allowed paths narrow; protected GitHub workflow paths are excluded.
 
 ## Task intake
 
-The dashboard links to the GitHub Development Task issue form. Submitting a task creates a GitHub issue. The `Studio task intake` workflow posts an acknowledgement for tasks whose titles begin with `[TASK]`.
+The dashboard links to the GitHub Development Task issue form. Submitting a task creates a GitHub issue. The Studio task intake workflow posts a plan for tasks whose titles begin with [TASK].
 
-This is tracking automation only. It does not run an AI coding agent, provision a cloud computer, or build Unreal projects.
+This is tracking and planning automation only. It does not run an AI coding agent, provision a cloud computer, or build Unreal projects.
 
 ## Hosting
 
-The repository is private. Do not change it to public merely to host this dashboard. GitHub Pages availability for private repositories depends on the account plan and repository settings. If Pages is unavailable on the free plan, use the repository's file preview or choose another verified free static host without exposing private project data.
+The dashboard is deployed through GitHub Pages from GitHub Actions. Its public page reads the task queue JSON from the repository's raw-content endpoint. Do not place secrets or private project data in the public queue or dashboard.
 
-## Next integration requirements
+## Remaining integration requirements
 
 - A secure backend for authenticated task state and logs.
-- An agent runtime with narrowly scoped repository permissions.
-- Encrypted secrets configured outside source control.
+- An eligible AI coding runtime with narrowly scoped repository permissions.
+- Encrypted secrets configured outside source control, only if an approved integration requires them.
 - A real Unreal-capable runner, with free-tier availability and GPU capability verified.
