@@ -50,3 +50,7 @@ The repository now includes `scripts/execution_engine.py`, which evaluates task-
 ## Provider-neutral adapter
 
 A disconnected adapter scaffold now lives in `config/agent-provider.json` and `scripts/agent_adapter.py`. It validates the disabled integration state without contacting a provider or reading credentials. See [AGENT_ADAPTER.md](AGENT_ADAPTER.md). No provider has been connected.
+
+## Agent runtime packet builder
+
+The next hand-off layer is implemented in `scripts/agent_runtime.py`. It validates a contract, checks the exact repository and branch, preserves allowed/excluded paths and free-only constraints, adds deterministic planning and guardrails, and emits a bounded JSON packet. A valid result is `prepared_packet_only` / `waiting_for_agent`; it does not mean an agent is connected or running. No provider, credentials, network, shell, repository writes, or Unreal runner are invoked. See [AGENT_RUNTIME_PACKET.md](AGENT_RUNTIME_PACKET.md).
