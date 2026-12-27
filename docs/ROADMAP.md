@@ -4,7 +4,11 @@
 - [x] Create independent studio repository.
 - [x] Define architecture and project boundaries.
 - [x] Add task queue schema and lightweight validation.
-- [ ] Add responsive mobile dashboard.
+- [x] Add responsive mobile dashboard.
+
+## Current mode — Manual-assisted execution
+- [x] Document the free-only task submission and review workflow.
+- [ ] Execute the first user-submitted task and record validation evidence.
 
 ## Stage 1 — Task orchestration
 - [ ] Task creation and dependency tracking.
