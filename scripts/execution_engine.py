@@ -86,7 +86,7 @@ def main() -> int:
     contract = json.loads(args.contract.read_text(encoding="utf-8"))
     manifest = assess_execution(contract)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(manifest, indent=2, ensure_ascii=False))
     return 0
 
