@@ -19,6 +19,7 @@ jobs:
       - name: Validate JSON configuration and example contract
         run: |
           python -m json.tool config/studio.json > /dev/null
+          python -m json.tool config/agent-provider.json > /dev/null
           python -m json.tool tasks/queue.json > /dev/null
           python -m json.tool tasks/execution-status.json > /dev/null
           python -m json.tool tasks/examples/task-contract.example.json > /dev/null
@@ -38,11 +39,13 @@ jobs:
           test -s scripts/task_contract.py
           test -s scripts/contract_intake.py
           test -s scripts/execution_engine.py
+          test -s scripts/agent_adapter.py
           test -s tests/test_agent_planner.py
           test -s tests/test_task_manager.py
           test -s tests/test_task_contract.py
           test -s tests/test_contract_intake.py
           test -s tests/test_execution_engine.py
+          test -s tests/test_agent_adapter.py
 
       - name: Run all unit tests
         run: python -m unittest discover -s tests -v
@@ -57,6 +60,9 @@ jobs:
 
       - name: Check task planner output
         run: python scripts/agent_planner.py --title "Create Unreal combat prototype" --output /tmp/agent-plan.md && grep -q "Unreal gameplay" /tmp/agent-plan.md
+
+      - name: Check disconnected agent adapter
+        run: python scripts/agent_adapter.py config/agent-provider.json --output /tmp/agent-adapter-report.json
 
       - name: Check dry-run execution manifest
         run: |
