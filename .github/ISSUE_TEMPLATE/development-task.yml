@@ -1,0 +1,47 @@
+name: Development task
+description: Submit a task for ECLIPSE CLOUD STUDIO to track.
+title: "[TASK] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tasks are tracked here. Submission does not yet launch an autonomous agent.
+        Do not include passwords, API keys, or other secrets.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Task category
+      options:
+        - Gameplay programming
+        - Character or enemy
+        - Environment or level
+        - UI and mobile controls
+        - Build or testing
+        - Studio infrastructure
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Desired result
+      description: Describe what should be created or changed.
+      placeholder: Explain the intended result and relevant details.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How should completion be verified?
+      description: List observable checks or expected behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: approval
+    attributes:
+      label: Execution policy
+      options:
+        - Plan and report only
+        - Prepare changes for review
+    validations:
+      required: true
