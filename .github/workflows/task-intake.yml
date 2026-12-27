@@ -1,0 +1,38 @@
+name: Studio task intake
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  acknowledge:
+    if: contains(github.event.issue.title, '[TASK]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acknowledge task for triage
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const body = [
+              "## ECLIPSE CLOUD STUDIO — task received",
+              "",
+              "This task has been added to the studio's GitHub tracking queue.",
+              "",
+              "- Status: **Received — awaiting agent integration**",
+              "- No cloud machine has been started.",
+              "- No paid service has been enabled.",
+              "- No Unreal build has been claimed.",
+              "",
+              "A maintainer can review the task and update its status."
+            ].join("\n");
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body
+            });
