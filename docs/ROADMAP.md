@@ -5,11 +5,7 @@
 - [x] Define architecture and project boundaries.
 - [x] Add task queue schema and lightweight validation.
 - [x] Add responsive mobile dashboard.
-- [x] Deploy dashboard to GitHub Pages (workflow run 52142847024).
-
-## Current mode — Manual-assisted execution
-- [x] Document the free-only task submission and review workflow.
-- [x] Execute the first studio foundation validation and record CI evidence (workflow run 52142847042).
+- [x] Deploy dashboard to GitHub Pages.
 
 ## Stage 1 — Task orchestration
 - [x] Task creation and dependency tracking.
@@ -17,10 +13,14 @@
 - [x] Bounded retries and failure reporting.
 - [x] Human approval gates for sensitive or costly operations.
 
-## Stage 2 — Agent integration
-- [ ] Select an agent runtime compatible with the available free tier.
-- [ ] Use scoped repository permissions.
-- [ ] Add structured task input/output contracts.
+## Stage 2 — Planning and agent integration
+- [x] Add deterministic task classification and plan generation.
+- [x] Trigger plan generation from GitHub task issues.
+- [x] Test planner behavior and include it in CI validation.
+- [x] Document the current planner's limits and future security model.
+- [ ] Select a genuinely available model/runtime compatible with the free-only budget.
+- [ ] Define structured agent input/output contracts and scoped permissions.
+- [ ] Add isolated branch-based code changes and pull-request review.
 - [ ] Add automated review and test summaries.
 - [ ] Keep model usage disabled until explicitly configured.
 
@@ -46,4 +46,4 @@
 
 ## Acceptance rule
 
-A stage is complete only when its checks pass and the repository contains evidence. A written plan or generated files alone do not count as a successful Unreal build.
+A stage is complete only when its checks pass and the repository contains evidence. A written plan or generated files alone do not count as a successful Unreal build. Free-only policy takes precedence over convenience: do not silently switch to paid services when a free dependency is unavailable.
