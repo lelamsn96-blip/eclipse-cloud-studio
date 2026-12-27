@@ -26,3 +26,7 @@ The dashboard is deployed through GitHub Pages from GitHub Actions. Its public p
 - An eligible AI coding runtime with narrowly scoped repository permissions.
 - Encrypted secrets configured outside source control, only if an approved integration requires them.
 - A real Unreal-capable runner, with free-tier availability and GPU capability verified.
+
+## Execution readiness panel
+
+The dashboard reads `tasks/execution-status.json` and displays the latest committed dry-run assessment, target repository and branch proposal, allowed paths, blockers, and dispatch state. The snapshot is a status report, not a live executor. It must keep `mode: dry_run_only` and `dispatch_allowed: false` until a separately reviewed and safe runtime is genuinely available. The task contract builder is presented directly in the mobile dashboard.
