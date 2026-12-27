@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "STUDIO-001",
+      "title": "Build responsive mobile control dashboard",
+      "status": "planned",
+      "priority": "high",
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Works on a narrow Android browser viewport",
+        "Shows task status and recent execution logs",
+        "Provides a task submission form",
+        "Does not expose secrets"
+      ]
+    },
+    {
+      "id": "STUDIO-002",
+      "title": "Implement persistent task orchestration",
+      "status": "blocked",
+      "priority": "high",
+      "depends_on": ["STUDIO-001"],
+      "acceptance_criteria": [
+        "Tasks have stable IDs and explicit states",
+        "Retries are bounded",
+        "Failures preserve diagnostic logs",
+        "Paid and destructive operations require approval"
+      ]
+    },
+    {
+      "id": "STUDIO-003",
+      "title": "Evaluate a free Unreal-capable cloud runner",
+      "status": "planned",
+      "priority": "high",
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Free-tier terms and limits are verified",
+        "Operating system and Unreal compatibility are verified",
+        "GPU, RAM, storage, and session limits are documented",
+        "No paid resource is enabled automatically"
+      ]
+    }
+  ]
+}
