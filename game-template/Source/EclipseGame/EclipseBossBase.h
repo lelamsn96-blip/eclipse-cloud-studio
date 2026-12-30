@@ -112,6 +112,9 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss|Animation")
     bool bUseAnimationNotifiesForAttacks = false;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Animation", meta = (ClampMin = "0.2", ClampMax = "3.0"))
+    float AnimationNotifyFallbackGrace = 1.15f;
+
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases", meta = (ClampMin = "0.1", ClampMax = "0.95"))
     float SecondPhaseHealthRatio = 0.65f;
 
@@ -151,6 +154,7 @@ private:
     int32 CurrentPhase = 1;
     FTimerHandle BossPhaseTransitionTimer;
     bool bAttackTelegraphActive = false;
+    float AttackTelegraphDisplayRemaining = 0.0f;
     EEclipseBossAttackPattern CurrentAttackPattern = EEclipseBossAttackPattern::QuickStrike;
     TWeakObjectPtr<AEclipseCharacter> TelegraphTarget;
     FTimerHandle BossAttackTelegraphTimer;
