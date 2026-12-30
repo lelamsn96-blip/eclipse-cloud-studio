@@ -4,9 +4,26 @@
 #include "GameFramework/Actor.h"
 #include "EclipseCheckpoint.generated.h"
 
+#include "EclipseEnemyBase.h"
+
 class USphereComponent;
 class UStaticMeshComponent;
 class UPrimitiveComponent;
+
+USTRUCT()
+struct FEclipseCheckpointEnemyRecord
+{
+    GENERATED_BODY()
+
+    UPROPERTY()
+    TSubclassOf<AEclipseEnemyBase> EnemyClass;
+
+    UPROPERTY()
+    FTransform SpawnTransform = FTransform::Identity;
+
+    UPROPERTY()
+    TWeakObjectPtr<AEclipseEnemyBase> LiveActor;
+};
 
 UCLASS()
 class ECLIPSEGAME_API AEclipseCheckpoint : public AActor
@@ -18,6 +35,9 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+
+    UPROPERTY(EditAnywhere, Category = "ECLIPSE|Checkpoint", meta = (ClampMin = "500.0"))
+    float EnemyRespawnCaptureRadius = 4200.0f;
 
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Checkpoint")
     TObjectPtr<USphereComponent> ActivationSphere;
@@ -42,4 +62,7 @@ private:
         UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex);
 
     bool bActivatedDuringVisit = false;
+    TArray<FEclipseCheckpointEnemyRecord> EnemyRoster;
+    void CaptureEnemyRoster();
+    void RestoreEnemyRoster();
 };
