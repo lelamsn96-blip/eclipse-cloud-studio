@@ -1,0 +1,44 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "EclipseMobileHUD.generated.h"
+
+class UProgressBar;
+class UButton;
+class UTextBlock;
+
+UCLASS()
+class ECLIPSEGAME_API UEclipseMobileHUD : public UUserWidget
+{
+    GENERATED_BODY()
+
+protected:
+    virtual void NativeConstruct() override;
+    virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+
+private:
+    UPROPERTY()
+    TObjectPtr<UProgressBar> StaminaBar;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> StaminaLabel;
+
+    UPROPERTY()
+    TObjectPtr<UButton> DodgeButton;
+
+    UPROPERTY()
+    TObjectPtr<UButton> LockOnButton;
+
+    UPROPERTY()
+    TObjectPtr<UButton> AttackButton;
+
+    UFUNCTION()
+    void HandleDodge();
+
+    UFUNCTION()
+    void HandleLockOn();
+
+    UFUNCTION()
+    void HandleAttack();
+};
