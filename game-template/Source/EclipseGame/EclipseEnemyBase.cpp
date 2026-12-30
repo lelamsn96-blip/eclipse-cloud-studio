@@ -109,7 +109,7 @@ void AEclipseEnemyBase::ResetForCheckpoint()
     AttackTimer = 0.0f;
     EvasionCooldownRemaining = 0.0f;
     GroupDecisionRefreshRemaining = 0.0f;
-    bCachedGroupAttacker = false;
+    CachedGroupTacticalSlot = 0;
     PerceptionMemoryRemaining = 0.0f;
     bHasVisualContact = false;
     bHasHeardPlayer = false;
@@ -182,20 +182,30 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     GroupDecisionRefreshRemaining -= DeltaSeconds;
     if (GroupDecisionRefreshRemaining <= 0.0f)
     {
-        bCachedGroupAttacker = ShouldCommitGroupAttack(Player);
+        CachedGroupTacticalSlot = GetGroupTacticalSlot(Player);
         // Stagger decisions across actors to avoid every enemy scanning the full group on the same frame.
         GroupDecisionRefreshRemaining = 0.28f + static_cast<float>(GetUniqueID() % 5) * 0.035f;
     }
-    const bool bGroupAttacker = bCachedGroupAttacker;
+    const int32 GroupTacticalSlot = CachedGroupTacticalSlot;
 
     SetActorRotation(FRotator(0.0f, ToPlayer.Rotation().Yaw, 0.0f));
 
-    if (!bGroupAttacker)
+    if (GroupTacticalSlot == 1 || GroupTacticalSlot == 2)
     {
-        // Allies keep pressure from different angles instead of stacking on the player.
-        AddMovementInput(SideDirection * SideSign, 0.72f);
-        if (Distance > PreferredCombatDistance) AddMovementInput(TowardPlayer, 0.32f);
-        else if (Distance < PreferredCombatDistance * 0.72f) AddMovementInput(-TowardPlayer, 0.38f);
+        // The two nearest support fighters take opposite flanking lanes.
+        const float FlankSign = GroupTacticalSlot == 1 ? -1.0f : 1.0f;
+        AddMovementInput(SideDirection * FlankSign, 0.88f);
+        if (Distance > PreferredCombatDistance * 0.88f) AddMovementInput(TowardPlayer, 0.42f);
+        else if (Distance < AttackRange * 0.72f) AddMovementInput(-TowardPlayer, 0.42f);
+    }
+    else if (GroupTacticalSlot >= 3)
+    {
+        // Reserve/support enemies hold a wider ring; ranged profiles preserve their preferred firing distance.
+        const float HoldDistance = EnemyBehavior == EEclipseEnemyBehavior::Ranged
+            ? PreferredCombatDistance : FMath::Max(PreferredCombatDistance, 620.0f);
+        AddMovementInput(SideDirection * SideSign, EnemyBehavior == EEclipseEnemyBehavior::Ranged ? 0.28f : 0.42f);
+        if (Distance > HoldDistance * 1.18f) AddMovementInput(TowardPlayer, 0.40f);
+        else if (Distance < HoldDistance * 0.78f) AddMovementInput(-TowardPlayer, 0.48f);
     }
     else switch (EnemyBehavior)
     {
@@ -230,7 +240,13 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
         break;
     }
 
-    if (bGroupAttacker && bCanSeePlayer && Distance <= AttackRange && AttackTimer <= 0.0f)
+    const FVector PlayerToEnemy = (GetActorLocation() - Player->GetActorLocation()).GetSafeNormal();
+    const bool bPlayerFacingThisEnemy = FVector::DotProduct(Player->GetActorForwardVector(), PlayerToEnemy) > 0.25f;
+    const bool bFlankerHasRearOpening = (GroupTacticalSlot == 1 || GroupTacticalSlot == 2) && !bPlayerFacingThisEnemy;
+    const bool bReservePunishWindow = GroupTacticalSlot >= 3 &&
+        Player->GetStaminaPercent() < 0.16f && Distance <= AttackRange;
+    const bool bCanCommitAttack = GroupTacticalSlot == 0 || bFlankerHasRearOpening || bReservePunishWindow;
+    if (bCanCommitAttack && bCanSeePlayer && Distance <= AttackRange && AttackTimer <= 0.0f)
     {
         AttackTimer = AttackInterval;
         PerformEnemyAttack(Player);
@@ -366,28 +382,29 @@ bool AEclipseEnemyBase::TryEvadePlayerAttack(AEclipseCharacter* Player, const FV
     return true;
 }
 
-bool AEclipseEnemyBase::ShouldCommitGroupAttack(const AEclipseCharacter* Player) const
+int32 AEclipseEnemyBase::GetGroupTacticalSlot(const AEclipseCharacter* Player) const
 {
-    if (!Player || !GetWorld()) return false;
+    if (!Player || !GetWorld()) return 0;
     const FVector PlayerLocation = Player->GetActorLocation();
-    float BestDistanceSquared = FVector::DistSquared(GetActorLocation(), PlayerLocation);
-    uint32 BestId = GetUniqueID();
+    const float MyDistanceSquared = FVector::DistSquared(GetActorLocation(), PlayerLocation);
+    const float GroupRadiusSquared = FMath::Square(950.0f);
+    int32 Slot = 0;
 
     for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
     {
         const AEclipseEnemyBase* Other = *It;
-        if (!Other || Other == this || Other->CurrentHealth <= 0.0f ||
-            (!Other->bHasVisualContact && !Other->bIsInvestigating && !Other->bHasHeardPlayer)) continue;
+        if (!IsValid(Other) || Other == this || Other->CurrentHealth <= 0.0f ||
+            (!Other->bHasVisualContact && !Other->bIsInvestigating && !Other->bHasHeardPlayer))
+            continue;
+
         const float OtherDistanceSquared = FVector::DistSquared(Other->GetActorLocation(), PlayerLocation);
-        if (OtherDistanceSquared > FMath::Square(950.0f)) continue;
-        if (OtherDistanceSquared < BestDistanceSquared ||
-            (FMath::IsNearlyEqual(OtherDistanceSquared, BestDistanceSquared) && Other->GetUniqueID() < BestId))
-        {
-            BestDistanceSquared = OtherDistanceSquared;
-            BestId = Other->GetUniqueID();
-        }
+        if (OtherDistanceSquared > GroupRadiusSquared) continue;
+
+        if (OtherDistanceSquared < MyDistanceSquared ||
+            (FMath::IsNearlyEqual(OtherDistanceSquared, MyDistanceSquared) && Other->GetUniqueID() < GetUniqueID()))
+            ++Slot;
     }
-    return BestId == GetUniqueID();
+    return Slot;
 }
 
 void AEclipseEnemyBase::ConfigurePerception()
