@@ -78,12 +78,14 @@ void UEclipseMobileHUD::NativeConstruct()
     LockOnButton = AddActionButton(TEXT("LockOnButton"), TEXT("LOCK"), FVector2D(-176.0f, -55.0f), FVector2D(112.0f, 64.0f));
     AttackButton = AddActionButton(TEXT("AttackButton"), TEXT("LIGHT"), FVector2D(-48.0f, -132.0f), FVector2D(112.0f, 64.0f));
     HeavyAttackButton = AddActionButton(TEXT("HeavyAttackButton"), TEXT("HEAVY"), FVector2D(-176.0f, -132.0f), FVector2D(112.0f, 64.0f));
+    ParryButton = AddActionButton(TEXT("ParryButton"), TEXT("PARRY"), FVector2D(-176.0f, -209.0f), FVector2D(112.0f, 58.0f));
     FlaskButton = AddActionButton(TEXT("FlaskButton"), TEXT("FLASK"), FVector2D(-48.0f, -209.0f), FVector2D(112.0f, 58.0f));
 
     DodgeButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleDodge);
     LockOnButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleLockOn);
     AttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleAttack);
     HeavyAttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleHeavyAttack);
+    ParryButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleParry);
     FlaskButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleUseFlask);
 
     MenuButton = AddActionButton(TEXT("MenuButton"), TEXT("MENU"), FVector2D(-24.0f, -24.0f), FVector2D(100.0f, 48.0f));
@@ -175,6 +177,11 @@ void UEclipseMobileHUD::HandleAttack()
 void UEclipseMobileHUD::HandleHeavyAttack()
 {
     if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->RequestHeavyAttack();
+}
+
+void UEclipseMobileHUD::HandleParry()
+{
+    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->TriggerParry();
 }
 
 void UEclipseMobileHUD::HandleUseFlask()
