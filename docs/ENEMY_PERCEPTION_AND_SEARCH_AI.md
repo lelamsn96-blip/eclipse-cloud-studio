@@ -36,3 +36,13 @@ Guardian enemies also brace when they see a player attack startup and are facing
 - Hunter, Skirmisher and Elite enemies can prepare a one-time ambush when they first acquire a nearby player who is facing away. Their first committed attack becomes a lunge with a damage bonus; it is not a guaranteed hit.
 - Hunter, Skirmisher and Ranged profiles can make one short retreat when health falls below a configurable threshold. They move away and offset sideways, then do not repeatedly trigger the retreat in the same encounter.
 - These are first-pass state rules. They need authored patrol bounds, NavMesh coverage, animations and playtesting. There is no cover system, squad command tree or stealth visibility meter yet.
+
+
+## World map foundation (mobile HUD)
+
+- Added a full-screen-friendly world-map overlay opened from MENU → WORLD MAP.
+- Shows a stylized realm layout, region labels, live player marker and live world X/Y coordinates.
+- Player marker is projected from configurable XY world bounds on the HUD class (defaults: -12,000 to +12,000 Unreal units on each axis).
+- These region names and their relative layout are currently presentation placeholders; they are not yet backed by authored level geometry, discovered-region state, landmark actors, or checkpoint icons.
+- Set MapWorldMin / MapWorldMax in a HUD Blueprint subclass to match the actual playable level bounds. A future world-data pass should replace placeholder region labels with registered map regions, fog-of-war discovery, Sites of Grace/checkpoints, boss markers and fast-travel state.
+- The C++ UI source has not been compiled in Unreal Editor in this environment; verify UMG sizing and Android touch behavior in an Unreal build.
