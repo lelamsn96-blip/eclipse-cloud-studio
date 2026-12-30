@@ -389,80 +389,37 @@ void UEclipseMobileHUD::ShowStatus()
 
 void UEclipseMobileHUD::ShowMap()
 {
-    const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn());
-    if (!Character)
+    if (!WorldMapPanel) return;
+
+    MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
+    WorldMapPanel->SetVisibility(ESlateVisibility::Visible);
+
+    if (const APawn* Pawn = GetOwningPlayerPawn())
     {
-        SetMenuDetail(TEXT("WORLD MAP\\n\\nPLAYER POSITION UNAVAILABLE."));
-        return;
-    }
+        const FVector Location = Pawn->GetActorLocation();
+        const float WorldWidth = FMath::Max(1.0f, MapWorldMax.X - MapWorldMin.X);
+        const float WorldHeight = FMath::Max(1.0f, MapWorldMax.Y - MapWorldMin.Y);
+        const float U = FMath::Clamp((Location.X - MapWorldMin.X) / WorldWidth, 0.0f, 1.0f);
+        const float V = FMath::Clamp((Location.Y - MapWorldMin.Y) / WorldHeight, 0.0f, 1.0f);
 
-    const FVector PlayerLocation = Character->GetActorLocation();
-    const FRotator PlayerRotation = Character->GetActorRotation();
-    const FVector Forward = PlayerRotation.Vector();
-    const FVector Right = FRotationMatrix(PlayerRotation).GetScaledAxis(EAxis::Y);
-
-    FString Map = TEXT("E C L I P S E  |  WORLD ATLAS\\n");
-    Map += FString::Printf(TEXT("YOU  ◆  X %.0f  Y %.0f  Z %.0f\\n"), PlayerLocation.X, PlayerLocation.Y, PlayerLocation.Z);
-    Map += FString::Printf(TEXT("FACING  %s\\n\\n"), *FString::SanitizeFloat(PlayerRotation.Yaw));
-    Map += TEXT("NEARBY MARKED LOCATIONS\\n");
-    Map += TEXT("────────────────────────\\n");
-
-    struct FMapEntry
-    {
-        float Distance = 0.0f;
-        FString Name;
-        FString Type;
-        FString Direction;
-    };
-    TArray<FMapEntry> Entries;
-
-    for (TActorIterator<AActor> It(GetWorld()); It; ++It)
-    {
-        AActor* Actor = *It;
-        if (!IsValid(Actor) || Actor == Character) continue;
-
-        FString Type;
-        if (Actor->ActorHasTag(TEXT("MapCheckpoint"))) Type = TEXT("CHECKPOINT  ◇");
-        else if (Actor->ActorHasTag(TEXT("MapBossGate"))) Type = TEXT("BOSS GATE  ▲");
-        else if (Actor->ActorHasTag(TEXT("MapLandmark"))) Type = TEXT("LANDMARK  ●");
-        else continue;
-
-        const FVector Offset = Actor->GetActorLocation() - PlayerLocation;
-        const float Distance = Offset.Size();
-        if (Distance > 3500.0f) continue;
-
-        const float ForwardDot = FVector::DotProduct(Offset.GetSafeNormal(), Forward);
-        const float RightDot = FVector::DotProduct(Offset.GetSafeNormal(), Right);
-        FString Direction = ForwardDot > 0.35f ? TEXT("FRONT") : (ForwardDot < -0.35f ? TEXT("BEHIND") : TEXT("SIDE"));
-        Direction += RightDot > 0.25f ? TEXT(" / RIGHT") : (RightDot < -0.25f ? TEXT(" / LEFT") : TEXT(""));
-
-        FMapEntry& Entry = Entries.AddDefaulted_GetRef();
-        Entry.Distance = Distance;
-        Entry.Name = Actor->GetActorNameOrLabel();
-        Entry.Type = Type;
-        Entry.Direction = Direction;
-    }
-
-    Entries.Sort([](const FMapEntry& A, const FMapEntry& B) { return A.Distance < B.Distance; });
-    if (Entries.IsEmpty())
-    {
-        Map += TEXT("No marked locations discovered nearby.\\n");
-    }
-    else
-    {
-        const int32 Count = FMath::Min(Entries.Num(), 12);
-        for (int32 Index = 0; Index < Count; ++Index)
+        if (MapPlayerMarker)
         {
-            const FMapEntry& Entry = Entries[Index];
-            Map += FString::Printf(TEXT("%02d  %s\\n    %s  |  %.0f m  |  %s\\n"),
-                Index + 1, *Entry.Name, *Entry.Type, Entry.Distance / 100.0f, *Entry.Direction);
+            if (UCanvasPanelSlot* MarkerSlot = Cast<UCanvasPanelSlot>(MapPlayerMarker->Slot))
+                MarkerSlot->SetPosition(FVector2D(12.0f + U * 536.0f, 12.0f + (1.0f - V) * 336.0f));
         }
+        if (MapCoordinateText)
+            MapCoordinateText->SetText(FText::FromString(FString::Printf(
+                TEXT("CURRENT POSITION  |  X %.0f   Y %.0f"), Location.X, Location.Y)));
     }
 
-    Map += TEXT("\\nMAP LEGEND\\n◆ YOU   ◇ CHECKPOINT   ▲ BOSS GATE   ● LANDMARK\\n");
-    Map += TEXT("Markers within 3,500 Unreal units use live world positions. Add one of these tags to placed level actors: MapCheckpoint, MapBossGate, MapLandmark.\\n");
-    Map += TEXT("This is the first live atlas pass; a drawn terrain map, fog-of-war reveal and persistent discovery still require authored map assets and save integration.");
-    SetMenuDetail(Map);
+    if (APlayerController* PC = GetOwningPlayer())
+    {
+        FInputModeGameAndUI InputMode;
+        InputMode.SetWidgetToFocus(WorldMapPanel->TakeWidget());
+        InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        PC->SetInputMode(InputMode);
+        PC->SetShowMouseCursor(true);
+    }
 }
 
 void UEclipseMobileHUD::ShowSettings()
