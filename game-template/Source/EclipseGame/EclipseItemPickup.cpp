@@ -18,7 +18,7 @@ AEclipseItemPickup::AEclipseItemPickup()
     PickupGlow->SetupAttachment(RootComponent);
     PickupGlow->SetIntensity(1800.0f);
     PickupGlow->SetAttenuationRadius(420.0f);
-    PickupGlow->SetLightColor(FLinearColor(0.75f, 0.55f, 0.22f).ToFColor(true));
+    PickupGlow->SetLightColor(FLinearColor(0.75f, 0.55f, 0.22f, 1.0f));
 
     PickupSphere->OnComponentBeginOverlap.AddDynamic(this, &AEclipseItemPickup::OnPickupOverlap);
 }
