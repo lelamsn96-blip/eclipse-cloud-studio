@@ -7,7 +7,7 @@ Run these scripts in the Unreal Editor Python environment, in this order:
 1. `BuildAshenMarchGreybox.py` — creates the first route and landmark greybox.
 2. `BuildAshenMarchTerrainPass.py` — adds height-separated terrain shelves, sloped connectors, cliff/berm silhouettes, and rock masses. Run after the first greybox; inspect seams and route alignment.
 3. `SetupAshenMarchNavigation.py` — creates the initial NavMesh bounds volume and temporary route-anchor TargetPoints.
-4. `BuildAshenMarchGameplayActors.py` — after the ECLIPSEGame C++ module compiles, replaces the checkpoint/landmark TargetPoint placeholders with native checkpoint and world-state actors, then places the Old Toll Tunnel shortcut actor.
+5. `BuildAshenMarchGameplayActors.py` — after the ECLIPSEGame C++ module compiles, replaces the checkpoint/landmark TargetPoint placeholders with native checkpoint and world-state actors, then places the Old Toll Tunnel shortcut actor.
 
 Enable the **Python Editor Script Plugin** before running these scripts. Save the level manually after inspecting the generated actors. `ConvertAshenMarchCheckpoints.py` is an older checkpoint-only conversion path; do not run it after `BuildAshenMarchGameplayActors.py`.
 
@@ -80,3 +80,16 @@ Compile the C++ module first, then run the scripts and save the level. Verify th
 `BuildAshenMarchTerrainPass.py` adds modular collision-bearing ground shelves for Ashfall Verge, Scorched Causeway, Hollow Hamlet, March Crossroads, Broken Aqueduct, Watcher's Ridge, Cinderwatch Approach, and Fenward Trail. It also adds sloped connectors, low cliff/berm silhouettes, and clustered rock masses. The pieces use Engine BasicShapes and are intended only to establish broad elevation and traversal shape.
 
 This is not a sculpted Landscape, erosion pass, cave system, final cliff mesh set, or finished terrain. The generated shelves may overlap and require manual seam cleanup. Rebuild NavMesh after geometry edits and test every route with the actual player capsule. Do not infer that a route is traversable just because a visual ramp exists.
+
+
+## Structures and traversal greybox
+
+`BuildAshenMarchStructures.py` adds a first-pass modular blockout:
+- Five ruined house shells in Hollow Hamlet, with doorway gaps and simple roof slabs.
+- An open-ended Old Toll Tunnel passage with support ribs and a side cache alcove.
+- A small Fenward side cave chamber with an intended rear exit and entrance rock silhouettes.
+- A broken Causeway bridge with separated deck fragments, support piers, and a lower bypass shelf with two ramp placeholders.
+
+All pieces use Engine BasicShapes and carry the `ECLIPSE_AshenMarch_Structures` tag. Rerunning the script deletes only actors with that tag. It does not remove terrain, roads, gameplay actors, or unrelated level content.
+
+This is collision-bearing primitive greybox only. The cave is not carved into a continuous rock mesh; house interiors are empty shells; roof and wall intersections may need adjustment; the bridge bypass is not proven to connect to adjacent ground. The script does not create loot, doors, lighting, enemy encounters, one-way shortcut logic, or final materials. Inspect and adjust geometry in Unreal, rebuild NavMesh, then test the routes with the actual player capsule before treating any path as playable.
