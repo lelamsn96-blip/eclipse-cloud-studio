@@ -111,7 +111,7 @@ void UEclipseMobileHUD::NativeConstruct()
     MenuDetailText->SetText(FText::FromString(TEXT("Choose a section. Game data screens are being connected.")));
     MenuContent->AddChildToVerticalBox(MenuDetailText);
 
-    const auto AddMenuEntry = [this, MenuContent](const FName Name, const FString Caption, void (UEclipseMobileHUD::*Handler)())
+    const auto AddMenuEntry = [this, MenuContent](const FName Name, const FString Caption)
     {
         UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), Name);
         UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(*(Name.ToString() + TEXT("_Label"))));
@@ -121,14 +121,19 @@ void UEclipseMobileHUD::NativeConstruct()
         {
             Slot->SetPadding(FMargin(0.0f, 5.0f));
         }
-        Button->OnClicked.AddDynamic(this, Handler);
+        return Button;
     };
 
-    AddMenuEntry(TEXT("InventoryEntry"), TEXT("INVENTORY"), &UEclipseMobileHUD::ShowInventory);
-    AddMenuEntry(TEXT("EquipmentEntry"), TEXT("EQUIPMENT"), &UEclipseMobileHUD::ShowEquipment);
-    AddMenuEntry(TEXT("StatusEntry"), TEXT("CHARACTER STATUS"), &UEclipseMobileHUD::ShowStatus);
-    AddMenuEntry(TEXT("MapEntry"), TEXT("WORLD MAP"), &UEclipseMobileHUD::ShowMap);
-    AddMenuEntry(TEXT("SettingsEntry"), TEXT("SETTINGS"), &UEclipseMobileHUD::ShowSettings);
+    UButton* InventoryEntry = AddMenuEntry(TEXT("InventoryEntry"), TEXT("INVENTORY"));
+    UButton* EquipmentEntry = AddMenuEntry(TEXT("EquipmentEntry"), TEXT("EQUIPMENT"));
+    UButton* StatusEntry = AddMenuEntry(TEXT("StatusEntry"), TEXT("CHARACTER STATUS"));
+    UButton* MapEntry = AddMenuEntry(TEXT("MapEntry"), TEXT("WORLD MAP"));
+    UButton* SettingsEntry = AddMenuEntry(TEXT("SettingsEntry"), TEXT("SETTINGS"));
+    InventoryEntry->OnClicked.AddDynamic(this, &UEclipseMobileHUD::ShowInventory);
+    EquipmentEntry->OnClicked.AddDynamic(this, &UEclipseMobileHUD::ShowEquipment);
+    StatusEntry->OnClicked.AddDynamic(this, &UEclipseMobileHUD::ShowStatus);
+    MapEntry->OnClicked.AddDynamic(this, &UEclipseMobileHUD::ShowMap);
+    SettingsEntry->OnClicked.AddDynamic(this, &UEclipseMobileHUD::ShowSettings);
 
     CloseMenuButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseMenuButton"));
     UTextBlock* CloseLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseMenuLabel"));
