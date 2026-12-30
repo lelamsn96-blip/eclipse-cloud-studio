@@ -3,6 +3,7 @@
 #include "EclipseCharacter.h"
 #include "EclipseSaveGame.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "AIController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
@@ -65,6 +66,16 @@ void AEclipseBossBase::BeginPlay()
         bIsFinalBoss = true;
         AttackRange = 760.0f; AttackInterval = 2.2f; AttackDamage = 54.0f; MaxHealth = 3200.0f; CurrentHealth = MaxHealth; MaxPoise = 420.0f; CurrentPoise = MaxPoise; GetCharacterMovement()->MaxWalkSpeed = 330.0f; break;
     default: break;
+    }
+}
+
+void AEclipseBossBase::SetBossEncounterActive(bool bActive)
+{
+    bEncounterActive = bActive;
+    if (!bActive)
+    {
+        CancelAttackTelegraph();
+        if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
     }
 }
 
