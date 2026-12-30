@@ -52,3 +52,14 @@ The library loads and updates the existing `EclipseSaveSlot`, preserving the cha
 
 ## Verification
 Static source inspection only. No Unreal Header Tool, C++ compile, PIE test, save/reload test, collision test, animation test, Android package or device test has been run. All work is confined to `experiment/unreal-5.8`; default UE 5.7 remains untouched.
+
+
+## Region discovery extension
+
+The native world-state actor now supports Actor Type = Region. Configure a stable key (for example `Region_HollowHamlet`), a Discovery Display Name, and an Activation Extent that covers the entry boundary. Region volumes are hidden and non-blocking. Entering a volume persists its key in `DiscoveredRegionKeys` and fires `OnRegionDiscovered(RegionKey, DisplayName)` for a newly discovered region. Use the event in a Blueprint for the region title, audio sting, journal/map-fragment cue, or UI animation.
+
+Blueprint library additions:
+- `IsRegionDiscovered`
+- `SetRegionDiscovered`
+
+The Ashen March placement script now includes nine broad region discovery volumes. These are rough blockout volumes aligned to the current coordinate plan, not surveyed boundaries. They do not automatically create terrain fog-of-war, reveal map artwork, or stream levels.
