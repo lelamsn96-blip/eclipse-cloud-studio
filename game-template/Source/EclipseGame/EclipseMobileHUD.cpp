@@ -78,11 +78,13 @@ void UEclipseMobileHUD::NativeConstruct()
     LockOnButton = AddActionButton(TEXT("LockOnButton"), TEXT("LOCK"), FVector2D(-176.0f, -55.0f), FVector2D(112.0f, 64.0f));
     AttackButton = AddActionButton(TEXT("AttackButton"), TEXT("LIGHT"), FVector2D(-48.0f, -132.0f), FVector2D(112.0f, 64.0f));
     HeavyAttackButton = AddActionButton(TEXT("HeavyAttackButton"), TEXT("HEAVY"), FVector2D(-176.0f, -132.0f), FVector2D(112.0f, 64.0f));
+    FlaskButton = AddActionButton(TEXT("FlaskButton"), TEXT("FLASK"), FVector2D(-48.0f, -209.0f), FVector2D(112.0f, 58.0f));
 
     DodgeButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleDodge);
     LockOnButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleLockOn);
     AttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleAttack);
     HeavyAttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleHeavyAttack);
+    FlaskButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleUseFlask);
 
     MenuButton = AddActionButton(TEXT("MenuButton"), TEXT("MENU"), FVector2D(-24.0f, -24.0f), FVector2D(100.0f, 48.0f));
     MenuButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleOpenMenu);
@@ -213,7 +215,7 @@ void UEclipseMobileHUD::ShowEquipment()
 
 void UEclipseMobileHUD::ShowStatus()
 {
-    SetMenuDetail(TEXT("CHARACTER STATUS | Attributes, level and derived statistics will be connected to progression data."));
+    if (const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) SetMenuDetail(Character->GetStatusDescription());
 }
 
 void UEclipseMobileHUD::ShowMap()
