@@ -101,18 +101,19 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern() const
     switch (BossArchetype)
     {
     case EEclipseBossArchetype::DreadKnight:
-        return CurrentPhase >= 3 ? EEclipseBossAttackPattern::HeavyImpact : EEclipseBossAttackPattern::QuickStrike;
+        if (CurrentPhase == 1) return EEclipseBossAttackPattern::QuickStrike;
+        return FMath::RandRange(0, 2) == 0 ? EEclipseBossAttackPattern::QuickStrike : EEclipseBossAttackPattern::HeavyImpact;
     case EEclipseBossArchetype::AshenBeast:
-        return CurrentPhase >= 2 ? EEclipseBossAttackPattern::Lunge : EEclipseBossAttackPattern::QuickStrike;
+        return FMath::RandRange(0, 2) == 0 ? EEclipseBossAttackPattern::QuickStrike : EEclipseBossAttackPattern::Lunge;
     case EEclipseBossArchetype::GraveColossus:
-        return EEclipseBossAttackPattern::HeavyImpact;
+        return FMath::RandRange(0, 3) == 0 ? EEclipseBossAttackPattern::QuickStrike : EEclipseBossAttackPattern::HeavyImpact;
     case EEclipseBossArchetype::RiftOracle:
-        return CurrentPhase >= 3 ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::ArcaneBurst;
+        return CurrentPhase >= 3 && FMath::RandBool() ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::ArcaneBurst;
     case EEclipseBossArchetype::StormWyvern:
-        return EEclipseBossAttackPattern::WingSweep;
+        return FMath::RandBool() ? EEclipseBossAttackPattern::WingSweep : EEclipseBossAttackPattern::Lunge;
     case EEclipseBossArchetype::EclipseSovereign:
-        return CurrentPhase == 1 ? EEclipseBossAttackPattern::QuickStrike :
-            (CurrentPhase == 2 ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::HeavyImpact);
+        if (CurrentPhase == 1) return EEclipseBossAttackPattern::QuickStrike;
+        return FMath::RandBool() ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::HeavyImpact;
     default:
         return EEclipseBossAttackPattern::QuickStrike;
     }
@@ -123,16 +124,16 @@ float AEclipseBossBase::GetAttackWarningDuration() const
     float Warning = 0.68f;
     switch (BossArchetype)
     {
-    case EEclipseBossArchetype::DreadKnight: Warning = 0.58f; break;
-    case EEclipseBossArchetype::AshenBeast: Warning = 0.52f; break;
-    case EEclipseBossArchetype::GraveColossus: Warning = 1.12f; break;
-    case EEclipseBossArchetype::RiftOracle: Warning = 0.82f; break;
-    case EEclipseBossArchetype::StormWyvern: Warning = 0.92f; break;
-    case EEclipseBossArchetype::EclipseSovereign: Warning = CurrentPhase >= 3 ? 0.62f : 0.78f; break;
+    case EEclipseBossArchetype::DreadKnight: Warning = 0.44f; break;
+    case EEclipseBossArchetype::AshenBeast: Warning = 0.38f; break;
+    case EEclipseBossArchetype::GraveColossus: Warning = 0.72f; break;
+    case EEclipseBossArchetype::RiftOracle: Warning = 0.55f; break;
+    case EEclipseBossArchetype::StormWyvern: Warning = 0.62f; break;
+    case EEclipseBossArchetype::EclipseSovereign: Warning = CurrentPhase >= 3 ? 0.46f : 0.58f; break;
     default: break;
     }
     if (CurrentPhase >= 3) Warning *= 0.88f;
-    return FMath::Clamp(Warning, 0.35f, 1.2f);
+    return FMath::Clamp(Warning, 0.28f, 0.8f);
 }
 
 void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
