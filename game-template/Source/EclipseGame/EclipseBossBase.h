@@ -129,6 +129,8 @@ private:
     FTimerHandle BossAttackRecoveryTimer;
     int32 ThreefoldHitsRemaining = 0;
     bool bAttackRecoveryActive = false;
+    bool bHasPreviousAttackPattern = false;
+    EEclipseBossAttackPattern PreviousAttackPattern = EEclipseBossAttackPattern::QuickStrike;
 
     void UpdateBossPhase();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
@@ -140,6 +142,6 @@ private:
     bool HasBossLineOfSight(const AActor* Target) const;
     bool TraceBossAttack(AEclipseCharacter* Player, float Range, float HalfWidth, float DamageMultiplier, bool bGroundArea) const;
     void CancelAttackTelegraph();
-    EEclipseBossAttackPattern ChooseAttackPattern() const;
+    EEclipseBossAttackPattern ChooseAttackPattern();
     float GetAttackWarningDuration() const;
 };
