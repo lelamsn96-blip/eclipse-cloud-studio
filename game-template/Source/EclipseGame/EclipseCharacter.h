@@ -135,6 +135,8 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat") void BeginHeavyCharge();
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat") void ReleaseHeavyCharge();
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsGuarding() const { return bIsGuarding; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat|Telemetry") float GetGuardHoldSeconds() const { return GuardHoldSeconds; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat|Telemetry") int32 GetCombatActionSerial() const { return CombatActionSerial; }
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsDodgeInvulnerable() const { return bDodgeIFramesActive; }
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsHeavyCharging() const { return bIsHeavyCharging; }
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsAttacking() const { return bAttackInProgress; }
@@ -313,6 +315,8 @@ private:
     bool bIsHeavyCharging = false;
     float HeavyChargeStartTime = 0.0f;
     float GuardStaminaPerSecond = 16.0f;
+    float GuardHoldSeconds = 0.0f;
+    int32 CombatActionSerial = 0;
     float GuardDamageReduction = 0.68f;
     float ParryCooldownRemaining = 0.0f;
     bool bCurrentAttackHeavy = false;
