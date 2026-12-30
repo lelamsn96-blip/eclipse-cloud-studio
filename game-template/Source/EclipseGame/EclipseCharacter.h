@@ -107,6 +107,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Progression")
     FString GetStatusDescription() const;
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Save")
+    void SaveProgress();
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Save")
+    void LoadProgress();
+
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
     void SetCheckpointTransform(const FTransform& NewCheckpoint);
 
