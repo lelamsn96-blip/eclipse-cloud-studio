@@ -40,19 +40,19 @@ Guardian enemies also brace when they see a player attack startup and are facing
 
 ## World map foundation (mobile HUD)
 
-- Added a full-screen-friendly world-map overlay opened from MENU → WORLD MAP.
-- Shows a stylized realm layout, region labels, live player marker and live world X/Y coordinates.
-- Player marker is projected from configurable XY world bounds on the HUD class (defaults: -12,000 to +12,000 Unreal units on each axis).
-- These region names and their relative layout are currently presentation placeholders; they are not yet backed by authored level geometry, discovered-region state, landmark actors, or checkpoint icons.
-- Set MapWorldMin / MapWorldMax in a HUD Blueprint subclass to match the actual playable level bounds. A future world-data pass should replace placeholder region labels with registered map regions, fog-of-war discovery, Sites of Grace/checkpoints, boss markers and fast-travel state.
-- The C++ UI source has not been compiled in Unreal Editor in this environment; verify UMG sizing and Android touch behavior in an Unreal build.
+- The existing native world-map overlay opens from MENU → WORLD MAP.
+- The live player marker and X/Y coordinate readout use configurable map bounds on `UEclipseMobileHUD`.
+- The map requests persistent discovered markers from `UEclipseWorldStateLibrary::GetDiscoveredMapMarkers`: regions, landmarks, activated checkpoints, discovered bosses, unlocked gates and shortcuts.
+- Discovered regions reveal translucent rectangular footprints based on their activation extents. Undiscovered regions remain hidden from the marker layer.
+- This is still a placeholder map canvas, not finished cartography or a true terrain fog-of-war system.
+- The native C++ map/UI source has not been compiled in Unreal Editor here; verify UMG sizing, marker placement, save/load and Android touch behavior in an Unreal build.
 
 
 ## World map / field atlas
 
-The mobile pause menu exposes a live world-atlas readout. It reads the player's current world position and facing direction, finds nearby authored map actors within 3,500 Unreal units, sorts them by distance, and shows up to twelve entries with distance and relative direction. Place actors in the level and add one exact tag: MapCheckpoint, MapBossGate, or MapLandmark. The actor label becomes the map entry name. The atlas is driven by placed world actors, not a fabricated static layout.
+The existing mobile pause menu's World Map panel now renders persistent discovered-marker data. It uses stable keys and actor world positions rather than exposing every placed actor. Region and landmark entries require discovery; rest points require activation; boss markers require first encounter telegraph; shortcuts and gates require their saved unlock state. The HUD sorts entries by distance and draws up to 24 labels, plus the live player marker.
 
-This is a functional first pass, not a finished Souls-style drawn map. Terrain artwork, roads and paths, region borders, fog-of-war reveal, persistent discovery, zoom/pan, custom map pins and fast-travel integration still require authored map assets and save-game integration. Locations not placed and tagged in the level cannot appear.
+The map background is still a placeholder canvas. Authored terrain artwork, roads, paths, region borders, true fog-of-war, zoom/pan, custom icon assets and fast-travel integration remain outstanding.
 
 ## Patrol pause correction
 
