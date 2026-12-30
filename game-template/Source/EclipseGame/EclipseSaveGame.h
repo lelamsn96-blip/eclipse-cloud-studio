@@ -41,6 +41,15 @@ public:
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save")
     float SavedMaxStamina = 100.0f;
 
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|World")
+    TArray<FName> DefeatedBossKeys;
+
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|World")
+    TArray<FName> UnlockedShortcutKeys;
+
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|World")
+    TArray<FName> DiscoveredLandmarkKeys;
+
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save")
     FTransform SavedCheckpoint = FTransform::Identity;
 };
