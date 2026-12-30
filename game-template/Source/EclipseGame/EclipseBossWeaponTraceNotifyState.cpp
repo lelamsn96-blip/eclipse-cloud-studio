@@ -3,9 +3,9 @@
 #include "EclipseBossBase.h"
 #include "Components/SkeletalMeshComponent.h"
 
-void UEclipseBossWeaponTraceNotifyState::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float TotalDuration)
+void UEclipseBossWeaponTraceNotifyState::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float TotalDuration, const FAnimNotifyEventReference& EventReference)
 {
-    Super::NotifyBegin(MeshComp, Animation, TotalDuration);
+    Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
     if (!MeshComp) return;
 
     if (AEclipseBossBase* Boss = Cast<AEclipseBossBase>(MeshComp->GetOwner()))
