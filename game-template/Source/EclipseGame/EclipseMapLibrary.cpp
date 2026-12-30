@@ -6,6 +6,18 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
+
+namespace
+{
+    const UEclipseSaveGame* LoadMapSaveOnce()
+    {
+        if (!UGameplayStatics::DoesSaveGameExist(TEXT("EclipseSaveSlot"), 0))
+            return nullptr;
+        return Cast<UEclipseSaveGame>(
+            UGameplayStatics::LoadGameFromSlot(TEXT("EclipseSaveSlot"), 0));
+    }
+}
+
 FVector2D UEclipseMapLibrary::WorldToNormalizedMapPosition(FVector WorldLocation,
     FVector2D MapOrigin, FVector2D MapSize)
 {
@@ -24,7 +36,8 @@ void UEclipseMapLibrary::GetDiscoveredMapMarkers(const UObject* WorldContextObje
 
     UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(
         WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
-    if (!World) return;
+    const UEclipseSaveGame* Save = LoadMapSaveOnce();
+    if (!World || !Save) return;
 
     for (TActorIterator<AEclipseWorldStateActor> It(World); It; ++It)
     {
@@ -38,12 +51,12 @@ void UEclipseMapLibrary::GetDiscoveredMapMarkers(const UObject* WorldContextObje
 
         if (ActorType == EEclipseWorldStateActorType::Region)
         {
-            bDiscovered = UEclipseWorldStateLibrary::IsRegionDiscovered(Key);
+            bDiscovered = !Key.IsNone() && Save->DiscoveredRegionKeys.Contains(Key);
             MarkerType = EEclipseMapMarkerType::Region;
         }
         else if (ActorType == EEclipseWorldStateActorType::Landmark)
         {
-            bDiscovered = UEclipseWorldStateLibrary::IsLandmarkDiscovered(Key);
+            bDiscovered = !Key.IsNone() && Save->DiscoveredLandmarkKeys.Contains(Key);
             MarkerType = EEclipseMapMarkerType::Landmark;
         }
 
@@ -79,6 +92,7 @@ float UEclipseMapLibrary::GetRegionDiscoveryProgress(const UObject* WorldContext
     UWorld* World = GEngine->GetWorldFromContextObject(
         WorldContextObject, EGetWorldErrorMode::ReturnNull);
     if (!World) return 0.0f;
+    const UEclipseSaveGame* Save = LoadMapSaveOnce();
 
     for (TActorIterator<AEclipseWorldStateActor> It(World); It; ++It)
     {
@@ -88,7 +102,8 @@ float UEclipseMapLibrary::GetRegionDiscoveryProgress(const UObject* WorldContext
             continue;
 
         ++OutTotalRegions;
-        if (UEclipseWorldStateLibrary::IsRegionDiscovered(RegionActor->GetPersistentKey()))
+        if (Save && !RegionActor->GetPersistentKey().IsNone() &&
+            Save->DiscoveredRegionKeys.Contains(RegionActor->GetPersistentKey()))
             ++OutDiscoveredRegions;
     }
 
