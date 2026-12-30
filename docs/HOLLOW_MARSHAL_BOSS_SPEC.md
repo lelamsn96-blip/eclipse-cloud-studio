@@ -1,0 +1,131 @@
+# ECLIPSE — The Hollow Marshal: boss encounter specification
+
+Status: authored design and implementation contract. The current C++ boss base does not yet implement this full moveset. Do not treat this document as a playable boss.
+
+## Identity
+
+**Name:** The Hollow Marshal  
+**Home:** Cinderwatch Keep, Oath Hall  
+**Role:** First major main-route legacy-dungeon boss  
+**Combat identity:** A disciplined, heavy-armoured commander who controls space with deliberate weapon forms, measured advances, and punishable recovery windows. The fight tests observation and stamina discipline, not inflated health.
+
+The Marshal should feel like a former battlefield authority whose movements remain controlled even after the keep has fallen. Avoid copying any named boss, animation, weapon silhouette, arena layout, or attack sequence from another game.
+
+## Arena contract
+
+The arena is a long rectangular oath hall with:
+- A clear central lane for readable weapon spacing.
+- Four damaged pillars placed off the centre line. They can interrupt sightlines but must not create permanent safe hiding spots.
+- Broad side bays that allow lateral movement and recovery.
+- A rear dais as a visual focal point, not a raised position that traps the boss.
+- A clear entrance threshold and a quiet pre-fight space outside the arena.
+
+The boss must remain navigable around the pillars. Heavy attacks may disturb designated breakable props only after those props have explicit gameplay collision and destruction rules. Do not let attacks pass through solid pillars or walls.
+
+## Encounter state flow
+
+1. **Dormant:** boss actor exists in its authored level but does not engage.
+2. **Approach:** player crosses the Oath Hall threshold; doors/arena state transition is driven by a dedicated encounter controller.
+3. **Intro:** short authored presentation; gameplay control is restored promptly.
+4. **Active:** boss AI selects attacks based on distance, facing, recent player behavior, phase, and cooldowns.
+5. **Phase transition:** at 65% health and 30% health. Each transition has a distinct animation/audio/arena cue and a short, fair recovery window.
+6. **Defeated:** stop attacks, play defeat presentation, award the existing boss reward once, save Boss_HollowMarshal, and unlock the intended Cinderwatch route.
+7. **Return:** the boss remains defeated after reload and checkpoint rest; the route shortcut stays open.
+
+The existing save code already records defeated boss keys, but the placed boss must be configured with PersistentBossKey = Boss_HollowMarshal. The arena gate and route unlock still require actual level actors and progression wiring.
+
+## Phase design
+
+### Phase I — The Oath (100% to 65%)
+
+Purpose: establish a readable duel and teach the boss's core rhythm.
+
+- **Measured Cut:** one deliberate horizontal sword strike. Short-to-medium reach, clear shoulder/weapon preparation, moderate recovery.
+- **Marshal's Advance:** a guarded step forward followed by a single close-range strike. The advance closes space but should not track the player indefinitely.
+- **Pommel Check:** a short-range interrupt attempt when the player stays too close for too long. It has a clear close-quarters tell and modest damage.
+- **Heavy Verdict:** a slower overhead impact with a distinct sound and a longer recovery. It should be avoidable by spacing or a well-timed dodge; blocking costs meaningful stamina.
+
+Phase I should not chain every move into another attack. The player needs reliable opportunities to learn and respond.
+
+### Phase II — The Broken Standard (65% to 30%)
+
+The Marshal changes stance and begins using the off-hand shield more actively. Increase pressure through new decisions, not just raw damage.
+
+- **Shield Feint:** a visible shield commitment that pauses briefly, then transitions into either a quick cut or a delayed heavy. The two outcomes must have distinguishable follow-throughs; do not make the player guess from an identical animation.
+- **Crossing Step:** a short diagonal reposition followed by a lateral cut. It is designed to challenge stationary circling, not to teleport or turn instantly.
+- **Standard Breaker:** a slower two-part sequence: first a committed shield/weapon pressure action, then a follow-up only if the player remains in the threatened lane. The follow-up must have its own readable timing.
+- **Rallying Stance:** a brief defensive posture that reduces frontal pressure. The player can reposition, wait, or attack from a valid flank. It is not an invulnerable healing phase.
+
+Phase transition cue: the Marshal plants the weapon, changes stance, and the arena audio shifts. No unavoidable damage during the transition.
+
+### Phase III — No Banner Remains (30% to defeat)
+
+The Marshal abandons some defensive discipline and commits to shorter, more forceful sequences. Keep the core rules readable.
+
+- **Ruinous Lunge:** a committed forward thrust with a limited correction window. A miss should create a meaningful recovery opportunity.
+- **Falling Standard:** a heavy overhead impact followed by a delayed short-range shock effect. The ground cue must clearly show the affected area; the effect must not extend through walls or pillars.
+- **Threefold Oath:** a three-action sequence with varied timing: measured cut, delayed cut, then a committed finisher. Do not make every hit track perfectly; lateral movement should matter.
+- **Last Command:** used sparingly at low health, a broad arena-control move that leaves a clear safe lane or safe side bay. It should be a memorable climax, not a screen-filling unavoidable attack.
+
+Phase III should feel more urgent while preserving reaction time and punish windows. Do not shorten every telegraph globally.
+
+## Decision logic
+
+The boss should not read hidden player inputs or react to private state such as the exact dodge button press. It can react to visible behavior:
+- If the player repeatedly holds guard, favour a slower stamina-pressure option after a cooldown.
+- If the player stays at long range, use the committed advance or lunge, with bounded tracking.
+- If the player circles continuously, use the crossing step, but keep turn speed and reposition distance fair.
+- If the player stays close, use the pommel check only with a distinct tell and cooldown.
+- If the player repeatedly attacks during a defensive stance, keep the stance brief and punishable from the side/rear.
+- Avoid selecting the same high-pressure move twice in a row unless a deliberate combo is authored.
+
+Use weighted choices and cooldowns. Do not make the boss randomly choose an attack that cannot connect from its current distance or orientation.
+
+## Telegraph and recovery contract
+
+Every attack needs:
+- A unique start pose and readable animation/audio cue.
+- A clear attack lane or affected area.
+- A defined resolution time driven by animation notifies or an equivalent synchronized event.
+- A real hitbox/trace/projectile active only during the intended attack frames.
+- A recovery interval in which the boss can be punished.
+- Cancellation on boss defeat, interruption, phase transition, or encounter shutdown.
+
+The current AEclipseBossBase telegraph timer resolves all attacks through a distance/facing/line-of-sight check and applies direct damage. It does not create weapon hitboxes, a true lunge movement, a shockwave, or animation-synchronised damage. The Blueprint events are hooks only. These mechanics must be implemented before this design can be called playable.
+
+## Fairness and difficulty rules
+
+- The player must be able to read the attack before its active frames.
+- Do not use unavoidable damage, instant 180-degree tracking, attacks through solid geometry, or hidden input-reading.
+- Heavy attacks should be threatening but have clear counterplay through spacing, dodge timing, guard stamina management, or a safe lane.
+- The boss should not endlessly chain attacks. Respect recovery and player punish windows.
+- Difficulty should come from timing, spacing, sequence recognition, and stamina decisions, not merely increasing health or damage.
+- Tune on the actual Android target after animation, collision, and performance tests.
+
+## Rewards and world change
+
+On first defeat only:
+- Existing reward target: 500 XP and 900 Echoes.
+- Persist Boss_HollowMarshal.
+- Unlock Gate_Cinderwatch_OuterSeal and the planned return shortcut only when their world-state actors are placed and configured.
+- Add a unique Marshal remembrance/relic reward through the loot system in a later implementation pass; do not invent an item asset before it exists.
+
+The current boss base awards the XP/Echoes and saves a boss key. The gate/shortcut actor still needs a configured RequiredBossKey and an actual placed actor. Verify rewards are not duplicated after save/load.
+
+## Blueprint and implementation checklist
+
+1. Create a dedicated Hollow Marshal Blueprint child of AEclipseBossBase.
+2. Set archetype to DreadKnight, title to The Hollow Marshal, and persistent key to Boss_HollowMarshal.
+3. Create and assign the final skeletal mesh, animations, weapon/shield meshes, materials, audio, and animation montage assets.
+4. Implement each move as a named attack state with phase eligibility, selection weight, cooldown, range, facing, tell, active window, and recovery.
+5. Add animation notifies for hitbox activation/deactivation and phase transition timing.
+6. Use weapon traces or collision volumes during active frames; use a separate authored ground-area check for Falling Standard.
+7. Add bounded movement for Marshal's Advance and Ruinous Lunge; validate collision and navigation around pillars.
+8. Add a boss encounter controller for threshold entry, arena transition, HUD activation, defeat, and exit.
+9. Place the boss at the rear dais in the Cinderwatch sublevel. Do not spawn it near the player.
+10. Wire Boss_HollowMarshal to the persistent outer-seal gate and return shortcut.
+11. Test all three phases, line-of-sight, collision, animation timing, save/load, checkpoint rest, camera readability, and Android performance.
+
+## Current code gap
+
+The existing boss base has generic archetypes, three health phases, telegraph callbacks, and direct damage checks. It does not yet implement the attack catalogue, distinct per-phase state machine, animation-timed hitboxes, authored lunge movement, shockwave area logic, boss encounter controller, or actual Blueprint assets. This document specifies the intended boss; it is not evidence of a completed implementation.
