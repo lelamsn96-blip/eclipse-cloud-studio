@@ -3,6 +3,7 @@
 #include "EclipseCharacter.h"
 #include "EclipseItemPickup.h"
 #include "AIController.h"
+#include "Navigation/PathFollowingComponent.h"
 #include "Perception/AIPerceptionComponent.h"
 #include "Perception/AISenseConfig_Sight.h"
 #include "Perception/AISenseConfig_Hearing.h"
