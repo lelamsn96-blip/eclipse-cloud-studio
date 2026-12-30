@@ -61,6 +61,7 @@ void AEclipseCheckpoint::CaptureEnemyRoster()
         Record.EnemyClass = Enemy->GetClass();
         Record.SpawnTransform = Enemy->GetActorTransform();
         Record.LiveActor = Enemy;
+        Record.bRespawnAfterDefeat = Enemy->ShouldRespawnAfterDefeatAtCheckpoint();
     }
 }
 
@@ -81,6 +82,9 @@ void AEclipseCheckpoint::RestoreEnemyRoster()
             Existing->ResetForCheckpoint();
             continue;
         }
+
+        if (!Record.bRespawnAfterDefeat)
+            continue;
 
         if (IsValid(Existing))
             Existing->Destroy();
