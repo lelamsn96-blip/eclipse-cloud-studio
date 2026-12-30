@@ -2,11 +2,16 @@
 
 #include "EclipseCharacter.h"
 #include "Blueprint/WidgetTree.h"
+#include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 
 void UEclipseMobileHUD::NativeConstruct()
 {
@@ -19,18 +24,9 @@ void UEclipseMobileHUD::NativeConstruct()
     HealthLabel->SetText(FText::FromString(TEXT("VITALITY")));
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HealthLabel))
     {
-        Slot->SetAnchors(FAnchors(0.03f, 0.035f, 0.03f, 0.035f));
+        Slot->SetAnchors(FAnchors(0.03f, 0.025f, 0.03f, 0.025f));
         Slot->SetPosition(FVector2D(0.0f, 0.0f));
-        Slot->SetSize(FVector2D(180.0f, 24.0f));
-    }
-
-    StaminaLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("StaminaLabel"));
-    StaminaLabel->SetText(FText::FromString(TEXT("ENDURANCE")));
-    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StaminaLabel))
-    {
-        Slot->SetAnchors(FAnchors(0.03f, 0.04f, 0.03f, 0.04f));
-        Slot->SetPosition(FVector2D(0.0f, 0.0f));
-        Slot->SetSize(FVector2D(180.0f, 28.0f));
+        Slot->SetSize(FVector2D(180.0f, 22.0f));
     }
 
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
@@ -38,9 +34,18 @@ void UEclipseMobileHUD::NativeConstruct()
     HealthBar->SetFillColorAndOpacity(FLinearColor(0.55f, 0.08f, 0.09f, 1.0f));
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HealthBar))
     {
-        Slot->SetAnchors(FAnchors(0.03f, 0.115f, 0.03f, 0.115f));
+        Slot->SetAnchors(FAnchors(0.03f, 0.065f, 0.03f, 0.065f));
         Slot->SetPosition(FVector2D(0.0f, 0.0f));
-        Slot->SetSize(FVector2D(230.0f, 18.0f));
+        Slot->SetSize(FVector2D(230.0f, 17.0f));
+    }
+
+    StaminaLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("StaminaLabel"));
+    StaminaLabel->SetText(FText::FromString(TEXT("ENDURANCE")));
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StaminaLabel))
+    {
+        Slot->SetAnchors(FAnchors(0.03f, 0.092f, 0.03f, 0.092f));
+        Slot->SetPosition(FVector2D(0.0f, 0.0f));
+        Slot->SetSize(FVector2D(180.0f, 22.0f));
     }
 
     StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("StaminaBar"));
@@ -48,9 +53,9 @@ void UEclipseMobileHUD::NativeConstruct()
     StaminaBar->SetFillColorAndOpacity(FLinearColor(0.72f, 0.58f, 0.24f, 1.0f));
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StaminaBar))
     {
-        Slot->SetAnchors(FAnchors(0.03f, 0.075f, 0.03f, 0.075f));
+        Slot->SetAnchors(FAnchors(0.03f, 0.132f, 0.03f, 0.132f));
         Slot->SetPosition(FVector2D(0.0f, 0.0f));
-        Slot->SetSize(FVector2D(230.0f, 18.0f));
+        Slot->SetSize(FVector2D(230.0f, 17.0f));
     }
 
     const auto AddActionButton = [this, RootCanvas](const FName Name, const FString Caption, const FVector2D Position, const FVector2D Size)
@@ -78,6 +83,61 @@ void UEclipseMobileHUD::NativeConstruct()
     LockOnButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleLockOn);
     AttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleAttack);
     HeavyAttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleHeavyAttack);
+
+    MenuButton = AddActionButton(TEXT("MenuButton"), TEXT("MENU"), FVector2D(-24.0f, -24.0f), FVector2D(100.0f, 48.0f));
+    MenuButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleOpenMenu);
+
+    UBorder* Panel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("MenuPanel"));
+    Panel->SetBrushColor(FLinearColor(0.035f, 0.045f, 0.065f, 0.97f));
+    Panel->SetPadding(FMargin(20.0f));
+    if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(Panel))
+    {
+        PanelSlot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+        PanelSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+        PanelSlot->SetSize(FVector2D(340.0f, 460.0f));
+    }
+    MenuPanel = Panel;
+
+    UVerticalBox* MenuContent = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("MenuContent"));
+    Panel->SetContent(MenuContent);
+
+    UTextBlock* MenuTitle = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MenuTitle"));
+    MenuTitle->SetText(FText::FromString(TEXT("E C L I P S E")));
+    MenuContent->AddChildToVerticalBox(MenuTitle);
+
+    MenuDetailText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MenuDetailText"));
+    MenuDetailText->SetText(FText::FromString(TEXT("Choose a section. Game data screens are being connected.")));
+    MenuContent->AddChildToVerticalBox(MenuDetailText);
+
+    const auto AddMenuEntry = [this, MenuContent](const FName Name, const FString Caption, void (UEclipseMobileHUD::*Handler)())
+    {
+        UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), Name);
+        UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(*(Name.ToString() + TEXT("_Label"))));
+        Label->SetText(FText::FromString(Caption));
+        Button->AddChild(Label);
+        if (UVerticalBoxSlot* Slot = MenuContent->AddChildToVerticalBox(Button))
+        {
+            Slot->SetPadding(FMargin(0.0f, 5.0f));
+        }
+        Button->OnClicked.AddDynamic(this, Handler);
+    };
+
+    AddMenuEntry(TEXT("InventoryEntry"), TEXT("INVENTORY"), &UEclipseMobileHUD::ShowInventory);
+    AddMenuEntry(TEXT("EquipmentEntry"), TEXT("EQUIPMENT"), &UEclipseMobileHUD::ShowEquipment);
+    AddMenuEntry(TEXT("StatusEntry"), TEXT("CHARACTER STATUS"), &UEclipseMobileHUD::ShowStatus);
+    AddMenuEntry(TEXT("MapEntry"), TEXT("WORLD MAP"), &UEclipseMobileHUD::ShowMap);
+    AddMenuEntry(TEXT("SettingsEntry"), TEXT("SETTINGS"), &UEclipseMobileHUD::ShowSettings);
+
+    CloseMenuButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseMenuButton"));
+    UTextBlock* CloseLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseMenuLabel"));
+    CloseLabel->SetText(FText::FromString(TEXT("RETURN TO GAME")));
+    CloseMenuButton->AddChild(CloseLabel);
+    if (UVerticalBoxSlot* Slot = MenuContent->AddChildToVerticalBox(CloseMenuButton))
+    {
+        Slot->SetPadding(FMargin(0.0f, 12.0f, 0.0f, 0.0f));
+    }
+    CloseMenuButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleCloseMenu);
+    MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -85,45 +145,83 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
     Super::NativeTick(MyGeometry, InDeltaTime);
     if (const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
     {
-        if (StaminaBar)
-        {
-            StaminaBar->SetPercent(Character->GetStaminaPercent());
-        }
-        if (HealthBar)
-        {
-            HealthBar->SetPercent(Character->GetHealthPercent());
-        }
+        if (StaminaBar) StaminaBar->SetPercent(Character->GetStaminaPercent());
+        if (HealthBar) HealthBar->SetPercent(Character->GetHealthPercent());
     }
 }
 
 void UEclipseMobileHUD::HandleDodge()
 {
-    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
-    {
-        Character->PerformDodge();
-    }
+    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->PerformDodge();
 }
 
 void UEclipseMobileHUD::HandleLockOn()
 {
-    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
-    {
-        Character->ToggleTargetLock();
-    }
+    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->ToggleTargetLock();
 }
 
 void UEclipseMobileHUD::HandleAttack()
 {
-    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
-    {
-        Character->RequestAttack();
-    }
+    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->RequestAttack();
 }
 
 void UEclipseMobileHUD::HandleHeavyAttack()
 {
-    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
+    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->RequestHeavyAttack();
+}
+
+void UEclipseMobileHUD::HandleOpenMenu()
+{
+    if (!MenuPanel) return;
+    MenuPanel->SetVisibility(ESlateVisibility::Visible);
+    if (APlayerController* PC = GetOwningPlayer())
     {
-        Character->RequestHeavyAttack();
+        UGameplayStatics::SetGamePaused(this, true);
+        FInputModeGameAndUI InputMode;
+        InputMode.SetWidgetToFocus(MenuPanel->TakeWidget());
+        InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        PC->SetInputMode(InputMode);
+        PC->SetShowMouseCursor(true);
     }
+}
+
+void UEclipseMobileHUD::HandleCloseMenu()
+{
+    if (MenuPanel) MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (APlayerController* PC = GetOwningPlayer())
+    {
+        UGameplayStatics::SetGamePaused(this, false);
+        PC->SetInputMode(FInputModeGameOnly());
+        PC->SetShowMouseCursor(false);
+    }
+}
+
+void UEclipseMobileHUD::SetMenuDetail(const FString& Detail)
+{
+    if (MenuDetailText) MenuDetailText->SetText(FText::FromString(Detail));
+}
+
+void UEclipseMobileHUD::ShowInventory()
+{
+    SetMenuDetail(TEXT("INVENTORY | Item storage and item details will be connected to the gameplay inventory system."));
+}
+
+void UEclipseMobileHUD::ShowEquipment()
+{
+    SetMenuDetail(TEXT("EQUIPMENT | Weapon, armor and relic slots will be connected to the equipment system."));
+}
+
+void UEclipseMobileHUD::ShowStatus()
+{
+    SetMenuDetail(TEXT("CHARACTER STATUS | Attributes, level and derived statistics will be connected to progression data."));
+}
+
+void UEclipseMobileHUD::ShowMap()
+{
+    SetMenuDetail(TEXT("WORLD MAP | Discovered regions, landmarks and checkpoints will be connected to world data."));
+}
+
+void UEclipseMobileHUD::ShowSettings()
+{
+    SetMenuDetail(TEXT("SETTINGS | Graphics, audio, accessibility and touch controls will be implemented as separate settings pages."));
 }
