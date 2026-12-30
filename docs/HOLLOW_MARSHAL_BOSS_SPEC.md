@@ -156,3 +156,10 @@ These are still capsule/box overlap checks at the impact moment, not continuous 
 The boss base now assigns a distinct post-impact recovery window to each attack pattern. While recovery is active, `PerformEnemyAttack` refuses to begin another telegraph, preventing the generic enemy attack loop from immediately chaining a new move. Recovery is longer for committed attacks such as Standard Breaker, Falling Standard, Threefold Oath, and Last Command, and shorter for Quick Strike and Pommel Check. Threefold Oath starts its recovery only after the final follow-up hit; encounter shutdown and EndPlay clear both follow-up and recovery timers.
 
 These are code-level timing gates, not authored recovery animations or guaranteed player punish windows. Actual animation playback, stagger interactions, movement lock, and tuning still require Blueprint montage setup and Unreal runtime testing.
+
+
+## Readable-behaviour selection and anti-repeat pass
+
+Attack selection now builds a phase- and archetype-specific candidate pool, then removes the immediately previous pattern whenever another valid option exists. The boss can favour a heavy pressure option while the player is visibly guarding, and selected archetypes can favour a lunge when the player is beyond the normal attack distance. The former direct reaction to the player's dodge-invulnerability flag was removed; the boss does not inspect private dodge timing to choose an attack.
+
+This is a first-step adaptation system, not a learned combat model. It currently observes guard state and distance only; it does not yet measure repeated circling, attack frequency, stamina habits, or maintain per-move cooldown history. Candidate weighting and range/facing validation still need tuning in Unreal.
