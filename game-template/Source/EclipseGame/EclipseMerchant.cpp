@@ -69,9 +69,9 @@ bool AEclipseMerchant::SellItem(AEclipseCharacter* Seller, FName ItemId, int32 Q
 }
 
 
-bool AEclipseMerchant::UpgradeWeapon(AEclipseCharacter* Buyer, FName WeaponItemId)
+bool AEclipseMerchant::UpgradeWeapon(AEclipseCharacter* Buyer, FName WeaponItemId, EEclipseWeaponPath Path)
 {
-    if (!IsValid(Buyer) || WeaponItemId.IsNone() || UpgradeMaterialItemId.IsNone()) return false;
+    if (!IsValid(Buyer) || WeaponItemId.IsNone() || UpgradeMaterialItemId.IsNone() || Path == EEclipseWeaponPath::Unset) return false;
     if (FVector::DistSquared(Buyer->GetActorLocation(), GetActorLocation()) > FMath::Square(InteractionRange)) return false;
 
     const int32 CurrentLevel = Buyer->GetWeaponUpgradeLevel(WeaponItemId);
@@ -87,7 +87,7 @@ bool AEclipseMerchant::UpgradeWeapon(AEclipseCharacter* Buyer, FName WeaponItemI
         return false;
 
     return Buyer->UpgradeWeapon(WeaponItemId, static_cast<int32>(EchoesCost64),
-        UpgradeMaterialItemId, static_cast<int32>(MaterialCost64), AttackIncreasePerUpgrade);
+        UpgradeMaterialItemId, static_cast<int32>(MaterialCost64), Path);
 }
 
 FString AEclipseMerchant::GetUpgradeCostDescription(const AEclipseCharacter* Buyer, FName WeaponItemId) const
