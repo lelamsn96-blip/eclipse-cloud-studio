@@ -2,6 +2,8 @@
 
 #include "EclipseCharacter.h"
 #include "EclipseBossBase.h"
+#include "EclipseWorldStateActor.h"
+#include "EclipseWorldStateLibrary.h"
 #include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -455,6 +457,14 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
             Actor->ActorHasTag(FName(TEXT("MapBossGate"))) ||
             Actor->ActorHasTag(FName(TEXT("MapLandmark"))))
         {
+            if (Actor->ActorHasTag(FName(TEXT("MapLandmark"))))
+            {
+                if (const AEclipseWorldStateActor* StateActor = Cast<AEclipseWorldStateActor>(Actor))
+                {
+                    if (!UEclipseWorldStateLibrary::IsLandmarkDiscovered(StateActor->GetPersistentKey()))
+                        continue;
+                }
+            }
             Locations.Add(Actor);
         }
     }
