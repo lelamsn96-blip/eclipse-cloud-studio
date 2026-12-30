@@ -87,6 +87,17 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Behavior", meta = (ClampMin = "0.0", ClampMax = "1.0"))
     float StrafeStrength = 0.68f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Patrol", meta = (ClampMin = "100.0"))
+    float PatrolRadius = 850.0f;
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Patrol", meta = (ClampMin = "0.5"))
+    float PatrolPauseMin = 1.5f;
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Patrol", meta = (ClampMin = "0.5"))
+    float PatrolPauseMax = 4.0f;
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Retreat", meta = (ClampMin = "0.05", ClampMax = "0.8"))
+    float RetreatHealthThreshold = 0.18f;
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Retreat", meta = (ClampMin = "200.0"))
+    float RetreatDistance = 1050.0f;
+
     UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Perception") void OnPlayerPerceptionChanged(bool bCanSeePlayer, bool bHeardPlayer, FVector LastKnownLocation);
 
     UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Telegraph")
@@ -145,6 +156,9 @@ private:
     bool HasLineOfSightTo(const AActor* Target) const;
     bool ShouldCommitGroupAttack(const AEclipseCharacter* Player) const;
     bool TryEvadePlayerAttack(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance);
+    void UpdatePatrol(float DeltaSeconds);
+    bool TryRetreatFromPlayer(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance);
+    void BeginAmbush(AEclipseCharacter* Player);
     bool bHasVisualContact = false;
     bool bHasHeardPlayer = false;
     bool bIsInvestigating = false;
@@ -152,6 +166,15 @@ private:
     float PerceptionMemoryRemaining = 0.0f;
     float AttackTimer = 0.0f;
     float EvasionCooldownRemaining = 0.0f;
+    FVector PatrolHomeLocation = FVector::ZeroVector;
+    FVector PatrolTargetLocation = FVector::ZeroVector;
+    float PatrolPauseRemaining = 0.0f;
+    float RetreatCommitRemaining = 0.0f;
+    bool bPatrolTargetValid = false;
+    bool bAmbushReady = false;
+    bool bAmbushAttackPending = false;
+    bool bRetreating = false;
+    bool bRetreatSpent = false;
     bool bEnemyAttackTelegraphActive = false;
     EEclipseEnemyAttackType CurrentAttackType = EEclipseEnemyAttackType::Quick;
     int32 AttackSequenceIndex = 0;
