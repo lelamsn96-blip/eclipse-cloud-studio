@@ -346,11 +346,11 @@ bool AEclipseEnemyBase::ShouldCommitGroupAttack(const AEclipseCharacter* Player)
 void AEclipseEnemyBase::ConfigurePerception()
 {
     if (!PerceptionComponent || !SightConfig || !HearingConfig) return;
-    float SightRange = 3600.0f, LoseSightRange = 4700.0f, HearingRange = 2100.0f, PeripheralDegrees = 100.0f;
+    float SightRange = FMath::Max(100.0f, DetectionRange), LoseSightRange = FMath::Max(DetectionRange + 350.0f, DetectionRange), HearingRange = 2100.0f, PeripheralDegrees = 100.0f;
     if (EnemyRank == EEclipseEnemyRank::Elite) { SightRange *= 1.22f; LoseSightRange *= 1.22f; HearingRange *= 1.25f; }
     switch (EnemyBehavior)
     {
-    case EEclipseEnemyBehavior::Hunter: SightRange *= 1.45f; LoseSightRange *= 1.50f; PeripheralDegrees = 125.0f; HearingRange *= 1.35f; break;
+    case EEclipseEnemyBehavior::Hunter: PeripheralDegrees = 125.0f; HearingRange *= 1.35f; break;
     case EEclipseEnemyBehavior::Guardian: SightRange *= 0.82f; PeripheralDegrees = 82.0f; HearingRange *= 0.85f; break;
     case EEclipseEnemyBehavior::Flanker: PeripheralDegrees = 115.0f; break;
     case EEclipseEnemyBehavior::Ranged: SightRange *= 1.18f; PeripheralDegrees = 115.0f; break;
@@ -494,6 +494,7 @@ float AEclipseEnemyBase::GetEnemyAttackTelegraphRemaining() const
 void AEclipseEnemyBase::CancelEnemyAttackTelegraph()
 {
     GetWorldTimerManager().ClearTimer(EnemyAttackTelegraphTimer);
+    bAmbushAttackPending = false;
     if (bEnemyAttackTelegraphActive)
     {
         bEnemyAttackTelegraphActive = false;
