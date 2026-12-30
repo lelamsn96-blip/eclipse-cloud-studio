@@ -90,6 +90,26 @@ void AEclipseBossBase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     UpdateBossPhase();
+    GuardPunishCooldownRemaining = FMath::Max(0.0f, GuardPunishCooldownRemaining - DeltaSeconds);
+
+    AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+    if (!IsValid(Player) || Player->GetHealthPercent() <= 0.0f) return;
+    const FVector ToPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+    const float Distance = FVector::Dist2D(GetActorLocation(), Player->GetActorLocation());
+    if (Distance >= 180.0f && Distance <= 1250.0f && !PreviousPlayerDirection.IsNearlyZero())
+    {
+        const float CrossZ = PreviousPlayerDirection.X * ToPlayer.Y - PreviousPlayerDirection.Y * ToPlayer.X;
+        const float Dot = FVector::DotProduct(PreviousPlayerDirection, ToPlayer);
+        PlayerOrbitDegrees += FMath::Abs(FMath::RadiansToDegrees(FMath::Atan2(CrossZ, Dot)));
+        OrbitObservationSeconds += DeltaSeconds;
+    }
+    else if (Distance > 1250.0f || Distance < 140.0f)
+    {
+        PlayerOrbitDegrees = FMath::Max(0.0f, PlayerOrbitDegrees - DeltaSeconds * 35.0f);
+        OrbitObservationSeconds = FMath::Max(0.0f, OrbitObservationSeconds - DeltaSeconds);
+    }
+    PreviousPlayerDirection = ToPlayer;
+    if (OrbitObservationSeconds > 2.0f) { PlayerOrbitDegrees *= 0.5f; OrbitObservationSeconds *= 0.5f; }
 }
 
 void AEclipseBossBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -185,7 +205,7 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern()
     if (Player)
     {
         const float Distance = FVector::Dist2D(GetActorLocation(), Player->GetActorLocation());
-        if (Player->IsGuarding())
+        if (Player->IsGuarding() && Player->GetGuardHoldSeconds() >= 0.85f && GuardPunishCooldownRemaining <= 0.0f)
         {
             if (BossArchetype == EEclipseBossArchetype::DreadKnight ||
                 BossArchetype == EEclipseBossArchetype::GraveColossus ||
@@ -196,9 +216,11 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern()
             (BossArchetype == EEclipseBossArchetype::DreadKnight ||
              BossArchetype == EEclipseBossArchetype::AshenBeast ||
              BossArchetype == EEclipseBossArchetype::StormWyvern))
-        {
             Candidates.Add(EEclipseBossAttackPattern::Lunge);
-        }
+
+        if (PlayerOrbitDegrees >= 72.0f && OrbitObservationSeconds >= 0.45f &&
+            (BossArchetype == EEclipseBossArchetype::DreadKnight || BossArchetype == EEclipseBossArchetype::EclipseSovereign))
+            Candidates.Add(EEclipseBossAttackPattern::CrossingStep);
     }
 
     // Avoid repeating the previous move when another valid option exists.
@@ -210,6 +232,13 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern()
         ? Candidates[Pick] : EEclipseBossAttackPattern::QuickStrike;
     PreviousAttackPattern = Selected;
     bHasPreviousAttackPattern = true;
+    if (Selected == EEclipseBossAttackPattern::HeavyImpact && Player && Player->IsGuarding())
+        GuardPunishCooldownRemaining = 4.0f;
+    if (Selected == EEclipseBossAttackPattern::CrossingStep)
+    {
+        PlayerOrbitDegrees = 0.0f;
+        OrbitObservationSeconds = 0.0f;
+    }
     return Selected;
 }
 
