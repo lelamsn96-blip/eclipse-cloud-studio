@@ -10,6 +10,14 @@
 - Defeated enemy actors stop moving, disable collision, and are removed after 2.5 seconds.
 - The mobile HUD displays player health and stamina and its ATTACK button now calls the melee attack function.
 
+## How to use checkpoints
+
+1. Place an `AEclipseCheckpoint` actor in the level where the player should be able to save progress.
+2. The player activates it by entering its overlap radius.
+3. On death, the player respawns at the most recently activated checkpoint after a short delay.
+
+The checkpoint actor currently has no custom 3D model, lighting, audio, save-game persistence, or visual activation feedback. Checkpoint state is runtime-only and resets when the level is restarted.
+
 ## How to use the enemy base
 
 1. Create a Blueprint subclass of `AEclipseEnemyBase` in the Unreal Editor.
