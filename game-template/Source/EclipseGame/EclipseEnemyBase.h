@@ -159,6 +159,7 @@ private:
     FTimerHandle EnemyAttackTelegraphTimer;
     float PoiseRecoveryDelay = 0.0f;
     bool bIsStaggered = false;
+    bool bIsBracing = false;
     FTimerHandle StaggerTimerHandle;
     void EndStagger();
     void ResolveEnemyAttackTelegraph();
