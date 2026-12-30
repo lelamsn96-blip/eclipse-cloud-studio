@@ -344,7 +344,7 @@ void AEclipseCharacter::AddExperience(int32 Amount)
 {
     if (Amount <= 0) return;
     CurrentExperience += Amount;
-    Echoes += Amount;
+    AddEchoes(Amount);
     while (CurrentExperience >= ExperienceToNextLevel)
     {
         CurrentExperience -= ExperienceToNextLevel;
@@ -355,6 +355,22 @@ void AEclipseCharacter::AddExperience(int32 Amount)
         CurrentHealth = MaxHealth;
         CurrentStamina = MaxStamina;
     }
+    SaveProgress();
+}
+
+bool AEclipseCharacter::TrySpendEchoes(int32 Amount)
+{
+    if (Amount < 0 || Echoes < Amount) return false;
+    if (Amount == 0) return true;
+    Echoes -= Amount;
+    SaveProgress();
+    return true;
+}
+
+void AEclipseCharacter::AddEchoes(int32 Amount)
+{
+    if (Amount <= 0) return;
+    Echoes = FMath::Clamp(Echoes + Amount, 0, MAX_int32);
     SaveProgress();
 }
 
