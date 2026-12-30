@@ -2,9 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "EclipseCheckpoint.generated.h"
-
 #include "EclipseEnemyBase.h"
+#include "EclipseCheckpoint.generated.h"
 
 class USphereComponent;
 class UStaticMeshComponent;
