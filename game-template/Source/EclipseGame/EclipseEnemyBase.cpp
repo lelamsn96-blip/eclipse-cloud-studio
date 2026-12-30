@@ -103,6 +103,9 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     const bool bCanSeePlayer = bHasVisualContact && HasLineOfSightTo(Player);
     const FVector ToPlayer = (bCanSeePlayer ? Player->GetActorLocation() : LastKnownPlayerLocation) - GetActorLocation();
     const float Distance = ToPlayer.Size();
+    const FVector ToAttackingPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+    bIsBracing = EnemyBehavior == EEclipseEnemyBehavior::Guardian && bCanSeePlayer && Player->IsAttackStartupActive() &&
+        FVector::DotProduct(GetActorForwardVector(), ToAttackingPlayer) > 0.35f;
     if (!bCanSeePlayer && !bIsInvestigating && !bHasHeardPlayer) return;
     if (!bCanSeePlayer && Distance < 125.0f) { bIsInvestigating = false; return; }
     const FVector TowardPlayer = ToPlayer.GetSafeNormal();
@@ -400,7 +403,7 @@ float AEclipseEnemyBase::TakeDamage(float DamageAmount, FDamageEvent const& Dama
     {
         const FVector ToAttacker = (DamageCauser->GetActorLocation() - GetActorLocation()).GetSafeNormal();
         if (FVector::DotProduct(GetActorForwardVector(), ToAttacker) > 0.35f)
-            AdjustedDamage *= 0.62f;
+            AdjustedDamage *= bIsBracing ? 0.42f : 0.62f;
     }
     const float AppliedDamage = FMath::Clamp(AdjustedDamage, 0.0f, CurrentHealth);
     CurrentHealth -= AppliedDamage;
