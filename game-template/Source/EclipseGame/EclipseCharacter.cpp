@@ -102,8 +102,11 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
     else GuardHoldSeconds = 0.0f;
     if (!bIsGuarding && !bIsHeavyCharging && DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
-    MovementSlowRemaining = FMath::Max(0.0f, MovementSlowRemaining - DeltaSeconds);
-    if (MovementSlowRemaining <= 0.0f) MovementSlowMultiplier = 1.0f;
+    if (MovementSlowRemaining > 0.0f)
+    {
+        MovementSlowRemaining = FMath::Max(0.0f, MovementSlowRemaining - DeltaSeconds);
+        if (MovementSlowRemaining <= 0.0f) ClearMovementSlow();
+    }
     const float CarryRatio = GetInventoryWeight() / 30.0f;
     const float MovementScale = CarryRatio > 1.0f ? 0.65f : (CarryRatio > 0.70f ? 0.85f : 1.0f);
     GetCharacterMovement()->MaxWalkSpeed = 420.0f * MovementScale * MovementSlowMultiplier;
@@ -277,12 +280,15 @@ void AEclipseCharacter::ApplyMovementSlow(float SpeedMultiplier, float DurationS
     if (CurrentHealth <= 0.0f || bIsDead || DurationSeconds <= 0.0f) return;
     MovementSlowMultiplier = FMath::Min(MovementSlowMultiplier, FMath::Clamp(SpeedMultiplier, 0.35f, 1.0f));
     MovementSlowRemaining = FMath::Max(MovementSlowRemaining, FMath::Clamp(DurationSeconds, 0.1f, 6.0f));
+    OnMovementSlowChanged(true, MovementSlowRemaining);
 }
 
 void AEclipseCharacter::ClearMovementSlow()
 {
+    const bool bWasSlowed = MovementSlowRemaining > 0.0f;
     MovementSlowMultiplier = 1.0f;
     MovementSlowRemaining = 0.0f;
+    if (bWasSlowed) OnMovementSlowChanged(false, 0.0f);
 }
 
 void AEclipseCharacter::RequestAttack()
