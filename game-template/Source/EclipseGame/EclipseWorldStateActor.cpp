@@ -35,6 +35,8 @@ void AEclipseWorldStateActor::BeginPlay()
     ActivationVolume->OnComponentBeginOverlap.AddDynamic(this, &AEclipseWorldStateActor::HandlePlayerEntered);
     if (ActorType == EEclipseWorldStateActorType::Landmark)
         Tags.AddUnique(FName(TEXT("MapLandmark")));
+    else if (ActorType == EEclipseWorldStateActorType::Region)
+        Tags.AddUnique(FName(TEXT("MapRegion")));
     else if (ActorType == EEclipseWorldStateActorType::Gate)
         Tags.AddUnique(FName(TEXT("MapBossGate")));
     ApplyState();
@@ -49,13 +51,15 @@ bool AEclipseWorldStateActor::IsOpenOrDiscovered() const
 {
     if (ActorType == EEclipseWorldStateActorType::Landmark)
         return UEclipseWorldStateLibrary::IsLandmarkDiscovered(PersistentKey);
+    if (ActorType == EEclipseWorldStateActorType::Region)
+        return UEclipseWorldStateLibrary::IsRegionDiscovered(PersistentKey);
     return UEclipseWorldStateLibrary::IsShortcutUnlocked(PersistentKey) || bInitiallyUnlocked;
 }
 
 void AEclipseWorldStateActor::ApplyState()
 {
     const bool bActive = IsOpenOrDiscovered();
-    if (ActorType == EEclipseWorldStateActorType::Landmark)
+    if (ActorType == EEclipseWorldStateActorType::Landmark || ActorType == EEclipseWorldStateActorType::Region)
     {
         WorldVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         WorldVisual->SetHiddenInGame(false);
@@ -74,6 +78,11 @@ void AEclipseWorldStateActor::UnlockOrDiscover()
     if (PersistentKey.IsNone()) return;
     if (ActorType == EEclipseWorldStateActorType::Landmark)
         UEclipseWorldStateLibrary::SetLandmarkDiscovered(PersistentKey);
+    else if (ActorType == EEclipseWorldStateActorType::Region)
+    {
+        if (UEclipseWorldStateLibrary::SetRegionDiscovered(PersistentKey))
+            OnRegionDiscovered(PersistentKey, DiscoveryDisplayName);
+    }
     else if (IsRequirementMet())
         UEclipseWorldStateLibrary::SetShortcutUnlocked(PersistentKey);
     ApplyState();
@@ -84,6 +93,8 @@ void AEclipseWorldStateActor::HandlePlayerEntered(UPrimitiveComponent* Overlappe
     const FHitResult& SweepResult)
 {
     if (!Cast<AEclipseCharacter>(OtherActor)) return;
-    if (ActorType == EEclipseWorldStateActorType::Landmark || !IsOpenOrDiscovered())
+    if ((ActorType == EEclipseWorldStateActorType::Landmark || ActorType == EEclipseWorldStateActorType::Region) && !IsOpenOrDiscovered())
+        UnlockOrDiscover();
+    else if (!IsOpenOrDiscovered())
         UnlockOrDiscover();
 }
