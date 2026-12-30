@@ -207,6 +207,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Status")
     bool IsMovementSlowed() const { return MovementSlowRemaining > 0.0f; }
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Status")
+    float GetMovementSlowRemaining() const { return MovementSlowRemaining; }
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Status")
+    void OnMovementSlowChanged(bool bIsSlowed, float RemainingSeconds);
+
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
