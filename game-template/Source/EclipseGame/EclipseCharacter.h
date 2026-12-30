@@ -7,6 +7,33 @@
 class USpringArmComponent;
 class UCameraComponent;
 
+USTRUCT(BlueprintType)
+struct FEclipseItem
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    FName ItemId = NAME_None;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    FText DisplayName;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    FText Description;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    FName Category = NAME_None;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    int32 AttackBonus = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    int32 DefenseBonus = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    int32 Quantity = 1;
+};
+
 UCLASS()
 class ECLIPSEGAME_API AEclipseCharacter : public ACharacter
 {
@@ -35,6 +62,18 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
     void RequestHeavyAttack();
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
+    bool AddInventoryItem(const FEclipseItem& Item);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
+    bool EquipInventoryItem(FName ItemId);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
+    FString GetInventoryDescription() const;
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
+    FString GetEquipmentDescription() const;
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
     void SetCheckpointTransform(const FTransform& NewCheckpoint);
@@ -88,6 +127,18 @@ private:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Combat")
     float AttackCooldown = 0.55f;
 
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Inventory")
+    TArray<FEclipseItem> Inventory;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Inventory")
+    FName EquippedWeaponId = NAME_None;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Inventory")
+    FName EquippedArmorId = NAME_None;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Inventory")
+    FName EquippedRelicId = NAME_None;
+
     UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|LockOn")
     TWeakObjectPtr<AActor> LockedTarget;
 
@@ -99,6 +150,8 @@ private:
     bool bIsDead = false;
     FTimerHandle RespawnTimerHandle;
 
+    const FEclipseItem* FindInventoryItem(FName ItemId) const;
+    int32 GetEquippedAttackBonus() const;
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Turn(float Value);
