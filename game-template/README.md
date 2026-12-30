@@ -1,29 +1,27 @@
-# ECLIPSE Unreal Engine starter
+# ECLIPSE Unreal Engine starter — UE 5.8 experiment
 
-This is a **source scaffold**, not a compiled or editor-verified Unreal project.
+This branch is an isolated compatibility experiment. The default project branch remains on Unreal Engine 5.7.
 
-## Pinned baseline
-- Unreal Engine: 5.7 (verify the exact installed Epic release before generation/build)
-- Target: Android / ARM64
-- Initial rendering intent: Mobile Forward, scalable settings
-- Input: Enhanced Input plugin enabled; mapping contexts and touch UI still need to be authored in the editor.
+## Experiment baseline
+- Unreal Engine association: 5.8
+- Target platform: Android / ARM64
 - Project module: `EclipseGame`
+- Enhanced Input plugin: enabled
+- Rendering configuration: mobile-oriented settings in `Config/DefaultEngine.ini`
 
-## Open in Unreal
-1. Obtain Unreal Engine 5.7 from Epic Games Launcher on a supported workstation.
-2. Copy this folder into a clean workspace.
-3. Generate project files if using a source build / IDE workflow.
-4. Open `EclipseGame.uproject` in Unreal Editor.
-5. Allow Unreal to compile the `EclipseGame` module.
-6. Create the first playable map and Blueprint assets in the editor.
-7. Configure the exact Android SDK/NDK versions required by this UE installation.
-8. Package an APK and test it on a physical Android device.
+## Important status
+Changing `EngineAssociation` to 5.8 does not prove that the C++ project compiles or that gameplay runs. No Unreal Editor build, cook, package, or device test has been completed by this repository change.
 
-## Current limitations
-- No map, character mesh, animation, input mapping assets, UI, combat, enemies, bosses, or world art are included yet.
-- Android SDK/NDK signing and packaging have not been run.
-- This scaffold has not been compiled by Unreal and is not evidence of engine compatibility.
-- Do not store signing keys, credentials, or private tokens in this repository.
+The repository contains C++ gameplay systems and supporting documentation, but still requires engine-side verification and authored Unreal assets/maps, including meshes, animation blueprints, input mapping assets, and final UI presentation.
 
-## Next implementation milestone
-Create the first test map and third-person character, then add touch movement/camera controls, stamina, lock-on, dodge, and one test enemy in small independently testable steps.
+## Test sequence
+1. Open this branch in an environment that actually has Unreal Engine 5.8 installed.
+2. Allow the project to regenerate project files and compile the `EclipseGame` module.
+3. Record and fix compiler errors before attempting gameplay.
+4. Open or create a minimal test map and verify character spawning, input, camera, and one enemy.
+5. Verify Android toolchain compatibility, then package and test on a physical Android device.
+
+## Rollback
+If the 5.8 experiment fails, return to the default branch. Do not merge this branch into the 5.7 baseline until a real Unreal 5.8 build and smoke test succeed.
+
+Never commit signing keys, credentials, or private tokens.
