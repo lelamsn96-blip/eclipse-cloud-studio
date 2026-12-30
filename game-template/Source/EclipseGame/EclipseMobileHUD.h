@@ -25,6 +25,9 @@ private:
     UPROPERTY()
     TObjectPtr<UProgressBar> StaminaBar;
 
+    UPROPERTY() TObjectPtr<UProgressBar> BossHealthBar;
+    UPROPERTY() TObjectPtr<UTextBlock> BossTitleText;
+
     UPROPERTY()
     TObjectPtr<UTextBlock> HealthLabel;
 
