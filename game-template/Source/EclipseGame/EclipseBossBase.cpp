@@ -8,6 +8,7 @@
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
+#include "Engine/OverlapResult.h"
 #include "Math/RotationMatrix.h"
 #include "TimerManager.h"
 
