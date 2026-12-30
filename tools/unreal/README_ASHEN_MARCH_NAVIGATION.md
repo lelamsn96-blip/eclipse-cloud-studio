@@ -94,3 +94,16 @@ This is not a sculpted Landscape, erosion pass, cave system, final cliff mesh se
 All pieces use Engine BasicShapes and carry the `ECLIPSE_AshenMarch_Structures` tag. Rerunning the script deletes only actors with that tag. It does not remove terrain, roads, gameplay actors, or unrelated level content.
 
 This is collision-bearing primitive greybox only. The cave is not carved into a continuous rock mesh; house interiors are empty shells; roof and wall intersections may need adjustment; the bridge bypass is not proven to connect to adjacent ground. The script does not create loot, doors, lighting, enemy encounters, one-way shortcut logic, or final materials. Inspect and adjust geometry in Unreal, rebuild NavMesh, then test the routes with the actual player capsule before treating any path as playable.
+
+## Cinderwatch Keep architectural greybox
+
+`BuildCinderwatchKeepGreybox.py` is a separate architectural pass for the first major legacy dungeon. Prefer running it in a dedicated Cinderwatch sublevel rather than treating the keep as ordinary Ashen March terrain. It creates:
+- A stepped exterior approach and defensive pylons.
+- Outer ramparts, four corner towers, and a west-facing gatehouse.
+- A courtyard with broken cover and a clear route into the inner keep.
+- Inner oath-hall walls and two optional side chambers.
+- A long, rectangular Hollow Marshal arena with offset pillars and a rear dais.
+
+The script uses Engine BasicShapes and tags all generated actors with `ECLIPSE_Cinderwatch_Keep_Greybox`; rerunning removes only actors carrying that tag. Its design coordinates extend beyond the Ashen March 24,000 cm-wide map envelope because the keep is a deeper location beyond the AM-KEEP transition. Treat the positions as a first blockout, not measured or validated geometry.
+
+Run `BuildCinderwatchKeepGreybox.py` after the Ashen March passes when preparing the Cinderwatch sublevel. It does not place The Hollow Marshal, create a boss trigger, implement a locked gate, add final stairs/doors, or connect a persistent progression state. Inspect all openings and floor heights, rebuild NavMesh, and test the full route and arena with the actual player capsule and camera. No Unreal execution or traversal test has been performed here.
