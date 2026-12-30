@@ -14,6 +14,7 @@ class ECLIPSEGAME_API AEclipseCharacter : public ACharacter
 
 public:
     AEclipseCharacter();
+    virtual void Tick(float DeltaSeconds) override;
 
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -25,8 +26,34 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<UCameraComponent> FollowCamera;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Stamina")
+    float MaxStamina = 100.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Stamina")
+    float CurrentStamina = 100.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Stamina")
+    float StaminaRegenerationPerSecond = 18.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Dodge")
+    float DodgeStaminaCost = 25.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Dodge")
+    float DodgeStrength = 720.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|LockOn")
+    float LockOnRange = 1800.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|LockOn")
+    TWeakObjectPtr<AActor> LockedTarget;
+
+    float DodgeCooldownRemaining = 0.0f;
+
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
+    void Dodge();
+    void ToggleLockOn();
+    void UpdateLockOn(float DeltaSeconds);
 };
