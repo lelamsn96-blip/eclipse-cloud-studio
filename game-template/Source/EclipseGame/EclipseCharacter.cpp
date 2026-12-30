@@ -202,6 +202,8 @@ void AEclipseCharacter::RequestHeavyAttack()
 
 void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius)
 {
+    if (const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId))
+        StaminaCost *= FMath::Max(0.1f, Weapon->StaminaCostMultiplier);
     if (CurrentHealth <= 0.0f || AttackCooldownRemaining > 0.0f || CurrentStamina < StaminaCost) return;
     CurrentStamina -= StaminaCost;
     AttackCooldownRemaining = Cooldown;
@@ -295,7 +297,10 @@ int32 AEclipseCharacter::GetWeaponUpgradeLevel(FName ItemId) const
 bool AEclipseCharacter::UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, EEclipseWeaponPath Path)
 {
     if (ItemId.IsNone() || MaterialItemId.IsNone() || ItemId == MaterialItemId ||
-        EchoesCost < 0 || MaterialCost <= 0 || Path == EEclipseWeaponPath::Unset || Echoes < EchoesCost)
+        EchoesCost < 0 || MaterialCost <= 0 || Echoes < EchoesCost ||
+        (Path != EEclipseWeaponPath::Standard && Path != EEclipseWeaponPath::Heavy &&
+         Path != EEclipseWeaponPath::Keen && Path != EEclipseWeaponPath::Fire &&
+         Path != EEclipseWeaponPath::Arcane && Path != EEclipseWeaponPath::Lightning))
         return false;
 
     FEclipseItem* Weapon = Inventory.FindByPredicate([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
