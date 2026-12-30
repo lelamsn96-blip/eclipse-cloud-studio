@@ -39,18 +39,26 @@ void AEclipseCheckpoint::BeginPlay()
     Super::BeginPlay();
     ActivationSphere->SetSphereRadius(ActivationRadius);
     ActivationSphere->OnComponentBeginOverlap.AddDynamic(this, &AEclipseCheckpoint::HandlePlayerEntered);
+    ActivationSphere->OnComponentEndOverlap.AddDynamic(this, &AEclipseCheckpoint::HandlePlayerLeft);
 }
 
 void AEclipseCheckpoint::HandlePlayerEntered(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
     UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex, bool bFromSweep,
     const FHitResult& SweepResult)
 {
-    if (bActivated) return;
+    if (bActivatedDuringVisit) return;
 
     AEclipseCharacter* Player = Cast<AEclipseCharacter>(OtherActor);
     if (!Player || Player->GetHealthPercent() <= 0.0f) return;
 
-    bActivated = true;
+    bActivatedDuringVisit = true;
     Player->RestAtCheckpoint(GetActorTransform());
     UE_LOG(LogTemp, Log, TEXT("ECLIPSE checkpoint activated: %s"), *CheckpointId.ToString());
+}
+
+void AEclipseCheckpoint::HandlePlayerLeft(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+    UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex)
+{
+    if (Cast<AEclipseCharacter>(OtherActor))
+        bActivatedDuringVisit = false;
 }
