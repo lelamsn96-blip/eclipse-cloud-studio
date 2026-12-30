@@ -31,6 +31,8 @@ AEclipseEnemyBase::AEclipseEnemyBase()
 void AEclipseEnemyBase::BeginPlay()
 {
     Super::BeginPlay();
+    PatrolHomeLocation = GetActorLocation();
+    PatrolPauseRemaining = FMath::FRandRange(PatrolPauseMin, FMath::Max(PatrolPauseMin, PatrolPauseMax));
     if (PerceptionComponent) PerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &AEclipseEnemyBase::HandleTargetPerceptionUpdated);
     if (EnemyRank == EEclipseEnemyRank::Elite)
     {
@@ -106,8 +108,18 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     const FVector ToAttackingPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal();
     bIsBracing = EnemyBehavior == EEclipseEnemyBehavior::Guardian && bCanSeePlayer && Player->IsAttackStartupActive() &&
         FVector::DotProduct(GetActorForwardVector(), ToAttackingPlayer) > 0.35f;
-    if (!bCanSeePlayer && !bIsInvestigating && !bHasHeardPlayer) return;
-    if (!bCanSeePlayer && Distance < 125.0f) { bIsInvestigating = false; return; }
+    if (!bCanSeePlayer && !bIsInvestigating && !bHasHeardPlayer)
+    {
+        UpdatePatrol(DeltaSeconds);
+        return;
+    }
+    if (!bCanSeePlayer && Distance < 125.0f)
+    {
+        bIsInvestigating = false;
+        UpdatePatrol(DeltaSeconds);
+        return;
+    }
+    if (bCanSeePlayer && TryRetreatFromPlayer(Player, ToPlayer, Distance)) return;
     const FVector TowardPlayer = ToPlayer.GetSafeNormal();
     const FVector SideDirection = FVector::CrossProduct(FVector::UpVector, TowardPlayer).GetSafeNormal();
     const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
@@ -163,6 +175,65 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     }
 }
 
+
+
+void AEclipseEnemyBase::UpdatePatrol(float DeltaSeconds)
+{
+    if (!GetWorld() || bHasVisualContact || bIsInvestigating || bHasHeardPlayer || bRetreating) return;
+    PatrolPauseRemaining = FMath::Max(0.0f, PatrolPauseRemaining - DeltaSeconds);
+    const float DistanceToTarget = bPatrolTargetValid ? FVector::Dist2D(GetActorLocation(), PatrolTargetLocation) : 0.0f;
+    if (!bPatrolTargetValid || DistanceToTarget < 110.0f)
+    {
+        if (PatrolPauseRemaining > 0.0f) return;
+        const float Angle = FMath::FRandRange(0.0f, 2.0f * PI);
+        const float Radius = FMath::Sqrt(FMath::FRand()) * PatrolRadius;
+        PatrolTargetLocation = PatrolHomeLocation + FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, 0.0f);
+        bPatrolTargetValid = true;
+        PatrolPauseRemaining = FMath::FRandRange(PatrolPauseMin, FMath::Max(PatrolPauseMin, PatrolPauseMax));
+    }
+    if (AAIController* AI = Cast<AAIController>(GetController()))
+        AI->MoveToLocation(PatrolTargetLocation, 90.0f, true, true, false, false, nullptr, true);
+}
+
+bool AEclipseEnemyBase::TryRetreatFromPlayer(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance)
+{
+    if (!Player || !bHasVisualContact) return false;
+    const bool bRetreatRole = EnemyBehavior == EEclipseEnemyBehavior::Skirmisher ||
+        EnemyBehavior == EEclipseEnemyBehavior::Ranged || EnemyBehavior == EEclipseEnemyBehavior::Hunter;
+    if (!bRetreatRole || bRetreatSpent) return false;
+    if (!bRetreating)
+    {
+        if (GetHealthPercent() > RetreatHealthThreshold) return false;
+        bRetreating = true;
+        RetreatCommitRemaining = 2.8f;
+    }
+    RetreatCommitRemaining = FMath::Max(0.0f, RetreatCommitRemaining - GetWorld()->GetDeltaSeconds());
+    const FVector Away = (-ToPlayer).GetSafeNormal2D();
+    const FVector Side = FVector::CrossProduct(FVector::UpVector, Away).GetSafeNormal();
+    const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
+    const FVector RetreatTarget = GetActorLocation() + Away * RetreatDistance + Side * 260.0f * SideSign;
+    if (AAIController* AI = Cast<AAIController>(GetController()))
+        AI->MoveToLocation(RetreatTarget, 100.0f, true, true, false, false, nullptr, true);
+    if (Distance > RetreatDistance * 0.85f || RetreatCommitRemaining <= 0.0f)
+    {
+        bRetreating = false;
+        bRetreatSpent = true;
+        AttackTimer = FMath::Max(AttackTimer, 1.0f);
+    }
+    return true;
+}
+
+void AEclipseEnemyBase::BeginAmbush(AEclipseCharacter* Player)
+{
+    if (!Player || bAmbushReady || CurrentHealth <= 0.0f) return;
+    const FVector FromPlayerToEnemy = (GetActorLocation() - Player->GetActorLocation()).GetSafeNormal();
+    const float PlayerFacingEnemy = FVector::DotProduct(Player->GetActorForwardVector(), FromPlayerToEnemy);
+    const float Distance = FVector::Dist(Player->GetActorLocation(), GetActorLocation());
+    const bool bAmbushProfile = EnemyBehavior == EEclipseEnemyBehavior::Hunter ||
+        EnemyBehavior == EEclipseEnemyBehavior::Skirmisher || EnemyRank == EEclipseEnemyRank::Elite;
+    if (bAmbushProfile && Distance <= 820.0f && PlayerFacingEnemy < 0.15f)
+        bAmbushReady = true;
+}
 
 bool AEclipseEnemyBase::TryEvadePlayerAttack(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance)
 {
@@ -271,7 +342,12 @@ void AEclipseEnemyBase::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus
     const FAISenseID HearingId = UAISense::GetSenseID<UAISense_Hearing>();
     if (Stimulus.Type == SightId)
     {
+        const bool bPreviouslySawPlayer = bHasVisualContact;
         bHasVisualContact = Stimulus.WasSuccessfullySensed();
+        if (bHasVisualContact)
+        {
+            if (!bPreviouslySawPlayer) BeginAmbush(Player);
+        }
         if (bHasVisualContact)
         {
             LastKnownPlayerLocation = Player->GetActorLocation();
@@ -296,7 +372,9 @@ void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
     if (!Player || !GetWorld() || bEnemyAttackTelegraphActive) return;
     const bool bHeavyBeat = (AttackSequenceIndex % 3) == 2;
     // Adapt the next move to the player's currently visible defensive commitment.
-    if (Player->IsGuarding())
+    if (bAmbushReady)
+        CurrentAttackType = EEclipseEnemyAttackType::Lunge;
+    else if (Player->IsGuarding())
         CurrentAttackType = EEclipseEnemyAttackType::Heavy;
     else if (Player->IsDodgeInvulnerable())
         CurrentAttackType = EEclipseEnemyAttackType::Quick;
@@ -312,6 +390,8 @@ void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
     const float WarningSeconds = (EnemyRank == EEclipseEnemyRank::Elite ? 0.40f : 0.27f) *
         (CurrentAttackType == EEclipseEnemyAttackType::Heavy ? 1.32f : 1.0f);
     ++AttackSequenceIndex;
+    bAmbushAttackPending = bAmbushReady;
+    bAmbushReady = false;
     TelegraphTarget = Player;
     bEnemyAttackTelegraphActive = true;
     OnEnemyAttackTelegraphStarted(CurrentAttackType, WarningSeconds, EnemyRank == EEclipseEnemyRank::Elite);
@@ -346,13 +426,14 @@ void AEclipseEnemyBase::ResolveEnemyAttackTelegraph()
         case EEclipseEnemyAttackType::RangedBurst: PatternMultiplier = 1.22f; PatternRangeBonus = 180.0f; break;
         default: break;
         }
-        const float DamageMultiplier = (EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f) * PatternMultiplier;
+        const float DamageMultiplier = (EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f) * PatternMultiplier * (bAmbushAttackPending ? 1.35f : 1.0f);
         if (Distance <= EffectiveRange + PatternRangeBonus && Facing > 0.1f && HasLineOfSightTo(Player))
         {
             UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
             bHitTarget = true;
         }
     }
+    bAmbushAttackPending = false;
     OnEnemyAttackResolved(CurrentAttackType, bHitTarget);
 }
 
