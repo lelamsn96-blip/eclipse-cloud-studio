@@ -120,6 +120,7 @@ def build_gameplay_actors():
     for label, checkpoint_id, location in CHECKPOINTS:
         actor = spawn_native(checkpoint_class, label, location)
         set_required(actor, "CheckpointId", unreal.Name(checkpoint_id), label)
+        set_required(actor, "CheckpointDisplayName", unreal.Text(label.replace("AM ", "")), label)
         actor.tags.append(unreal.Name("MapCheckpoint"))
         created_checkpoints += 1
 
