@@ -80,6 +80,7 @@ void AEclipseBossBase::SetBossEncounterActive(bool bActive)
     {
         GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
         GetWorldTimerManager().ClearTimer(BossAttackRecoveryTimer);
+        EndBossWeaponTrace();
         ThreefoldHitsRemaining = 0;
         bAttackRecoveryActive = false;
         CancelAttackTelegraph();
@@ -126,6 +127,7 @@ void AEclipseBossBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
     GetWorldTimerManager().ClearTimer(BossAttackRecoveryTimer);
+    EndBossWeaponTrace();
     ThreefoldHitsRemaining = 0;
     bAttackRecoveryActive = false;
     CancelAttackTelegraph();
@@ -299,6 +301,7 @@ void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
 {
     if (!Player || !GetWorld()) return;
     CurrentAttackPattern = ChooseAttackPattern();
+    bBossWeaponTraceHitPlayer = false;
     const float Warning = GetAttackWarningDuration();
     if (CurrentAttackPattern == EEclipseBossAttackPattern::CrossingStep)
     {
@@ -489,7 +492,10 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
             LaunchCharacter(LungeDirection * 520.0f + FVector(0.0f, 0.0f, 35.0f), true, false);
         }
 
-        bHitTarget = TraceBossAttack(Player, Range, HalfWidth, DamageMultiplier, bGroundArea);
+        if (bUseAnimationNotifiesForAttacks && !bGroundArea && BossArchetype == EEclipseBossArchetype::DreadKnight)
+            bHitTarget = bBossWeaponTraceHitPlayer;
+        else
+            bHitTarget = TraceBossAttack(Player, Range, HalfWidth, DamageMultiplier, bGroundArea);
         if (CurrentAttackPattern == EEclipseBossAttackPattern::ThreefoldOath)
         {
             ThreefoldHitsRemaining = 2;
