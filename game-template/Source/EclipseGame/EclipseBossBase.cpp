@@ -7,6 +7,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
+#include "CollisionShape.h"
+#include "Math/RotationMatrix.h"
 #include "TimerManager.h"
 
 AEclipseBossBase::AEclipseBossBase()
