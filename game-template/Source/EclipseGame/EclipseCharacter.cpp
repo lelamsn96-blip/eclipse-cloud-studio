@@ -44,6 +44,8 @@ void AEclipseCharacter::BeginPlay()
     StarterBlade.Description = FText::FromString(TEXT("A balanced blade recovered from a forgotten watch post."));
     StarterBlade.Category = TEXT("Weapon");
     StarterBlade.AttackBonus = 7;
+    StarterBlade.Rarity = EEclipseItemRarity::Uncommon;
+    StarterBlade.Weight = 3.5f;
     AddInventoryItem(StarterBlade);
 
     FEclipseItem WandererMail;
@@ -52,6 +54,8 @@ void AEclipseCharacter::BeginPlay()
     WandererMail.Description = FText::FromString(TEXT("Worn armor offering modest protection."));
     WandererMail.Category = TEXT("Armor");
     WandererMail.DefenseBonus = 5;
+    WandererMail.Rarity = EEclipseItemRarity::Common;
+    WandererMail.Weight = 8.0f;
     AddInventoryItem(WandererMail);
 
     FEclipseItem EmberSigil;
@@ -60,6 +64,8 @@ void AEclipseCharacter::BeginPlay()
     EmberSigil.Description = FText::FromString(TEXT("A relic that carries a trace of old heat."));
     EmberSigil.Category = TEXT("Relic");
     EmberSigil.AttackBonus = 3;
+    EmberSigil.Rarity = EEclipseItemRarity::Rare;
+    EmberSigil.Weight = 0.2f;
     AddInventoryItem(EmberSigil);
     EquipInventoryItem(TEXT("ashen_blade"));
     EquipInventoryItem(TEXT("wanderer_mail"));
@@ -78,7 +84,8 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
 
 float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-    const float AppliedDamage = FMath::Clamp(DamageAmount, 0.0f, CurrentHealth);
+    const float MitigatedDamage = FMath::Max(1.0f, DamageAmount - static_cast<float>(GetEquippedDefenseBonus()));
+    const float AppliedDamage = FMath::Clamp(MitigatedDamage, 0.0f, CurrentHealth);
     CurrentHealth -= AppliedDamage;
     if (CurrentHealth <= 0.0f)
     {
@@ -255,6 +262,19 @@ bool AEclipseCharacter::EquipInventoryItem(FName ItemId)
     return true;
 }
 
+int32 AEclipseCharacter::GetEquippedDefenseBonus() const
+{
+    if (const FEclipseItem* Item = FindInventoryItem(EquippedArmorId)) return Item->DefenseBonus;
+    return 0;
+}
+
+float AEclipseCharacter::GetInventoryWeight() const
+{
+    float Total = 0.0f;
+    for (const FEclipseItem& Item : Inventory) Total += Item.Weight * static_cast<float>(Item.Quantity);
+    return Total;
+}
+
 int32 AEclipseCharacter::GetEquippedAttackBonus() const
 {
     int32 Bonus = 0;
@@ -278,9 +298,9 @@ FString AEclipseCharacter::GetEquipmentDescription() const
     const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId);
     const FEclipseItem* Armor = FindInventoryItem(EquippedArmorId);
     const FEclipseItem* Relic = FindInventoryItem(EquippedRelicId);
-    return FString::Printf(TEXT("WEAPON: %s\\nARMOR: %s\\nRELIC: %s\\nATTACK BONUS: +%d"),
+    return FString::Printf(TEXT("WEAPON: %s\\nARMOR: %s\\nRELIC: %s\\nATTACK BONUS: +%d\\nDEFENSE: +%d\\nCARRIED WEIGHT: %.1f"),
         Weapon ? *Weapon->DisplayName.ToString() : TEXT("None"),
         Armor ? *Armor->DisplayName.ToString() : TEXT("None"),
         Relic ? *Relic->DisplayName.ToString() : TEXT("None"),
-        GetEquippedAttackBonus());
+        GetEquippedAttackBonus(), GetEquippedDefenseBonus(), GetInventoryWeight());
 }
