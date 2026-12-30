@@ -8,10 +8,12 @@
 #include "Components/InputComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
+#include "TimerManager.h"
 
 AEclipseCharacter::AEclipseCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+    CheckpointTransform = FTransform::Identity;
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
     CameraBoom->TargetArmLength = 360.0f;
@@ -46,8 +48,13 @@ float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Dama
     if (CurrentHealth <= 0.0f)
     {
         CurrentHealth = 0.0f;
-        DisableInput(Cast<APlayerController>(GetController()));
-        GetCharacterMovement()->DisableMovement();
+        if (!bIsDead)
+        {
+            bIsDead = true;
+            DisableInput(Cast<APlayerController>(GetController()));
+            GetCharacterMovement()->DisableMovement();
+            GetWorldTimerManager().SetTimer(RespawnTimerHandle, this, &AEclipseCharacter::RespawnAtCheckpoint, 2.5f, false);
+        }
     }
     return AppliedDamage;
 }
@@ -161,4 +168,25 @@ void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, floa
     }
     if (BestEnemy)
         UGameplayStatics::ApplyDamage(BestEnemy, Damage, GetController(), this, UDamageType::StaticClass());
+}
+
+void AEclipseCharacter::SetCheckpointTransform(const FTransform& NewCheckpoint)
+{
+    CheckpointTransform = NewCheckpoint;
+    bHasCheckpoint = true;
+}
+
+void AEclipseCharacter::RespawnAtCheckpoint()
+{
+    const FTransform Destination = bHasCheckpoint ? CheckpointTransform : GetActorTransform();
+    SetActorLocationAndRotation(Destination.GetLocation(), Destination.Rotator(), false, nullptr, ETeleportType::TeleportPhysics);
+    CurrentHealth = MaxHealth;
+    CurrentStamina = MaxStamina;
+    DodgeCooldownRemaining = 0.0f;
+    AttackCooldownRemaining = 0.0f;
+    LockedTarget.Reset();
+    GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+    GetCharacterMovement()->StopMovementImmediately();
+    bIsDead = false;
+    EnableInput(Cast<APlayerController>(GetController()));
 }
