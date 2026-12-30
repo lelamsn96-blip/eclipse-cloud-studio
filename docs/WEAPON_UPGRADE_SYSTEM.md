@@ -26,13 +26,26 @@ Examples:
 - +1 to +2: 105 Echoes and 1 Ember Shard.
 - +3 to +4: 195 Echoes and 2 Ember Shards.
 
+## Weapon paths added
+
+The blacksmith now accepts a path choice. A weapon locks to the first path selected; later upgrades must use that same path.
+
+- **Standard:** +3 physical attack per upgrade.
+- **Heavy:** +5 physical attack per upgrade, with an increasing stamina-cost multiplier (8% per completed level).
+- **Keen:** +4 physical attack per upgrade.
+- **Fire:** +2 physical attack and +4 stored fire damage per upgrade.
+- **Arcane:** +2 physical attack and +4 stored arcane damage per upgrade.
+- **Lightning:** +2 physical attack and +4 stored lightning damage per upgrade.
+
+The elemental values are currently stored on the weapon but are not yet applied through separate enemy resistance/damage channels. They must not be presented as fully functioning elemental combat until that combat pipeline is implemented. Weapon paths are also not yet restricted by per-weapon compatibility data.
+
 ## Unreal setup still required
 
 1. Compile the Unreal project in an Unreal Engine 5.7 environment.
 2. Create a Blueprint child of `AEclipseMerchant` for the blacksmith and place it in a test map.
 3. Add a separate `ember_shard` item to enemy loot or a world pickup. Its category should be a non-equipment material category such as `Material`.
 4. Configure the blacksmith's upgrade values in the Blueprint defaults.
-5. Call `UpgradeWeapon(Buyer, WeaponItemId)` from the future blacksmith UI, and use `GetUpgradeCostDescription(Buyer, WeaponItemId)` to display the next cost.
+5. Call `UpgradeWeapon(Buyer, WeaponItemId, Path)` from the future blacksmith UI, and use `GetUpgradeCostDescription(Buyer, WeaponItemId)` to display the next cost.
 6. Test successful upgrades, insufficient Echoes, missing materials, wrong item category, max level, save/load and mobile interaction.
 
 ## Limitations
