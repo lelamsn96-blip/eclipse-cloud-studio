@@ -38,6 +38,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
     void RestoreCheckpointEnemies();
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Checkpoint")
+    FName GetCheckpointId() const { return CheckpointId; }
+
 protected:
     virtual void BeginPlay() override;
 
