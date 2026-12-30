@@ -92,6 +92,11 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
     DodgeCooldownRemaining = FMath::Max(0.0f, DodgeCooldownRemaining - DeltaSeconds);
     AttackCooldownRemaining = FMath::Max(0.0f, AttackCooldownRemaining - DeltaSeconds);
     ParryCooldownRemaining = FMath::Max(0.0f, ParryCooldownRemaining - DeltaSeconds);
+    if (bIsGuarding)
+    {
+        CurrentStamina = FMath::Max(0.0f, CurrentStamina - GuardStaminaPerSecond * DeltaSeconds);
+        if (CurrentStamina <= 0.0f) bIsGuarding = false;
+    }
     if (DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
     const float CarryRatio = GetInventoryWeight() / 30.0f;
@@ -102,6 +107,7 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
 
 float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+    if (bDodgeIFramesActive) return 0.0f;
     if (bParryWindowActive && DamageCauser && DamageCauser->ActorHasTag(FName("Enemy")))
     {
         bParryWindowActive = false;
@@ -110,7 +116,22 @@ float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Dama
             Attacker->ApplyPoiseDamage(65.0f);
         return 0.0f;
     }
-    const float MitigatedDamage = DamageAmount > 0.0f ? FMath::Max(1.0f, DamageAmount - static_cast<float>(GetEquippedDefenseBonus())) : 0.0f;
+    float GuardedDamage = DamageAmount;
+    if (bIsGuarding && DamageAmount > 0.0f)
+    {
+        const float GuardCost = FMath::Max(1.0f, DamageAmount * 0.55f);
+        if (CurrentStamina >= GuardCost)
+        {
+            CurrentStamina -= GuardCost;
+            GuardedDamage *= (1.0f - GuardDamageReduction);
+        }
+        else
+        {
+            bIsGuarding = false;
+            GuardedDamage *= 1.15f;
+        }
+    }
+    const float MitigatedDamage = GuardedDamage > 0.0f ? FMath::Max(1.0f, GuardedDamage - static_cast<float>(GetEquippedDefenseBonus())) : 0.0f;
     const float AppliedDamage = FMath::Clamp(MitigatedDamage, 0.0f, CurrentHealth);
     CurrentHealth -= AppliedDamage;
     if (CurrentHealth <= 0.0f)
@@ -168,9 +189,37 @@ void AEclipseCharacter::Dodge()
         DodgeDirection = FRotationMatrix(FRotator(0.0f, Controller->GetControlRotation().Yaw, 0.0f)).GetUnitAxis(EAxis::X);
     CurrentStamina -= DodgeStaminaCost;
     DodgeCooldownRemaining = 0.65f;
+    bDodgeIFramesActive = true;
+    GetWorldTimerManager().SetTimer(DodgeIFrameTimerHandle, this, &AEclipseCharacter::EndDodgeIFrames, 0.32f, false);
+    bIsGuarding = false;
     const float CarryRatio = GetInventoryWeight() / 30.0f;
     const float DodgeScale = CarryRatio > 1.0f ? 0.72f : (CarryRatio > 0.70f ? 0.88f : 1.0f);
     LaunchCharacter(DodgeDirection * DodgeStrength * DodgeScale + FVector(0.0f, 0.0f, 90.0f), true, false);
+}
+
+void AEclipseCharacter::EndDodgeIFrames() { bDodgeIFramesActive = false; }
+
+void AEclipseCharacter::ToggleGuard()
+{
+    if (CurrentHealth <= 0.0f || bIsDead || bAttackInProgress || bIsHeavyCharging) return;
+    bIsGuarding = !bIsGuarding;
+    if (bIsGuarding) bParryWindowActive = false;
+}
+
+void AEclipseCharacter::BeginHeavyCharge()
+{
+    if (CurrentHealth <= 0.0f || bIsDead || bAttackInProgress || bIsGuarding || bIsHeavyCharging) return;
+    bIsHeavyCharging = true;
+    HeavyChargeStartTime = GetWorld()->GetTimeSeconds();
+}
+
+void AEclipseCharacter::ReleaseHeavyCharge()
+{
+    if (!bIsHeavyCharging) return;
+    const float HeldSeconds = GetWorld()->GetTimeSeconds() - HeavyChargeStartTime;
+    const float ChargeRatio = FMath::Clamp(HeldSeconds / 1.25f, 0.0f, 1.0f);
+    bIsHeavyCharging = false;
+    StartWeaponAttack(true, 0, ChargeRatio);
 }
 
 void AEclipseCharacter::ToggleLockOn()
@@ -230,13 +279,13 @@ void AEclipseCharacter::RequestHeavyAttack()
     StartWeaponAttack(true, 0);
 }
 
-void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep)
+void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep, float ChargeRatio)
 {
     if (CurrentHealth <= 0.0f || bIsDead) return;
     const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId);
     const EEclipseWeaponClass WeaponClass = Weapon ? Weapon->WeaponClass : EEclipseWeaponClass::StraightSword;
-    float Damage = bHeavyAttack ? 55.0f : AttackDamage;
-    float Stamina = bHeavyAttack ? 34.0f : AttackStaminaCost;
+    float Damage = bHeavyAttack ? 55.0f * (1.0f + 0.65f * ChargeRatio) : AttackDamage;
+    float Stamina = bHeavyAttack ? 34.0f * (1.0f + 0.30f * ChargeRatio) : AttackStaminaCost;
     float Startup = bHeavyAttack ? 0.48f : 0.20f;
     float Recovery = bHeavyAttack ? 0.72f : 0.38f;
     float Radius = bHeavyAttack ? 225.0f : AttackRange;
@@ -266,11 +315,11 @@ void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep)
     CurrentStamina -= Stamina;
     PendingAttackDamage = (Damage + static_cast<float>(GetEquippedAttackBonus())) * DamageScale;
     PendingAttackRadius = Radius * ReachScale;
-    PendingPoiseDamage = bHeavyAttack ? 42.0f : 18.0f;
+    PendingPoiseDamage = bHeavyAttack ? 42.0f * (1.0f + 0.75f * ChargeRatio) : 18.0f;
     if (WeaponClass == EEclipseWeaponClass::Hammer) PendingPoiseDamage *= 1.65f;
     else if (WeaponClass == EEclipseWeaponClass::Greatsword) PendingPoiseDamage *= 1.35f;
     else if (WeaponClass == EEclipseWeaponClass::Dagger) PendingPoiseDamage *= 0.55f;
-    PendingAttackStartup = Startup * SpeedScale;
+    PendingAttackStartup = Startup * SpeedScale * (bHeavyAttack ? (1.0f + 0.35f * ChargeRatio) : 1.0f);
     PendingAttackRecovery = Recovery * SpeedScale;
     bAttackInProgress = true;
     bCurrentAttackHeavy = bHeavyAttack;
