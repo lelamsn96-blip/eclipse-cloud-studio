@@ -15,8 +15,17 @@ void UEclipseMobileHUD::NativeConstruct()
     UCanvasPanel* RootCanvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("RootCanvas"));
     WidgetTree->RootWidget = RootCanvas;
 
+    HealthLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("HealthLabel"));
+    HealthLabel->SetText(FText::FromString(TEXT("VITALITY")));
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HealthLabel))
+    {
+        Slot->SetAnchors(FAnchors(0.03f, 0.035f, 0.03f, 0.035f));
+        Slot->SetPosition(FVector2D(0.0f, 0.0f));
+        Slot->SetSize(FVector2D(180.0f, 24.0f));
+    }
+
     StaminaLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("StaminaLabel"));
-    StaminaLabel->SetText(FText::FromString(TEXT("STAMINA")));
+    StaminaLabel->SetText(FText::FromString(TEXT("ENDURANCE")));
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StaminaLabel))
     {
         Slot->SetAnchors(FAnchors(0.03f, 0.04f, 0.03f, 0.04f));
@@ -26,6 +35,7 @@ void UEclipseMobileHUD::NativeConstruct()
 
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
     HealthBar->SetPercent(1.0f);
+    HealthBar->SetFillColorAndOpacity(FLinearColor(0.55f, 0.08f, 0.09f, 1.0f));
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HealthBar))
     {
         Slot->SetAnchors(FAnchors(0.03f, 0.115f, 0.03f, 0.115f));
@@ -35,6 +45,7 @@ void UEclipseMobileHUD::NativeConstruct()
 
     StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("StaminaBar"));
     StaminaBar->SetPercent(1.0f);
+    StaminaBar->SetFillColorAndOpacity(FLinearColor(0.72f, 0.58f, 0.24f, 1.0f));
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StaminaBar))
     {
         Slot->SetAnchors(FAnchors(0.03f, 0.075f, 0.03f, 0.075f));
