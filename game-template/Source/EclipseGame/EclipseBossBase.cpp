@@ -91,11 +91,20 @@ void AEclipseBossBase::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     UpdateBossPhase();
     GuardPunishCooldownRemaining = FMath::Max(0.0f, GuardPunishCooldownRemaining - DeltaSeconds);
+    AttackPressureMemorySeconds = FMath::Max(0.0f, AttackPressureMemorySeconds - DeltaSeconds);
+    if (AttackPressureMemorySeconds <= 0.0f) RecentPlayerAttackCount = 0;
 
     AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!IsValid(Player) || Player->GetHealthPercent() <= 0.0f) return;
     const FVector ToPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
     const float Distance = FVector::Dist2D(GetActorLocation(), Player->GetActorLocation());
+    const int32 ActionSerial = Player->GetCombatActionSerial();
+    if (ActionSerial > LastObservedCombatActionSerial)
+    {
+        RecentPlayerAttackCount = FMath::Min(6, RecentPlayerAttackCount + ActionSerial - LastObservedCombatActionSerial);
+        LastObservedCombatActionSerial = ActionSerial;
+        AttackPressureMemorySeconds = 5.0f;
+    }
     if (Distance >= 180.0f && Distance <= 1250.0f && !PreviousPlayerDirection.IsNearlyZero())
     {
         const float CrossZ = PreviousPlayerDirection.X * ToPlayer.Y - PreviousPlayerDirection.Y * ToPlayer.X;
@@ -221,6 +230,10 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern()
         if (PlayerOrbitDegrees >= 72.0f && OrbitObservationSeconds >= 0.45f &&
             (BossArchetype == EEclipseBossArchetype::DreadKnight || BossArchetype == EEclipseBossArchetype::EclipseSovereign))
             Candidates.Add(EEclipseBossAttackPattern::CrossingStep);
+
+        if (RecentPlayerAttackCount >= 3 && GuardPunishCooldownRemaining <= 0.0f &&
+            (BossArchetype == EEclipseBossArchetype::DreadKnight || BossArchetype == EEclipseBossArchetype::GraveColossus))
+            Candidates.Add(EEclipseBossAttackPattern::HeavyImpact);
     }
 
     // Avoid repeating the previous move when another valid option exists.
@@ -232,8 +245,13 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern()
         ? Candidates[Pick] : EEclipseBossAttackPattern::QuickStrike;
     PreviousAttackPattern = Selected;
     bHasPreviousAttackPattern = true;
-    if (Selected == EEclipseBossAttackPattern::HeavyImpact && Player && Player->IsGuarding())
+    if (Selected == EEclipseBossAttackPattern::HeavyImpact &&
+        ((Player && Player->IsGuarding()) || RecentPlayerAttackCount >= 3))
+    {
         GuardPunishCooldownRemaining = 4.0f;
+        RecentPlayerAttackCount = 0;
+        AttackPressureMemorySeconds = 0.0f;
+    }
     if (Selected == EEclipseBossAttackPattern::CrossingStep)
     {
         PlayerOrbitDegrees = 0.0f;
