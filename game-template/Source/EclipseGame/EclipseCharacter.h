@@ -129,6 +129,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
     void RequestHeavyAttack();
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
+    void TriggerParry();
+
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     bool AddInventoryItem(const FEclipseItem& Item);
 
@@ -279,17 +282,22 @@ private:
     void ResolveWeaponAttack();
     void FinishWeaponAttack();
     void OpenComboInputWindow();
+    void EndParryWindow();
 
     FTimerHandle AttackHitTimerHandle;
     FTimerHandle AttackRecoveryTimerHandle;
     FTimerHandle ComboWindowTimerHandle;
+    FTimerHandle ParryWindowTimerHandle;
     bool bAttackInProgress = false;
     bool bComboInputOpen = false;
     bool bBufferedComboInput = false;
+    bool bParryWindowActive = false;
+    float ParryCooldownRemaining = 0.0f;
     bool bCurrentAttackHeavy = false;
     int32 CurrentComboStep = 0;
     float PendingAttackDamage = 0.0f;
     float PendingAttackRadius = 0.0f;
     float PendingAttackStartup = 0.0f;
     float PendingAttackRecovery = 0.0f;
+    float PendingPoiseDamage = 0.0f;
 };
