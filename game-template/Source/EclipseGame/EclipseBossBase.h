@@ -103,6 +103,7 @@ private:
     void UpdateBossPhase();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
     void ResolveTelegraphedAttack();
+    bool HasBossLineOfSight(const AActor* Target) const;
     void CancelAttackTelegraph();
     EEclipseBossAttackPattern ChooseAttackPattern() const;
     float GetAttackWarningDuration() const;
