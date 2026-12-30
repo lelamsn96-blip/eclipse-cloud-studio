@@ -275,4 +275,21 @@ private:
     void ToggleLockOn();
     void UpdateLockOn(float DeltaSeconds);
     void ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius);
+    void StartWeaponAttack(bool bHeavyAttack, int32 ComboStep);
+    void ResolveWeaponAttack();
+    void FinishWeaponAttack();
+    void OpenComboInputWindow();
+
+    FTimerHandle AttackHitTimerHandle;
+    FTimerHandle AttackRecoveryTimerHandle;
+    FTimerHandle ComboWindowTimerHandle;
+    bool bAttackInProgress = false;
+    bool bComboInputOpen = false;
+    bool bBufferedComboInput = false;
+    bool bCurrentAttackHeavy = false;
+    int32 CurrentComboStep = 0;
+    float PendingAttackDamage = 0.0f;
+    float PendingAttackRadius = 0.0f;
+    float PendingAttackStartup = 0.0f;
+    float PendingAttackRecovery = 0.0f;
 };
