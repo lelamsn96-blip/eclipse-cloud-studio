@@ -665,7 +665,11 @@ FString AEclipseCharacter::GetStatusDescription() const
 
 void AEclipseCharacter::SaveProgress()
 {
-    UEclipseSaveGame* Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
+    UEclipseSaveGame* Save = nullptr;
+    if (UGameplayStatics::DoesSaveGameExist(TEXT("EclipseSaveSlot"), 0))
+        Save = Cast<UEclipseSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("EclipseSaveSlot"), 0));
+    if (!Save)
+        Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
     if (!Save) return;
     Save->SavedInventory = Inventory;
     Save->SavedWeaponId = EquippedWeaponId;
