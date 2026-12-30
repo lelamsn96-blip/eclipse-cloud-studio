@@ -55,6 +55,12 @@ Weapon items now carry a persistent `WeaponClass` field. The current runtime mel
 
 These are initial tuning values, not final balance. All classes still use one generic melee overlap and select the nearest enemy. Weapon-specific animation montages, combo chains, hit frames, poise damage, charged attacks, thrust traces, backstabs, and impact reactions are not implemented yet. Ranged weapons are not part of this melee profile.
 
+## Timed attacks and buffered light combos
+
+The generic instant hit has been replaced by a timed attack sequence: stamina is paid on startup, a hit query resolves after the weapon-specific startup delay, and recovery blocks immediate repeat attacks. Light attacks can buffer the next input during a combo window, with up to three chained hits. Combo follow-ups receive modest damage and timing changes. Heavy attacks are single committed attacks and cannot chain into the light combo.
+
+Weapon class profiles now also define distinct startup and recovery timing: daggers are very quick, greatswords and hammers are slow commitments, and spears trade speed for reach. The hit check still uses a sphere overlap rather than a weapon-socket sweep, and there are no actual animation montages or animation-notify windows yet. Those require authored/imported animation assets and Blueprint/AnimBP setup; timing values here are gameplay placeholders.
+
 ## Unreal setup still required
 
 1. Compile the Unreal project in an Unreal Engine 5.7 environment.
