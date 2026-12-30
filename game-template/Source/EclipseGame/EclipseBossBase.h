@@ -37,6 +37,12 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual bool ShouldRespawnAfterDefeatAtCheckpoint() const override { return false; }
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Boss|Encounter")
+    void SetBossEncounterActive(bool bActive);
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss|Encounter")
+    bool IsBossEncounterActive() const { return bEncounterActive; }
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
@@ -58,6 +64,7 @@ public:
     FText GetAttackTelegraphLabel() const;
 
 protected:
+    virtual bool CanRunEnemyBrain() const override { return bEncounterActive; }
     virtual void PerformEnemyAttack(AEclipseCharacter* Player) override;
     virtual void CancelEnemyAttackTelegraph() override;
 
@@ -98,6 +105,7 @@ protected:
     void OnBossAttackTelegraphCancelled();
 
 private:
+    bool bEncounterActive = true;
     int32 CurrentPhase = 1;
     bool bAttackTelegraphActive = false;
     EEclipseBossAttackPattern CurrentAttackPattern = EEclipseBossAttackPattern::QuickStrike;
