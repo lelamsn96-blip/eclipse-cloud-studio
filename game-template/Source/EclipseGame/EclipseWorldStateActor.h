@@ -5,6 +5,7 @@
 #include "EclipseWorldStateActor.generated.h"
 
 class UBoxComponent;
+class USceneComponent;
 class UStaticMeshComponent;
 
 UENUM(BlueprintType)
@@ -35,6 +36,9 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
+    TObjectPtr<USceneComponent> SceneRoot;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
     TObjectPtr<UStaticMeshComponent> WorldVisual;
