@@ -286,6 +286,33 @@ bool AEclipseCharacter::RemoveInventoryItem(FName ItemId, int32 Quantity)
     return true;
 }
 
+bool AEclipseCharacter::UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, int32 AttackPerLevel)
+{
+    if (ItemId.IsNone() || MaterialItemId.IsNone() || ItemId == MaterialItemId ||
+        EchoesCost < 0 || MaterialCost <= 0 || AttackPerLevel <= 0 || Echoes < EchoesCost)
+        return false;
+
+    FEclipseItem* Weapon = Inventory.FindByPredicate([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
+    FEclipseItem* Material = Inventory.FindByPredicate([MaterialItemId](const FEclipseItem& Entry) { return Entry.ItemId == MaterialItemId; });
+    if (!Weapon || Weapon->Category != TEXT("Weapon") || Weapon->UpgradeLevel >= 10 ||
+        !Material || Material->Quantity < MaterialCost)
+        return false;
+
+    // Validate everything before mutating either balance, so a failed upgrade costs nothing.
+    Echoes -= EchoesCost;
+    Material->Quantity -= MaterialCost;
+    if (Material->Quantity <= 0)
+        Inventory.RemoveAll([MaterialItemId](const FEclipseItem& Entry) { return Entry.ItemId == MaterialItemId; });
+
+    // Reacquire the weapon after a possible array removal.
+    Weapon = Inventory.FindByPredicate([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
+    if (!Weapon) return false;
+    ++Weapon->UpgradeLevel;
+    Weapon->AttackBonus += AttackPerLevel;
+    SaveProgress();
+    return true;
+}
+
 bool AEclipseCharacter::EquipInventoryItem(FName ItemId)
 {
     const FEclipseItem* Item = FindInventoryItem(ItemId);
@@ -335,7 +362,7 @@ FString AEclipseCharacter::GetEquipmentDescription() const
     const FEclipseItem* Armor = FindInventoryItem(EquippedArmorId);
     const FEclipseItem* Relic = FindInventoryItem(EquippedRelicId);
     return FString::Printf(TEXT("WEAPON: %s\\nARMOR: %s\\nRELIC: %s\\nATTACK BONUS: +%d\\nDEFENSE: +%d\\nCARRIED WEIGHT: %.1f"),
-        Weapon ? *Weapon->DisplayName.ToString() : TEXT("None"),
+        Weapon ? *FString::Printf(TEXT("%s +%d"), *Weapon->DisplayName.ToString(), Weapon->UpgradeLevel) : TEXT("None"),
         Armor ? *Armor->DisplayName.ToString() : TEXT("None"),
         Relic ? *Relic->DisplayName.ToString() : TEXT("None"),
         GetEquippedAttackBonus(), GetEquippedDefenseBonus(), GetInventoryWeight());
