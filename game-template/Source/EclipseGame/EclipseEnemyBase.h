@@ -25,6 +25,8 @@ public:
     float GetPoisePercent() const { return MaxPoise > 0.0f ? CurrentPoise / MaxPoise : 0.0f; }
 
 protected:
+    virtual void PerformEnemyAttack(class AEclipseCharacter* Player);
+
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
     float MaxHealth = 90.0f;
 
