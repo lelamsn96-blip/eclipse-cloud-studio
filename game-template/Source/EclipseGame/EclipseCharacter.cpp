@@ -67,6 +67,16 @@ void AEclipseCharacter::BeginPlay()
     EmberSigil.Rarity = EEclipseItemRarity::Rare;
     EmberSigil.Weight = 0.2f;
     AddInventoryItem(EmberSigil);
+
+    FEclipseItem HealingFlask;
+    HealingFlask.ItemId = TEXT("ashen_flask");
+    HealingFlask.DisplayName = FText::FromString(TEXT("Ashen Flask"));
+    HealingFlask.Description = FText::FromString(TEXT("A modest restorative draught."));
+    HealingFlask.Category = TEXT("Consumable");
+    HealingFlask.Quantity = 3;
+    HealingFlask.HealAmount = 45.0f;
+    HealingFlask.Weight = 0.4f;
+    AddInventoryItem(HealingFlask);
     EquipInventoryItem(TEXT("ashen_blade"));
     EquipInventoryItem(TEXT("wanderer_mail"));
     EquipInventoryItem(TEXT("ember_sigil"));
@@ -308,4 +318,37 @@ FString AEclipseCharacter::GetEquipmentDescription() const
         Armor ? *Armor->DisplayName.ToString() : TEXT("None"),
         Relic ? *Relic->DisplayName.ToString() : TEXT("None"),
         GetEquippedAttackBonus(), GetEquippedDefenseBonus(), GetInventoryWeight());
+}
+
+
+bool AEclipseCharacter::UseInventoryItem(FName ItemId)
+{
+    FEclipseItem* Item = Inventory.FindByPredicate([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
+    if (!Item || Item->Category != TEXT("Consumable") || Item->Quantity <= 0 || Item->HealAmount <= 0.0f || CurrentHealth >= MaxHealth) return false;
+    CurrentHealth = FMath::Min(MaxHealth, CurrentHealth + Item->HealAmount);
+    --Item->Quantity;
+    if (Item->Quantity <= 0) Inventory.RemoveAll([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
+    return true;
+}
+
+void AEclipseCharacter::AddExperience(int32 Amount)
+{
+    if (Amount <= 0) return;
+    CurrentExperience += Amount;
+    Echoes += Amount;
+    while (CurrentExperience >= ExperienceToNextLevel)
+    {
+        CurrentExperience -= ExperienceToNextLevel;
+        ++CharacterLevel;
+        ExperienceToNextLevel = 100 + (CharacterLevel - 1) * 50;
+        MaxHealth += 12.0f;
+        MaxStamina += 4.0f;
+        CurrentHealth = MaxHealth;
+        CurrentStamina = MaxStamina;
+    }
+}
+
+FString AEclipseCharacter::GetStatusDescription() const
+{
+    return FString::Printf(TEXT("LEVEL: %d\\nEXPERIENCE: %d / %d\\nECHOES: %d\\nVITALITY: %.0f / %.0f\\nENDURANCE: %.0f / %.0f\\nATTACK: %d\\nDEFENSE: %d"), CharacterLevel, CurrentExperience, ExperienceToNextLevel, Echoes, CurrentHealth, MaxHealth, CurrentStamina, MaxStamina, static_cast<int32>(AttackDamage) + GetEquippedAttackBonus(), GetEquippedDefenseBonus());
 }
