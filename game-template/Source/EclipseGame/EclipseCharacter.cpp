@@ -273,6 +273,19 @@ bool AEclipseCharacter::AddInventoryItem(const FEclipseItem& Item)
     return true;
 }
 
+bool AEclipseCharacter::RemoveInventoryItem(FName ItemId, int32 Quantity)
+{
+    if (ItemId.IsNone() || Quantity <= 0) return false;
+    if (ItemId == EquippedWeaponId || ItemId == EquippedArmorId || ItemId == EquippedRelicId) return false;
+    FEclipseItem* Item = Inventory.FindByPredicate([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
+    if (!Item || Item->Quantity < Quantity) return false;
+    Item->Quantity -= Quantity;
+    if (Item->Quantity == 0)
+        Inventory.RemoveAll([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
+    SaveProgress();
+    return true;
+}
+
 bool AEclipseCharacter::EquipInventoryItem(FName ItemId)
 {
     const FEclipseItem* Item = FindInventoryItem(ItemId);
