@@ -221,3 +221,8 @@ The player character also exposes `IsMovementSlowed`, `GetMovementSlowRemaining`
 The native mobile HUD now displays the active boss phase, a phase-transition label, and the current attack telegraph name with its remaining warning time. The warning is visible only while an activated boss is telegraphing an attack, and the boss phase/telegraph labels are hidden when no eligible boss is active. This uses the existing boss getters; it does not add attack animations or change their collision timing.
 
 The player HUD also displays a temporary `SLOWED` status line with the remaining duration while the Root Snare movement debuff is active. It hides automatically when the effect expires. These are functional text indicators; custom icons, status VFX, audio and localization remain presentation tasks.
+
+
+## Animation-notify watchdog and warning display
+
+When `bUseAnimationNotifiesForAttacks` is enabled, the boss still displays the authored warning countdown while waiting for the montage's impact notify. A separate bounded fallback delay (default 1.15 seconds after the warning) resolves the attack if the notify is missing or misconfigured, preventing a permanent telegraph lock. A valid notify clears the watchdog and resolves immediately. The displayed warning timer is independent of the watchdog delay, so the HUD does not show the fallback grace as extra player reaction time. This is a safety fallback; actual montage timing and hit fairness still require in-engine testing.
