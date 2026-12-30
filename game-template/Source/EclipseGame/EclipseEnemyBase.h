@@ -18,6 +18,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Enemy")
     float GetHealthPercent() const { return MaxHealth > 0.0f ? CurrentHealth / MaxHealth : 0.0f; }
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Enemy")
+    void ApplyPoiseDamage(float Amount);
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy")
+    float GetPoisePercent() const { return MaxPoise > 0.0f ? CurrentPoise / MaxPoise : 0.0f; }
+
 protected:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
     float MaxHealth = 90.0f;
@@ -37,6 +43,18 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
     float AttackInterval = 1.5f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Poise")
+    float MaxPoise = 60.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Enemy|Poise")
+    float CurrentPoise = 60.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Poise")
+    float PoiseRecoveryPerSecond = 12.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Poise")
+    float StaggerDuration = 1.15f;
+
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Loot")
     TSubclassOf<class AEclipseItemPickup> LootPickupClass;
 
@@ -48,4 +66,8 @@ protected:
 
 private:
     float AttackTimer = 0.0f;
+    float PoiseRecoveryDelay = 0.0f;
+    bool bIsStaggered = false;
+    FTimerHandle StaggerTimerHandle;
+    void EndStagger();
 };
