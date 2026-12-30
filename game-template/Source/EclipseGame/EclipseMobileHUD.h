@@ -75,6 +75,12 @@ private:
     UPROPERTY()
     TObjectPtr<UTextBlock> MapCoordinateText;
 
+    UPROPERTY()
+    TObjectPtr<UCanvasPanel> MapCanvas;
+
+    UPROPERTY()
+    TArray<TObjectPtr<UTextBlock>> MapLandmarkMarkers;
+
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|World Map")
     FVector2D MapWorldMin = FVector2D(-12000.0f, -12000.0f);
 
@@ -124,4 +130,5 @@ private:
     void ShowSettings();
 
     void SetMenuDetail(const FString& Detail);
+    void RefreshWorldMapMarkers();
 };
