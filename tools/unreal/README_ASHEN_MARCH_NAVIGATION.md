@@ -19,3 +19,20 @@ It adds:
 ## Not implemented by this script
 
 TargetPoints are not bonfires or functioning checkpoints. There is no rest interaction, respawn, enemy reset, healing, fast travel, boss-door lock, region streaming, discovery persistence, or save-game integration. Those require gameplay classes and in-editor tests.
+
+
+## Functional checkpoint pass
+
+The gameplay module now includes AEclipseCheckpoint. After the C++ module compiles, run ConvertAshenMarchCheckpoints.py to replace the two AM CP01 / AM CP02 TargetPoint anchors with checkpoint actors.
+
+When the player enters a checkpoint's activation sphere, it:
+- Stores the checkpoint actor transform as the respawn transform.
+- Restores player health and stamina.
+- Clears several active combat states and saves progress to EclipseSaveSlot.
+- Resets living AEclipseEnemyBase actors to their original transforms and restores their health and poise.
+
+This first pass activates automatically on entering the sphere; it is not yet a deliberate interact-to-rest bonfire. Defeated enemies are not recreated, because that requires a persistent enemy spawn/encounter manager. The checkpoint actor also has a simple cylinder placeholder, not final art or VFX.
+
+## Validation still required
+
+Compile the Unreal module, run both setup scripts in the editor, confirm overlap events fire, verify checkpoint save/load after restarting the game, test death and respawn, and check enemy reset behavior. No Unreal compile or runtime test has been performed by this repository update.
