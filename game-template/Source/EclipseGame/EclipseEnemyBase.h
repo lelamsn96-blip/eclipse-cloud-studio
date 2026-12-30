@@ -173,6 +173,8 @@ private:
     float PerceptionMemoryRemaining = 0.0f;
     float AttackTimer = 0.0f;
     float EvasionCooldownRemaining = 0.0f;
+    float GroupDecisionRefreshRemaining = 0.0f;
+    bool bCachedGroupAttacker = false;
     FTransform InitialSpawnTransform = FTransform::Identity;
     FVector PatrolHomeLocation = FVector::ZeroVector;
     FVector PatrolTargetLocation = FVector::ZeroVector;
