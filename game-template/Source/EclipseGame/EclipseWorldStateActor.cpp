@@ -1,0 +1,85 @@
+#include "EclipseWorldStateActor.h"
+#include "EclipseWorldStateLibrary.h"
+#include "EclipseCharacter.h"
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
+
+AEclipseWorldStateActor::AEclipseWorldStateActor()
+{
+    PrimaryActorTick.bCanEverTick = false;
+    WorldVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WorldVisual"));
+    RootComponent = WorldVisual;
+    WorldVisual->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    WorldVisual->SetCollisionResponseToAllChannels(ECR_Block);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if (CubeMesh.Succeeded())
+    {
+        WorldVisual->SetStaticMesh(CubeMesh.Object);
+        WorldVisual->SetRelativeScale3D(FVector(2.0f, 0.35f, 3.0f));
+    }
+
+    ActivationVolume = CreateDefaultSubobject<UBoxComponent>(TEXT("ActivationVolume"));
+    ActivationVolume->SetupAttachment(RootComponent);
+    ActivationVolume->SetBoxExtent(FVector(260.0f, 260.0f, 180.0f));
+    ActivationVolume->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    ActivationVolume->SetCollisionResponseToAllChannels(ECR_Ignore);
+    ActivationVolume->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    ActivationVolume->SetGenerateOverlapEvents(true);
+}
+
+void AEclipseWorldStateActor::BeginPlay()
+{
+    Super::BeginPlay();
+    ActivationVolume->OnComponentBeginOverlap.AddDynamic(this, &AEclipseWorldStateActor::HandlePlayerEntered);
+    ApplyState();
+}
+
+bool AEclipseWorldStateActor::IsRequirementMet() const
+{
+    return RequiredBossKey.IsNone() || UEclipseWorldStateLibrary::IsBossDefeated(RequiredBossKey);
+}
+
+bool AEclipseWorldStateActor::IsOpenOrDiscovered() const
+{
+    if (ActorType == EEclipseWorldStateActorType::Landmark)
+        return UEclipseWorldStateLibrary::IsLandmarkDiscovered(PersistentKey);
+    return UEclipseWorldStateLibrary::IsShortcutUnlocked(PersistentKey) || bInitiallyUnlocked;
+}
+
+void AEclipseWorldStateActor::ApplyState()
+{
+    const bool bActive = IsOpenOrDiscovered();
+    if (ActorType == EEclipseWorldStateActorType::Landmark)
+    {
+        WorldVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        WorldVisual->SetHiddenInGame(false);
+    }
+    else
+    {
+        const bool bPassable = bActive;
+        WorldVisual->SetCollisionEnabled(bPassable ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+        WorldVisual->SetHiddenInGame(bPassable && bHideVisualWhenOpen);
+    }
+    OnWorldStateChanged(bActive);
+}
+
+void AEclipseWorldStateActor::UnlockOrDiscover()
+{
+    if (PersistentKey.IsNone()) return;
+    if (ActorType == EEclipseWorldStateActorType::Landmark)
+        UEclipseWorldStateLibrary::SetLandmarkDiscovered(PersistentKey);
+    else if (IsRequirementMet())
+        UEclipseWorldStateLibrary::SetShortcutUnlocked(PersistentKey);
+    ApplyState();
+}
+
+void AEclipseWorldStateActor::HandlePlayerEntered(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+    UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex, bool bFromSweep,
+    const FHitResult& SweepResult)
+{
+    if (!Cast<AEclipseCharacter>(OtherActor)) return;
+    if (ActorType == EEclipseWorldStateActorType::Landmark || !IsOpenOrDiscovered())
+        UnlockOrDiscover();
+}
