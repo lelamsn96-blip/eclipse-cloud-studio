@@ -211,3 +211,6 @@ The Mire-Crowned Matriarch's Root Snare now applies a temporary movement slow wh
 ## Distinct telegraph timing for expanded boss attacks
 
 The expanded archetype attacks now have individual warning durations rather than inheriting only a broad archetype default. Heavy area attacks such as Bell Quake, Starfall, Tempest Breath, and Eclipse Nova receive longer warning windows; movement attacks such as Rift Step have shorter but still bounded warnings. Phase III retains its modest warning-time reduction. These timings are initial tuning values and need testing against animation length, camera readability, and player dodge timing.
+
+
+The player character also exposes `IsMovementSlowed`, `GetMovementSlowRemaining`, and the Blueprint event `OnMovementSlowChanged(bool, RemainingSeconds)`. A character Blueprint can use this to display a restrained status icon, trigger a brief root/earth visual effect, or play a status sound; the native code does not force any specific UI or VFX asset.
