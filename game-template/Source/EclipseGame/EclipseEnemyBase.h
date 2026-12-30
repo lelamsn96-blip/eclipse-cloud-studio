@@ -143,6 +143,7 @@ private:
     UFUNCTION() void HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
     void ConfigurePerception();
     bool HasLineOfSightTo(const AActor* Target) const;
+    bool ShouldCommitGroupAttack(const AEclipseCharacter* Player) const;
     bool bHasVisualContact = false;
     bool bHasHeardPlayer = false;
     bool bIsInvestigating = false;
