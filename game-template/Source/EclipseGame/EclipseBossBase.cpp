@@ -492,6 +492,8 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
         }
 
         bHitTarget = TraceBossAttack(Player, Range, HalfWidth, DamageMultiplier, bGroundArea);
+        if (bHitTarget && CurrentAttackPattern == EEclipseBossAttackPattern::RootSnare)
+            Player->ApplyMovementSlow(0.58f, 2.4f);
         if (CurrentAttackPattern == EEclipseBossAttackPattern::ThreefoldOath)
         {
             ThreefoldHitsRemaining = 2;
