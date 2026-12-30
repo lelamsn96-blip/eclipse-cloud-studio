@@ -39,11 +39,27 @@ The blacksmith now accepts a path choice. A weapon locks to the first path selec
 
 The elemental values are currently stored on the weapon but are not yet applied through separate enemy resistance/damage channels. They must not be presented as fully functioning elemental combat until that combat pipeline is implemented. Weapon paths are also not yet restricted by per-weapon compatibility data.
 
+## Weapon class combat profiles (prototype tuning)
+
+Weapon items now carry a persistent `WeaponClass` field. The current runtime melee profile applies different damage, stamina, cooldown and reach multipliers:
+
+| Weapon class | Damage | Stamina | Cooldown | Reach |
+|---|---:|---:|---:|---:|
+| Straight sword | 1.00x | 1.00x | 1.00x | 1.00x |
+| Dagger | 0.72x | 0.55x | 0.62x | 0.72x |
+| Greatsword | 1.55x | 1.65x | 1.45x | 1.25x |
+| Spear | 0.90x | 1.10x | 1.10x | 1.65x |
+| Axe | 1.25x | 1.35x | 1.20x | 1.00x |
+| Hammer | 1.45x | 1.60x | 1.35x | 0.95x |
+| Curved sword | 0.90x | 0.80x | 0.75x | 0.95x |
+
+These are initial tuning values, not final balance. All classes still use one generic melee overlap and select the nearest enemy. Weapon-specific animation montages, combo chains, hit frames, poise damage, charged attacks, thrust traces, backstabs, and impact reactions are not implemented yet. Ranged weapons are not part of this melee profile.
+
 ## Unreal setup still required
 
 1. Compile the Unreal project in an Unreal Engine 5.7 environment.
 2. Create a Blueprint child of `AEclipseMerchant` for the blacksmith and place it in a test map.
-3. Add a separate `ember_shard` item to enemy loot or a world pickup. Its category should be a non-equipment material category such as `Material`.
+3. Set each weapon item's `WeaponClass` to its intended class (for example `Dagger`, `Greatsword`, or `Spear`). Add a separate `ember_shard` item to enemy loot or a world pickup. Its category should be a non-equipment material category such as `Material`.
 4. Configure the blacksmith's upgrade values in the Blueprint defaults.
 5. Call `UpgradeWeapon(Buyer, WeaponItemId, Path)` from the future blacksmith UI, and use `GetUpgradeCostDescription(Buyer, WeaponItemId)` to display the next cost.
 6. Test successful upgrades, insufficient Echoes, missing materials, wrong item category, max level, save/load and mobile interaction.
