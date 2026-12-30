@@ -293,7 +293,8 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         AEclipseBossBase* Candidate = *It;
         if (!IsValid(Candidate) || Candidate->GetHealthPercent() <= 0.0f) continue;
 
-        // Only surface a boss bar for an active encounter, not every living boss in the world.
+        // A boss bar is shown only after its encounter controller activates the boss.
+        if (!Candidate->IsBossEncounterActive()) continue;
         if (!Candidate->HasVisualContact() && !Candidate->IsAttackTelegraphActive()) continue;
         const float DistanceSquared = PlayerPawn
             ? FVector::DistSquared(PlayerPawn->GetActorLocation(), Candidate->GetActorLocation())
