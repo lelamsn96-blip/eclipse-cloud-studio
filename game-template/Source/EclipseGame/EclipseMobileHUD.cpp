@@ -2,6 +2,7 @@
 
 #include "EclipseCharacter.h"
 #include "EclipseBossBase.h"
+#include "EclipseEnemyBase.h"
 #include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -228,7 +229,37 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
     {
         BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
         BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
-        if (BossWarningText) BossWarningText->SetVisibility(ESlateVisibility::Collapsed);
+
+        AEclipseEnemyBase* TelegraphEnemy = nullptr;
+        float NearestDistanceSquared = TNumericLimits<float>::Max();
+        const APawn* PlayerPawn = GetOwningPlayerPawn();
+        if (PlayerPawn)
+        {
+            for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
+            {
+                AEclipseEnemyBase* Candidate = *It;
+                if (!IsValid(Candidate) || Candidate->GetHealthPercent() <= 0.0f || !Candidate->IsEnemyAttackTelegraphActive()) continue;
+                const float DistanceSquared = FVector::DistSquared(PlayerPawn->GetActorLocation(), Candidate->GetActorLocation());
+                if (DistanceSquared < NearestDistanceSquared)
+                {
+                    NearestDistanceSquared = DistanceSquared;
+                    TelegraphEnemy = Candidate;
+                }
+            }
+        }
+
+        if (BossWarningText && TelegraphEnemy)
+        {
+            const bool bElite = TelegraphEnemy->GetEnemyRank() == EEclipseEnemyRank::Elite;
+            const FString Label = bElite ? TEXT("ELITE ATTACK") : TEXT("ENEMY ATTACK");
+            const FString Warning = FString::Printf(TEXT("%s  |  %.1f"), *Label, FMath::Max(0.0f, TelegraphEnemy->GetEnemyAttackTelegraphRemaining()));
+            BossWarningText->SetText(FText::FromString(Warning));
+            BossWarningText->SetVisibility(ESlateVisibility::Visible);
+        }
+        else if (BossWarningText)
+        {
+            BossWarningText->SetVisibility(ESlateVisibility::Collapsed);
+        }
     }
 }
 
