@@ -46,3 +46,5 @@ Each functional checkpoint captures a local roster of enemy classes and their or
 - Leaves enemies outside its capture radius alone.
 
 The default capture radius is 4,200 Unreal units and can be adjusted per checkpoint in the editor. This is an initial local-region solution for enemies already present when the checkpoint begins play. Enemies spawned later by encounter scripts, bosses, one-time NPCs, loot persistence, and save/load persistence of enemy defeat state still need dedicated encounter-state handling. Test overlapping checkpoint radii and actor spawn collision in the actual level.
+
+Boss subclasses are captured as encounter actors so living bosses can reset after player death/rest, but their per-class respawn policy is false after defeat: a defeated boss is not recreated by this local checkpoint roster. Persistent boss-defeat state across a full game restart still needs to be stored in the save game / world-state system.
