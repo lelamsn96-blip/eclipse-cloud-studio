@@ -44,6 +44,7 @@ void AEclipseCharacter::BeginPlay()
     StarterBlade.DisplayName = FText::FromString(TEXT("Ashen Straightblade"));
     StarterBlade.Description = FText::FromString(TEXT("A balanced blade recovered from a forgotten watch post."));
     StarterBlade.Category = TEXT("Weapon");
+    StarterBlade.WeaponClass = EEclipseWeaponClass::StraightSword;
     StarterBlade.AttackBonus = 7;
     StarterBlade.Rarity = EEclipseItemRarity::Uncommon;
     StarterBlade.Weight = 3.5f;
@@ -202,23 +203,41 @@ void AEclipseCharacter::RequestHeavyAttack()
 
 void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius)
 {
+    float DamageScale = 1.0f;
+    float StaminaScale = 1.0f;
+    float SpeedScale = 1.0f;
+    float ReachScale = 1.0f;
     if (const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId))
-        StaminaCost *= FMath::Max(0.1f, Weapon->StaminaCostMultiplier);
+    {
+        StaminaScale *= FMath::Max(0.1f, Weapon->StaminaCostMultiplier);
+        switch (Weapon->WeaponClass)
+        {
+        case EEclipseWeaponClass::Dagger: DamageScale=0.72f; StaminaScale*=0.55f; SpeedScale=0.62f; ReachScale=0.72f; break;
+        case EEclipseWeaponClass::Greatsword: DamageScale=1.55f; StaminaScale*=1.65f; SpeedScale=1.45f; ReachScale=1.25f; break;
+        case EEclipseWeaponClass::Spear: DamageScale=0.90f; StaminaScale*=1.10f; SpeedScale=1.10f; ReachScale=1.65f; break;
+        case EEclipseWeaponClass::Axe: DamageScale=1.25f; StaminaScale*=1.35f; SpeedScale=1.20f; ReachScale=1.0f; break;
+        case EEclipseWeaponClass::Hammer: DamageScale=1.45f; StaminaScale*=1.60f; SpeedScale=1.35f; ReachScale=0.95f; break;
+        case EEclipseWeaponClass::CurvedSword: DamageScale=0.90f; StaminaScale*=0.80f; SpeedScale=0.75f; ReachScale=0.95f; break;
+        case EEclipseWeaponClass::StraightSword:
+        case EEclipseWeaponClass::None:
+        default: break;
+        }
+    }
+    StaminaCost *= StaminaScale;
+    Cooldown *= SpeedScale;
+    Radius *= ReachScale;
+    Damage *= DamageScale;
     if (CurrentHealth <= 0.0f || AttackCooldownRemaining > 0.0f || CurrentStamina < StaminaCost) return;
     CurrentStamina -= StaminaCost;
     AttackCooldownRemaining = Cooldown;
-
     const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
-    const FVector Forward = LockedTarget.IsValid()
-        ? (LockedTarget->GetActorLocation() - Start).GetSafeNormal()
-        : GetActorForwardVector();
+    const FVector Forward = LockedTarget.IsValid() ? (LockedTarget->GetActorLocation() - Start).GetSafeNormal() : GetActorForwardVector();
     const FVector Center = Start + Forward * (Radius * 0.55f);
     FCollisionObjectQueryParams ObjectQuery;
     ObjectQuery.AddObjectTypesToQuery(ECC_Pawn);
     FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(EclipseMeleeAttack), false, this);
     TArray<FOverlapResult> Hits;
     GetWorld()->OverlapMultiByObjectType(Hits, Center, FQuat::Identity, ObjectQuery, FCollisionShape::MakeSphere(Radius * 0.55f), QueryParams);
-
     AActor* BestEnemy = nullptr;
     float BestDistance = TNumericLimits<float>::Max();
     for (const FOverlapResult& Hit : Hits)
@@ -228,8 +247,7 @@ void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, floa
         const float Distance = FVector::DistSquared(Start, Candidate->GetActorLocation());
         if (Distance < BestDistance) { BestDistance = Distance; BestEnemy = Candidate; }
     }
-    if (BestEnemy)
-        UGameplayStatics::ApplyDamage(BestEnemy, Damage, GetController(), this, UDamageType::StaticClass());
+    if (BestEnemy) UGameplayStatics::ApplyDamage(BestEnemy, Damage, GetController(), this, UDamageType::StaticClass());
 }
 
 void AEclipseCharacter::SetCheckpointTransform(const FTransform& NewCheckpoint)
