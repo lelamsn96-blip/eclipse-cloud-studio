@@ -72,6 +72,18 @@ void UEclipseMobileHUD::NativeConstruct()
     BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
     BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
 
+    BossWarningText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("BossWarningText"));
+    BossWarningText->SetJustification(ETextJustify::Center);
+    BossWarningText->SetColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.22f, 0.12f, 1.0f)));
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(BossWarningText))
+    {
+        Slot->SetAnchors(FAnchors(0.5f, 0.115f, 0.5f, 0.115f));
+        Slot->SetAlignment(FVector2D(0.5f, 0.5f));
+        Slot->SetPosition(FVector2D(0.0f, 0.0f));
+        Slot->SetSize(FVector2D(420.0f, 26.0f));
+    }
+    BossWarningText->SetVisibility(ESlateVisibility::Collapsed);
+
     StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("StaminaBar"));
     StaminaBar->SetPercent(1.0f);
     StaminaBar->SetFillColorAndOpacity(FLinearColor(0.72f, 0.58f, 0.24f, 1.0f));
@@ -200,11 +212,23 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         BossTitleText->SetVisibility(ESlateVisibility::Visible);
         BossHealthBar->SetPercent(ActiveBoss->GetHealthPercent());
         BossHealthBar->SetVisibility(ESlateVisibility::Visible);
+        if (BossWarningText && ActiveBoss->IsAttackTelegraphActive())
+        {
+            const float Remaining = ActiveBoss->GetAttackTelegraphRemaining();
+            const FString Warning = FString::Printf(TEXT("%s  |  PHASE %d  |  %.1f"), *ActiveBoss->GetAttackTelegraphLabel().ToString(), ActiveBoss->GetBossPhase(), FMath::Max(0.0f, Remaining));
+            BossWarningText->SetText(FText::FromString(Warning));
+            BossWarningText->SetVisibility(ESlateVisibility::Visible);
+        }
+        else if (BossWarningText)
+        {
+            BossWarningText->SetVisibility(ESlateVisibility::Collapsed);
+        }
     }
     else
     {
         BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
         BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
+        if (BossWarningText) BossWarningText->SetVisibility(ESlateVisibility::Collapsed);
     }
 }
 
