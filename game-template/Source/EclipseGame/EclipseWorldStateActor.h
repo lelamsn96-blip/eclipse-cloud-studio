@@ -34,7 +34,11 @@ public:
     UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
     FText GetDiscoveryDisplayName() const { return DiscoveryDisplayName; }
 
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
+    FVector GetActivationExtent() const { return ActivationExtent; }
+
 protected:
+    virtual void OnConstruction(const FTransform& Transform) override;
     virtual void BeginPlay() override;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
