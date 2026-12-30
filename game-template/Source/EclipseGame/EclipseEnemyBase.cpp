@@ -97,9 +97,9 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     switch (EnemyBehavior)
     {
     case EEclipseEnemyBehavior::Flanker:
-        if (Distance > AttackRange + 80.0f)
-            AddMovementInput(TowardPlayer, 0.72f);
-        else if (Distance < 235.0f)
+        if (Distance > AttackRange + 60.0f)
+            AddMovementInput(TowardPlayer, 0.78f);
+        else if (Distance < AttackRange * 0.72f)
             AddMovementInput(-TowardPlayer, 0.55f);
         AddMovementInput(SideDirection * SideSign, StrafeStrength);
         break;
@@ -173,23 +173,20 @@ void AEclipseEnemyBase::ResolveEnemyAttackTelegraph()
         const float Distance = ToPlayer.Size();
         const float Facing = FVector::DotProduct(GetActorForwardVector(), ToPlayer.GetSafeNormal());
         const float EffectiveRange = AttackRange + (EnemyRank == EEclipseEnemyRank::Elite ? 45.0f : 15.0f);
-        if (Distance <= EffectiveRange && Facing > 0.1f)
+        float PatternMultiplier = 1.0f;
+        float PatternRangeBonus = 0.0f;
+        switch (CurrentAttackType)
         {
-            float PatternMultiplier = 1.0f;
-            float PatternRangeBonus = 0.0f;
-            switch (CurrentAttackType)
-            {
-            case EEclipseEnemyAttackType::Heavy: PatternMultiplier = 1.42f; PatternRangeBonus = 30.0f; break;
-            case EEclipseEnemyAttackType::Lunge: PatternMultiplier = 1.18f; PatternRangeBonus = 95.0f; break;
-            case EEclipseEnemyAttackType::RangedBurst: PatternMultiplier = 1.22f; PatternRangeBonus = 180.0f; break;
-            default: break;
-            }
-            const float DamageMultiplier = (EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f) * PatternMultiplier;
-            if (Distance <= EffectiveRange + PatternRangeBonus)
-            {
-                UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
-                bHitTarget = true;
-            }
+        case EEclipseEnemyAttackType::Heavy: PatternMultiplier = 1.42f; PatternRangeBonus = 30.0f; break;
+        case EEclipseEnemyAttackType::Lunge: PatternMultiplier = 1.18f; PatternRangeBonus = 95.0f; break;
+        case EEclipseEnemyAttackType::RangedBurst: PatternMultiplier = 1.22f; PatternRangeBonus = 180.0f; break;
+        default: break;
+        }
+        const float DamageMultiplier = (EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f) * PatternMultiplier;
+        if (Distance <= EffectiveRange + PatternRangeBonus && Facing > 0.1f)
+        {
+            UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
+            bHitTarget = true;
         }
     }
     OnEnemyAttackResolved(CurrentAttackType, bHitTarget);
