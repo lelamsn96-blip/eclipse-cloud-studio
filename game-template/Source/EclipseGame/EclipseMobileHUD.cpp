@@ -204,6 +204,7 @@ void UEclipseMobileHUD::NativeConstruct()
     MapContent->AddChildToVerticalBox(MapCoordinateText);
 
     UCanvasPanel* MapCanvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("WorldMapCanvas"));
+    this->MapCanvas = MapCanvas;
     if (UVerticalBoxSlot* CanvasSlot = MapContent->AddChildToVerticalBox(MapCanvas))
     {
         CanvasSlot->SetPadding(FMargin(0.0f, 12.0f, 0.0f, 12.0f));
@@ -390,6 +391,7 @@ void UEclipseMobileHUD::ShowStatus()
 void UEclipseMobileHUD::ShowMap()
 {
     if (!WorldMapPanel) return;
+    RefreshWorldMapMarkers();
 
     MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
     WorldMapPanel->SetVisibility(ESlateVisibility::Visible);
@@ -419,6 +421,61 @@ void UEclipseMobileHUD::ShowMap()
         InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
         PC->SetInputMode(InputMode);
         PC->SetShowMouseCursor(true);
+    }
+}
+
+void UEclipseMobileHUD::RefreshWorldMapMarkers()
+{
+    if (!MapCanvas || !WidgetTree || !GetWorld()) return;
+
+    for (UTextBlock* Marker : MapLandmarkMarkers)
+        if (IsValid(Marker)) Marker->RemoveFromParent();
+    MapLandmarkMarkers.Reset();
+
+    TArray<AActor*> Locations;
+    for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+    {
+        AActor* Actor = *It;
+        if (!IsValid(Actor)) continue;
+        if (Actor->ActorHasTag(FName(TEXT("MapCheckpoint"))) ||
+            Actor->ActorHasTag(FName(TEXT("MapBossGate"))) ||
+            Actor->ActorHasTag(FName(TEXT("MapLandmark"))))
+        {
+            Locations.Add(Actor);
+        }
+    }
+
+    const APawn* Pawn = GetOwningPlayerPawn();
+    const FVector PlayerLocation = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
+    Locations.Sort([PlayerLocation](const AActor& A, const AActor& B)
+    {
+        return FVector::DistSquared(A.GetActorLocation(), PlayerLocation) <
+            FVector::DistSquared(B.GetActorLocation(), PlayerLocation);
+    });
+
+    int32 Added = 0;
+    for (AActor* Actor : Locations)
+    {
+        if (Added >= 12) break;
+        const FVector Location = Actor->GetActorLocation();
+        const float U = FMath::Clamp((Location.X - MapWorldMin.X) / FMath::Max(1.0f, MapWorldMax.X - MapWorldMin.X), 0.0f, 1.0f);
+        const float V = FMath::Clamp((Location.Y - MapWorldMin.Y) / FMath::Max(1.0f, MapWorldMax.Y - MapWorldMin.Y), 0.0f, 1.0f);
+        const float DistanceMeters = FVector::Dist2D(PlayerLocation, Location) / 100.0f;
+        FString Kind = TEXT("LANDMARK");
+        if (Actor->ActorHasTag(FName(TEXT("MapCheckpoint")))) Kind = TEXT("CHECKPOINT");
+        else if (Actor->ActorHasTag(FName(TEXT("MapBossGate")))) Kind = TEXT("BOSS GATE");
+
+        UTextBlock* Marker = WidgetTree->ConstructWidget<UTextBlock>(
+            UTextBlock::StaticClass(), FName(*FString::Printf(TEXT("MapWorldMarker_%d"), Added)));
+        Marker->SetText(FText::FromString(FString::Printf(
+            TEXT("◆ %s  %.0fm"), *Kind, DistanceMeters)));
+        if (UCanvasPanelSlot* Slot = MapCanvas->AddChildToCanvas(Marker))
+        {
+            Slot->SetPosition(FVector2D(12.0f + U * 500.0f, 12.0f + (1.0f - V) * 300.0f));
+            Slot->SetSize(FVector2D(190.0f, 24.0f));
+        }
+        MapLandmarkMarkers.Add(Marker);
+        ++Added;
     }
 }
 
