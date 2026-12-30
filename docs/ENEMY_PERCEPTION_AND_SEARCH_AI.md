@@ -28,3 +28,11 @@ This is a first-pass reaction system driven by the player's attack state. It is 
 Enemy evasion now reacts during the player attack startup window rather than throughout the entire attack recovery. The player exposes the current attack class and facing direction to AI-facing Blueprint logic. Enemies use a more retreat-heavy response to heavy attacks and a more lateral response to quick attacks. This reduces late or recovery-phase false dodges. It remains a coarse startup-state response: the current melee overlap is still a single sphere query, not an animation-driven weapon trace, and no enemy dodge animation or navmesh collision validation has been authored yet.
 
 Guardian enemies also brace when they see a player attack startup and are facing the player. Their existing frontal damage mitigation becomes stronger during that brief response; attacks from the side or rear do not receive the brace benefit. This is a code-level defensive state, not a shield animation or a separate block/parry hitbox.
+
+
+## Patrol, ambush and low-health retreat
+
+- Unalerted enemies select random patrol destinations around their spawn/home point and request navigation through their AI controller. A NavMesh is required for path-following.
+- Hunter, Skirmisher and Elite enemies can prepare a one-time ambush when they first acquire a nearby player who is facing away. Their first committed attack becomes a lunge with a damage bonus; it is not a guaranteed hit.
+- Hunter, Skirmisher and Ranged profiles can make one short retreat when health falls below a configurable threshold. They move away and offset sideways, then do not repeatedly trigger the retreat in the same encounter.
+- These are first-pass state rules. They need authored patrol bounds, NavMesh coverage, animations and playtesting. There is no cover system, squad command tree or stealth visibility meter yet.
