@@ -296,31 +296,79 @@ void UEclipseMobileHUD::ShowStatus()
 void UEclipseMobileHUD::ShowMap()
 {
     const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn());
-    FString PositionText = TEXT("POSITION: UNKNOWN");
-    if (Character)
+    if (!Character)
     {
-        const FVector P = Character->GetActorLocation();
-        PositionText = FString::Printf(TEXT("CURRENT POSITION  X %.0f   Y %.0f"), P.X, P.Y);
+        SetMenuDetail(TEXT("WORLD MAP\\n\\nPLAYER POSITION UNAVAILABLE."));
+        return;
     }
 
-    // Temporary cartographic layout: named regions are design landmarks, not
-    // streamed world coordinates. Replace with authored map data per level.
-    const FString Map =
-        TEXT("                         NORTH\n")
-        TEXT("             [FROSTFALL RIDGE]\n")
-        TEXT("                      |\n")
-        TEXT(" [DROWNED FEN] -- [CINDERHEART VALE] -- [VEILWOOD]\n")
-        TEXT("                      |\n")
-        TEXT("              [THE SUNKEN ROAD]\n")
-        TEXT("                      |\n")
-        TEXT("               [ECLIPSE CITADEL]\n\n")
-        TEXT(" YOU  : ◆   CHECKPOINT: ◇   BOSS GATE: ▲\n")
-        TEXT(" UNDISCOVERED LANDMARKS ARE NOT REVEALED YET.\n\n");
-    SetMenuDetail(Map + PositionText +
-        TEXT("\n\nMAP NOTES\n")
-        TEXT("- Explore to reveal routes and landmarks.\n")
-        TEXT("- Checkpoints and boss gates will be registered from placed world actors.\n")
-        TEXT("- The schematic is a layout prototype; it is not yet a live minimap or a measured world map."));
+    const FVector PlayerLocation = Character->GetActorLocation();
+    const FRotator PlayerRotation = Character->GetActorRotation();
+    const FVector Forward = PlayerRotation.Vector();
+    const FVector Right = FRotationMatrix(PlayerRotation).GetScaledAxis(EAxis::Y);
+
+    FString Map = TEXT("E C L I P S E  |  WORLD ATLAS\\n");
+    Map += FString::Printf(TEXT("YOU  ◆  X %.0f  Y %.0f  Z %.0f\\n"), PlayerLocation.X, PlayerLocation.Y, PlayerLocation.Z);
+    Map += FString::Printf(TEXT("FACING  %s\\n\\n"), *FString::SanitizeFloat(PlayerRotation.Yaw));
+    Map += TEXT("NEARBY DISCOVERED LOCATIONS\\n");
+    Map += TEXT("────────────────────────\\n");
+
+    struct FMapEntry
+    {
+        float Distance = 0.0f;
+        FString Name;
+        FString Type;
+        FString Direction;
+    };
+    TArray<FMapEntry> Entries;
+
+    for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+    {
+        AActor* Actor = *It;
+        if (!IsValid(Actor) || Actor == Character) continue;
+
+        FString Type;
+        if (Actor->ActorHasTag(TEXT("MapCheckpoint"))) Type = TEXT("CHECKPOINT  ◇");
+        else if (Actor->ActorHasTag(TEXT("MapBossGate"))) Type = TEXT("BOSS GATE  ▲");
+        else if (Actor->ActorHasTag(TEXT("MapLandmark"))) Type = TEXT("LANDMARK  ●");
+        else continue;
+
+        const FVector Offset = Actor->GetActorLocation() - PlayerLocation;
+        const float Distance = Offset.Size();
+        if (Distance > 3500.0f) continue;
+
+        const float ForwardDot = FVector::DotProduct(Offset.GetSafeNormal(), Forward);
+        const float RightDot = FVector::DotProduct(Offset.GetSafeNormal(), Right);
+        FString Direction = ForwardDot > 0.35f ? TEXT("FRONT") : (ForwardDot < -0.35f ? TEXT("BEHIND") : TEXT("SIDE"));
+        Direction += RightDot > 0.25f ? TEXT(" / RIGHT") : (RightDot < -0.25f ? TEXT(" / LEFT") : TEXT(""));
+
+        FMapEntry& Entry = Entries.AddDefaulted_GetRef();
+        Entry.Distance = Distance;
+        Entry.Name = Actor->GetActorNameOrLabel();
+        Entry.Type = Type;
+        Entry.Direction = Direction;
+    }
+
+    Entries.Sort([](const FMapEntry& A, const FMapEntry& B) { return A.Distance < B.Distance; });
+    if (Entries.IsEmpty())
+    {
+        Map += TEXT("No marked locations discovered nearby.\\n");
+    }
+    else
+    {
+        const int32 Count = FMath::Min(Entries.Num(), 12);
+        for (int32 Index = 0; Index < Count; ++Index)
+        {
+            const FMapEntry& Entry = Entries[Index];
+            Map += FString::Printf(TEXT("%02d  %s\\n    %s  |  %.0f m  |  %s\\n"),
+                Index + 1, *Entry.Name, *Entry.Type, Entry.Distance / 100.0f, *Entry.Direction);
+        }
+    }
+
+    Map += TEXT("\\nMAP LEGEND\\n◆ YOU   ◇ CHECKPOINT   ▲ BOSS GATE   ● LANDMARK\\n");
+    Map += TEXT("Map markers use actor tags and live world positions. Add one of these tags to placed level actors: MapCheckpoint, MapBossGate, MapLandmark.\\n");
+    Map += TEXT("This is the first live atlas pass; a drawn terrain map, fog-of-war reveal and persistent discovery still require authored map assets and save integration.");
+    SetMenuDetail(Map);
 }
 
 void UEclipseMobileHUD::ShowSettings()
