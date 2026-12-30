@@ -69,3 +69,15 @@ Enemy attack windups now vary by attack family: quick attacks keep the shortest 
 ## Nearby ally alert sharing
 
 When one enemy gains direct sight of the player or receives a hearing stimulus, it now shares the last-known player location with living allies inside its configurable `AlertShareRadius` (default 1,250 Unreal units). Allies receive an investigation/heard state and the perception Blueprint event, but are not granted visual contact. They must still acquire their own line of sight before committing attacks. This gives groups a basic alarm-and-search response without making every enemy omniscient. It is a local proximity broadcast; walls, doors, and sound propagation are not yet modelled for the ally-to-ally alert.
+
+
+## Coordinated group pressure roles
+
+The nearby group no longer treats every non-leader as an identical circling ally. It assigns a short-lived local tactical slot based on distance to the player, with a stable actor-ID tie-break:
+
+- Slot 0: nearest active enemy takes the direct pressure lane.
+- Slot 1: nearest support fighter tries to take one flank.
+- Slot 2: next support fighter takes the opposite flank.
+- Slot 3+: reserve/support enemies hold a wider ring; ranged profiles preserve their preferred firing distance.
+
+A flanker can commit an attack when the player is no longer facing it, while reserve enemies can punish only during a low-stamina opening. Role selection is cached and staggered to limit repeated world scans. This is a local proximity squad heuristic, not a full squad blackboard/cover system; it needs multi-enemy NavMesh and animation playtests to tune spacing, collision, and fairness.
