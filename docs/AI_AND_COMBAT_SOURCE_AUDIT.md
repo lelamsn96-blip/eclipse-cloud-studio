@@ -53,3 +53,11 @@ This is a source-level audit only. It is not an Unreal Editor compile, gameplay 
 - Boss attack resolution now performs a visibility-channel trace from the boss toward the player's upper body before applying damage.
 - Solid level geometry can therefore block boss melee and ranged-pattern damage instead of allowing hits through walls.
 - This is still a source-level correction only. It requires Unreal 5.8 compilation and in-level collision testing; it does not create real projectile actors or animation-timed attack hitboxes.
+
+
+## Follow-up HUD correction — active boss encounter
+
+- The boss health bar no longer selects the first living boss in the world.
+- It now selects the nearest living boss that has visual contact with the player or has an active attack telegraph.
+- This prevents a distant, inactive boss from occupying the boss HUD before the encounter begins.
+- Requires in-engine validation; no Unreal compile or gameplay test has been run.
