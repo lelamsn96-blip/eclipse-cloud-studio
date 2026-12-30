@@ -42,6 +42,7 @@ void AEclipseWorldStateActor::OnConstruction(const FTransform& Transform)
 void AEclipseWorldStateActor::BeginPlay()
 {
     Super::BeginPlay();
+    if (ActivationVolume) ActivationVolume->SetBoxExtent(ActivationExtent);
     ActivationVolume->OnComponentBeginOverlap.AddDynamic(this, &AEclipseWorldStateActor::HandlePlayerEntered);
     if (ActorType == EEclipseWorldStateActorType::Landmark)
         Tags.AddUnique(FName(TEXT("MapLandmark")));
