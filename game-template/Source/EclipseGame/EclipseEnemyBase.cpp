@@ -40,8 +40,13 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     if (AttackTimer <= 0.0f)
     {
         AttackTimer = AttackInterval;
-        UGameplayStatics::ApplyDamage(Player, AttackDamage, GetController(), this, UDamageType::StaticClass());
+        PerformEnemyAttack(Player);
     }
+}
+
+void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
+{
+    if (Player) UGameplayStatics::ApplyDamage(Player, AttackDamage, GetController(), this, UDamageType::StaticClass());
 }
 
 void AEclipseEnemyBase::ApplyPoiseDamage(float Amount)
