@@ -181,17 +181,3 @@ The player combat class now exposes two limited, visible-behaviour signals to bo
 
 Crossing Step movement uses CharacterMovement launch and therefore remains subject to capsule collision and movement settings. Its actual displacement, navmesh interaction, and attack fairness must be tuned in Unreal; no editor or packaged gameplay test has yet been run.
 
-
-## Socket-driven melee collision window
-
-The module now contains `UEclipseBossWeaponTraceNotifyState`, a duration notify intended for the active portion of a melee montage. At notify begin it validates two sockets on the boss skeletal mesh (default names `weapon_base` and `weapon_tip`); while the notify is active it sweeps collision spheres along both socket paths and across the current blade span. The first valid player contact per notify window applies damage once, with the notify's editable damage multiplier and trace radius. Notify end disables the trace, including when the montage exits its notify window.
-
-For a boss Blueprint using this path:
-1. Add two sockets to the skeletal mesh at the inner and outer points of the held prop; use the actual skeleton's naming and orientation.
-2. Add **ECLIPSE Boss Weapon Trace** as a notify state over only the active contact portion of the montage.
-3. Set Inner Socket, Outer Socket, Damage Multiplier, and Trace Radius on the notify state.
-4. Add **ECLIPSE Boss Attack Impact** at the impact-resolution frame and enable `bUseAnimationNotifiesForAttacks` for the Dread Knight only after the montage is assigned.
-5. When animation-notify mode is enabled for the Dread Knight, its ordinary forward overlap is not used as a fallback for melee attacks; the socket trace result is used instead. Ground-area attacks retain their area check.
-6. Validate socket existence, trace coverage, one-hit-per-swing behavior, interrupted montage cleanup, wall occlusion, and performance in Unreal.
-
-The notify object itself stores only per-asset settings; per-boss trace state is stored on the boss actor, avoiding shared notify-instance state across multiple boss actors. The default socket names are placeholders and must be matched to the actual mesh. This is source implementation only: no boss skeletal mesh, weapon sockets, montage, notify placement, compilation, or in-engine collision test has been supplied or completed.
