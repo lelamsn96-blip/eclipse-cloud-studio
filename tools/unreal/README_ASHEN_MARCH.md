@@ -23,3 +23,8 @@ The script uses built-in Engine BasicShapes and creates labelled primitive actor
 - The generated roads and height changes require editor review. In particular, validate the segment slope, player traversal, camera clearance, collision, and route continuity.
 - The script uses Unreal's Editor Python API and Engine BasicShapes. If the target editor version changes an API, update the script and test it in that editor.
 - No Android performance or package validation is implied by generating the greybox.
+
+
+## Route elevation alignment update
+
+Road segments now calculate both yaw and pitch from the 3D direction between consecutive route points. This aligns each primitive segment with the planned elevation change instead of leaving every segment flat. It remains a visual greybox approximation: inspect segment joins, collision, and traversability in Unreal, especially where slopes change sharply. This code update has not been executed in Unreal Editor.
