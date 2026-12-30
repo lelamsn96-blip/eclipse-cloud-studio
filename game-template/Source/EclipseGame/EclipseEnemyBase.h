@@ -200,5 +200,6 @@ private:
     void ResolveEnemyAttackTelegraph();
 
 protected:
+    virtual bool CanRunEnemyBrain() const { return true; }
     virtual void CancelEnemyAttackTelegraph();
 };
