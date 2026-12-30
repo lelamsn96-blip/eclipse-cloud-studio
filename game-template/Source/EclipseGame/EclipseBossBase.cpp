@@ -697,6 +697,10 @@ float AEclipseBossBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
     const float Applied = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
     if (PreviousHealth > 0.0f && CurrentHealth <= 0.0f)
     {
+        GetWorldTimerManager().ClearTimer(BossPhaseTransitionTimer);
+        bPhaseTransitionActive = false;
+        GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+        ThreefoldHitsRemaining = 0;
         CancelAttackTelegraph();
         if (AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0)))
         {
