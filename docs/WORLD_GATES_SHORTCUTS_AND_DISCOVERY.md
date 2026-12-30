@@ -63,3 +63,8 @@ Blueprint library additions:
 - `SetRegionDiscovered`
 
 The Ashen March placement script now includes nine broad region discovery volumes. These are rough blockout volumes aligned to the current coordinate plan, not surveyed boundaries. They do not automatically create terrain fog-of-war, reveal map artwork, or stream levels.
+
+
+## Region trigger transform and traversal validation
+
+The world-state actor now has an independent scene root. Its decorative cube mesh can be scaled for a gate/marker without scaling the attached activation box. This matters especially for hidden region volumes: their configured `ActivationExtent` now represents the intended box dimensions in world units rather than inheriting the marker mesh's non-uniform scale. Re-run the Ashen March gameplay actor placement script after compiling, then inspect each region box in Unreal and adjust overlaps at junctions.
