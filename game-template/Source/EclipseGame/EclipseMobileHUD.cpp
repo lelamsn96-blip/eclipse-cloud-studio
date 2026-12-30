@@ -201,14 +201,12 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         BossTitleText->SetVisibility(ESlateVisibility::Visible);
         BossHealthBar->SetPercent(ActiveBoss->GetHealthPercent());
         BossHealthBar->SetVisibility(ESlateVisibility::Visible);
-        if (BossWarningText) BossWarningText->SetVisibility(ESlateVisibility::Collapsed);
     }
     else
     {
         BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
         BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
 
-        if (BossWarningText) BossWarningText->SetVisibility(ESlateVisibility::Collapsed);
     }
 }
 
