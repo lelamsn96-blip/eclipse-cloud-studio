@@ -4,6 +4,37 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "EclipseWorldStateLibrary.generated.h"
 
+UENUM(BlueprintType)
+enum class EEclipseMapMarkerType : uint8
+{
+    Region,
+    Landmark,
+    Checkpoint,
+    Gate,
+    Shortcut
+};
+
+USTRUCT(BlueprintType)
+struct FEclipseMapMarkerData
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
+    FName Key = NAME_None;
+
+    UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
+    FText DisplayName;
+
+    UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
+    EEclipseMapMarkerType Type = EEclipseMapMarkerType::Landmark;
+
+    UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
+    FVector WorldLocation = FVector::ZeroVector;
+
+    UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
+    FVector2D NormalizedPosition = FVector2D::ZeroVector;
+};
+
 UCLASS()
 class ECLIPSEGAME_API UEclipseWorldStateLibrary : public UBlueprintFunctionLibrary
 {
@@ -21,6 +52,18 @@ public:
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
     static bool IsRegionDiscovered(FName Key);
+
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
+    static bool IsCheckpointDiscovered(FName Key);
+
+    UFUNCTION(BlueprintCallable, Category="ECLIPSE|Map")
+    static bool SetCheckpointDiscovered(FName Key);
+
+    UFUNCTION(BlueprintCallable, Category="ECLIPSE|Map", meta=(WorldContext="WorldContextObject"))
+    static TArray<FEclipseMapMarkerData> GetDiscoveredMapMarkers(const UObject* WorldContextObject, FVector2D MapMinXY, FVector2D MapSizeXY);
+
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
+    static FVector2D ProjectWorldPositionToMap(FVector WorldPosition, FVector2D MapMinXY, FVector2D MapSizeXY);
 
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|World State")
     static bool SetBossDefeated(FName Key);
