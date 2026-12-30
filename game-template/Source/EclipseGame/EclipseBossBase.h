@@ -23,7 +23,14 @@ enum class EEclipseBossAttackPattern : uint8
     Lunge,
     ArcaneBurst,
     WingSweep,
-    EclipseWave
+    EclipseWave,
+    PommelCheck,
+    ShieldFeint,
+    CrossingStep,
+    StandardBreaker,
+    FallingStandard,
+    ThreefoldOath,
+    LastCommand
 };
 
 UCLASS()
@@ -116,6 +123,7 @@ private:
     void BeginAttackTelegraph(AEclipseCharacter* Player);
     void ResolveTelegraphedAttack();
     bool HasBossLineOfSight(const AActor* Target) const;
+    bool TraceBossAttack(AEclipseCharacter* Player, float Range, float HalfWidth, float DamageMultiplier, bool bGroundArea) const;
     void CancelAttackTelegraph();
     EEclipseBossAttackPattern ChooseAttackPattern() const;
     float GetAttackWarningDuration() const;
