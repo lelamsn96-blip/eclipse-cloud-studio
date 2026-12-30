@@ -115,7 +115,7 @@ protected:
     float CurrentHealth = 90.0f;
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
-    float DetectionRange = 1100.0f;
+    float DetectionRange = 3600.0f;
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
     float AttackRange = 155.0f;
@@ -190,5 +190,7 @@ private:
     FTimerHandle StaggerTimerHandle;
     void EndStagger();
     void ResolveEnemyAttackTelegraph();
-    void CancelEnemyAttackTelegraph();
+
+protected:
+    virtual void CancelEnemyAttackTelegraph();
 };
