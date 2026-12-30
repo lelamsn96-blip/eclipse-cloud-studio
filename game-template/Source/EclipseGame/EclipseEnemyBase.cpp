@@ -255,7 +255,12 @@ void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
 {
     if (!Player || !GetWorld() || bEnemyAttackTelegraphActive) return;
     const bool bHeavyBeat = (AttackSequenceIndex % 3) == 2;
-    if (EnemyBehavior == EEclipseEnemyBehavior::Ranged)
+    // Adapt the next move to the player's currently visible defensive commitment.
+    if (Player->IsGuarding())
+        CurrentAttackType = EEclipseEnemyAttackType::Heavy;
+    else if (Player->GetStaminaPercent() < 0.22f)
+        CurrentAttackType = EEclipseEnemyAttackType::Lunge;
+    else if (EnemyBehavior == EEclipseEnemyBehavior::Ranged)
         CurrentAttackType = EEclipseEnemyAttackType::RangedBurst;
     else if (EnemyBehavior == EEclipseEnemyBehavior::Flanker || EnemyBehavior == EEclipseEnemyBehavior::Hunter)
         CurrentAttackType = (AttackSequenceIndex % 2) == 1 ? EEclipseEnemyAttackType::Lunge : EEclipseEnemyAttackType::Quick;
