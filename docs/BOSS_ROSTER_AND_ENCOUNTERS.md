@@ -23,14 +23,14 @@ The timer is managed with Unreal's world timer manager and is cleared if the bos
 
 | Archetype | Telegraph label | Base warning |
 |---|---|---:|
-| DreadKnight | Quick Strike / Heavy Impact | 0.58 s |
-| AshenBeast | Quick Strike / Lunge | 0.52 s |
-| GraveColossus | Heavy Impact | 1.12 s |
-| RiftOracle | Arcane Burst / Eclipse Wave | 0.82 s |
-| StormWyvern | Wing Sweep | 0.92 s |
-| EclipseSovereign | Quick Strike / Eclipse Wave / Heavy Impact | 0.78 s |
+| DreadKnight | Quick Strike / Heavy Impact | 0.44 s |
+| AshenBeast | Quick Strike / Lunge | 0.38 s |
+| GraveColossus | Heavy Impact | 0.72 s |
+| RiftOracle | Arcane Burst / Eclipse Wave | 0.55 s |
+| StormWyvern | Wing Sweep / Lunge | 0.62 s |
+| EclipseSovereign | Quick Strike / Eclipse Wave / Heavy Impact | 0.58 s |
 
-Phase III slightly shortens the warning window. Pattern labels and timing are gameplay prototype values and should be tuned after animation timing is available.
+Phase III slightly shortens the internal wind-up. The player receives no numeric countdown or attack-name prompt. The wind-up must be communicated through authored animation and sound; timing values are prototype targets.
 
 Blueprint hooks:
 - `OnBossAttackTelegraphStarted`: start a tell animation, warning sound, material cue or ground indicator.
