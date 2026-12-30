@@ -12,7 +12,8 @@ enum class EEclipseWorldStateActorType : uint8
 {
     Gate,
     Shortcut,
-    Landmark
+    Landmark,
+    Region
 };
 
 UCLASS()
@@ -28,6 +29,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
     EEclipseWorldStateActorType GetWorldStateActorType() const { return ActorType; }
+
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
+    FText GetDiscoveryDisplayName() const { return DiscoveryDisplayName; }
 
 protected:
     virtual void BeginPlay() override;
@@ -48,6 +52,9 @@ protected:
     FName RequiredBossKey = NAME_None;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
+    FText DiscoveryDisplayName;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
     bool bInitiallyUnlocked = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
@@ -55,6 +62,9 @@ protected:
 
     UFUNCTION(BlueprintImplementableEvent, Category="ECLIPSE|World State")
     void OnWorldStateChanged(bool bIsOpenOrDiscovered);
+
+    UFUNCTION(BlueprintImplementableEvent, Category="ECLIPSE|World State")
+    void OnRegionDiscovered(FName RegionKey, FText DisplayName);
 
 private:
     UFUNCTION()
