@@ -28,6 +28,9 @@ private:
 
     UPROPERTY() TObjectPtr<UProgressBar> BossHealthBar;
     UPROPERTY() TObjectPtr<UTextBlock> BossTitleText;
+    UPROPERTY() TObjectPtr<UTextBlock> BossPhaseText;
+    UPROPERTY() TObjectPtr<UTextBlock> BossAttackWarningText;
+    UPROPERTY() TObjectPtr<UTextBlock> StatusEffectText;
 
     UPROPERTY()
     TObjectPtr<UTextBlock> HealthLabel;
