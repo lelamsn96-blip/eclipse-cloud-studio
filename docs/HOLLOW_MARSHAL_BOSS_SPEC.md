@@ -201,3 +201,8 @@ The boss attack selector now gives each archetype a phase-aware candidate family
 - Hollow Marshal retains its existing three-phase commander moveset.
 
 The new patterns have separate warning labels, damage/range/area tuning, and recovery durations. Several also have CharacterMovement bursts during the warning. These are greybox signatures, not finished bespoke attacks: Root Snare does not apply a root status; Starfall, Bell Quake and Eclipse Nova are area checks rather than authored falling projectiles/VFX; Tempest Breath is not a projectile system. Unique skeletal animations, sound, Niagara, hit reactions, and boss-specific AI remain outstanding.
+
+
+## Root Snare status effect
+
+The Mire-Crowned Matriarch's Root Snare now applies a temporary movement slow when its attack collision check hits the player: movement speed is multiplied by 0.58 for 2.4 seconds. The slow is integrated into the existing carry-weight movement calculation, so it does not get overwritten on the next player Tick. Reapplying the slow refreshes its remaining duration without stacking the multiplier indefinitely, and checkpoint respawn clears it. This is a movement debuff, not a full root/immobilize; dodge remains available. Tune the duration and multiplier in playtests.
