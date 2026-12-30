@@ -100,7 +100,7 @@ def _road_segment(cube, a, b, label, width=7.0, thickness=0.22):
         cube,
         label,
         midpoint,
-        (length / 200.0, width, thickness),
+        (length / 100.0, width, thickness),
         unreal.Rotator(0.0, yaw, 0.0)
     )
 
@@ -123,7 +123,7 @@ def build_ashen_march():
             actor.destroy_actor()
 
     # Broad ground pads provide a simple greybox floor; terrain sculpting comes later.
-    _spawn_mesh(cube, "AM Greybox Ground Basin", (0, 0, -180), (120, 90, 1.8))
+    _spawn_mesh(cube, "AM Greybox Ground Basin", (0, 0, -180), (240, 180, 1.8))
     _spawn_mesh(cube, "AM Greybox Lowland Shelf", (-3600, -2800, -20), (48, 38, 1.2))
     _spawn_mesh(cube, "AM Greybox Crossroads Shelf", (1200, 900, 180), (48, 42, 1.2))
     _spawn_mesh(cube, "AM Greybox Ridge Shelf", (3500, 5200, 1050), (35, 30, 1.2))
