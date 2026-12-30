@@ -292,16 +292,19 @@ int32 AEclipseCharacter::GetWeaponUpgradeLevel(FName ItemId) const
     return Weapon && Weapon->Category == TEXT("Weapon") ? Weapon->UpgradeLevel : INDEX_NONE;
 }
 
-bool AEclipseCharacter::UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, int32 AttackPerLevel)
+bool AEclipseCharacter::UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, EEclipseWeaponPath Path)
 {
     if (ItemId.IsNone() || MaterialItemId.IsNone() || ItemId == MaterialItemId ||
-        EchoesCost < 0 || MaterialCost <= 0 || AttackPerLevel <= 0 || Echoes < EchoesCost)
+        EchoesCost < 0 || MaterialCost <= 0 || Path == EEclipseWeaponPath::Unset || Echoes < EchoesCost)
         return false;
 
     FEclipseItem* Weapon = Inventory.FindByPredicate([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
     FEclipseItem* Material = Inventory.FindByPredicate([MaterialItemId](const FEclipseItem& Entry) { return Entry.ItemId == MaterialItemId; });
     if (!Weapon || Weapon->Category != TEXT("Weapon") || Weapon->UpgradeLevel >= 10 ||
         !Material || Material->Quantity < MaterialCost)
+        return false;
+
+    if (Weapon->WeaponPath != EEclipseWeaponPath::Unset && Weapon->WeaponPath != Path)
         return false;
 
     // Validate everything before mutating either balance, so a failed upgrade costs nothing.
@@ -314,7 +317,34 @@ bool AEclipseCharacter::UpgradeWeapon(FName ItemId, int32 EchoesCost, FName Mate
     Weapon = Inventory.FindByPredicate([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
     if (!Weapon) return false;
     ++Weapon->UpgradeLevel;
-    Weapon->AttackBonus += AttackPerLevel;
+    Weapon->WeaponPath = Path;
+    switch (Path)
+    {
+    case EEclipseWeaponPath::Standard:
+        Weapon->AttackBonus += 3;
+        break;
+    case EEclipseWeaponPath::Heavy:
+        Weapon->AttackBonus += 5;
+        Weapon->StaminaCostMultiplier = 1.0f + 0.08f * Weapon->UpgradeLevel;
+        break;
+    case EEclipseWeaponPath::Keen:
+        Weapon->AttackBonus += 4;
+        break;
+    case EEclipseWeaponPath::Fire:
+        Weapon->AttackBonus += 2;
+        Weapon->FireDamageBonus += 4;
+        break;
+    case EEclipseWeaponPath::Arcane:
+        Weapon->AttackBonus += 2;
+        Weapon->ArcaneDamageBonus += 4;
+        break;
+    case EEclipseWeaponPath::Lightning:
+        Weapon->AttackBonus += 2;
+        Weapon->LightningDamageBonus += 4;
+        break;
+    default:
+        return false;
+    }
     SaveProgress();
     return true;
 }
