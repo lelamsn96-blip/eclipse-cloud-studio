@@ -165,7 +165,7 @@ private:
     void ConfigurePerception();
     bool HasLineOfSightTo(const AActor* Target) const;
     void ShareAlertWithNearbyAllies(const FVector& AlertLocation);
-    bool ShouldCommitGroupAttack(const AEclipseCharacter* Player) const;
+    int32 GetGroupTacticalSlot(const AEclipseCharacter* Player) const;
     bool TryEvadePlayerAttack(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance);
     void UpdatePatrol(float DeltaSeconds);
     bool TryRetreatFromPlayer(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance);
@@ -178,7 +178,7 @@ private:
     float AttackTimer = 0.0f;
     float EvasionCooldownRemaining = 0.0f;
     float GroupDecisionRefreshRemaining = 0.0f;
-    bool bCachedGroupAttacker = false;
+    int32 CachedGroupTacticalSlot = 0;
     FTransform InitialSpawnTransform = FTransform::Identity;
     FVector PatrolHomeLocation = FVector::ZeroVector;
     FVector PatrolTargetLocation = FVector::ZeroVector;
