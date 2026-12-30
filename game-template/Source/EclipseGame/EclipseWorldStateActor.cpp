@@ -3,14 +3,17 @@
 #include "EclipseCharacter.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SceneComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
 
 AEclipseWorldStateActor::AEclipseWorldStateActor()
 {
     PrimaryActorTick.bCanEverTick = false;
+    SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
+    RootComponent = SceneRoot;
     WorldVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WorldVisual"));
-    RootComponent = WorldVisual;
+    WorldVisual->SetupAttachment(SceneRoot);
     WorldVisual->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     WorldVisual->SetCollisionResponseToAllChannels(ECR_Block);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
