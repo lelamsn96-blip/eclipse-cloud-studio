@@ -75,6 +75,38 @@ void UEclipseMobileHUD::NativeConstruct()
     BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
     BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
 
+    BossPhaseText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("BossPhaseText"));
+    BossPhaseText->SetJustification(ETextJustify::Center);
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(BossPhaseText))
+    {
+        Slot->SetAnchors(FAnchors(0.5f, 0.105f, 0.5f, 0.105f));
+        Slot->SetAlignment(FVector2D(0.5f, 0.0f));
+        Slot->SetPosition(FVector2D(0.0f, 10.0f));
+        Slot->SetSize(FVector2D(260.0f, 22.0f));
+    }
+    BossPhaseText->SetVisibility(ESlateVisibility::Collapsed);
+
+    BossAttackWarningText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("BossAttackWarningText"));
+    BossAttackWarningText->SetJustification(ETextJustify::Center);
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(BossAttackWarningText))
+    {
+        Slot->SetAnchors(FAnchors(0.5f, 0.13f, 0.5f, 0.13f));
+        Slot->SetAlignment(FVector2D(0.5f, 0.0f));
+        Slot->SetPosition(FVector2D(0.0f, 10.0f));
+        Slot->SetSize(FVector2D(360.0f, 24.0f));
+    }
+    BossAttackWarningText->SetVisibility(ESlateVisibility::Collapsed);
+
+
+    StatusEffectText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("StatusEffectText"));
+    StatusEffectText->SetText(FText::GetEmpty());
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StatusEffectText))
+    {
+        Slot->SetAnchors(FAnchors(0.03f, 0.16f, 0.03f, 0.16f));
+        Slot->SetPosition(FVector2D(0.0f, 0.0f));
+        Slot->SetSize(FVector2D(220.0f, 24.0f));
+    }
+    StatusEffectText->SetVisibility(ESlateVisibility::Collapsed);
 
     StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("StaminaBar"));
     StaminaBar->SetPercent(1.0f);
@@ -281,6 +313,19 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
     {
         if (StaminaBar) StaminaBar->SetPercent(Character->GetStaminaPercent());
         if (HealthBar) HealthBar->SetPercent(Character->GetHealthPercent());
+        if (StatusEffectText)
+        {
+            if (Character->IsMovementSlowed())
+            {
+                StatusEffectText->SetText(FText::FromString(FString::Printf(
+                    TEXT("SLOWED  %.1fs"), Character->GetMovementSlowRemaining())));
+                StatusEffectText->SetVisibility(ESlateVisibility::Visible);
+            }
+            else
+            {
+                StatusEffectText->SetVisibility(ESlateVisibility::Collapsed);
+            }
+        }
         if (GuardButton)
         {
             if (UTextBlock* GuardLabel = Cast<UTextBlock>(GuardButton->GetChildAt(0)))
@@ -313,12 +358,36 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         BossTitleText->SetVisibility(ESlateVisibility::Visible);
         BossHealthBar->SetPercent(ActiveBoss->GetHealthPercent());
         BossHealthBar->SetVisibility(ESlateVisibility::Visible);
+        if (BossPhaseText)
+        {
+            const int32 Phase = ActiveBoss->GetBossPhase();
+            BossPhaseText->SetText(FText::FromString(ActiveBoss->IsPhaseTransitionActive()
+                ? TEXT("PHASE TRANSITION")
+                : FString::Printf(TEXT("PHASE %d"), Phase)));
+            BossPhaseText->SetVisibility(ESlateVisibility::Visible);
+        }
+        if (BossAttackWarningText)
+        {
+            if (ActiveBoss->IsAttackTelegraphActive())
+            {
+                BossAttackWarningText->SetText(FText::FromString(FString::Printf(
+                    TEXT("%s  |  %.1fs"),
+                    *ActiveBoss->GetAttackTelegraphLabel().ToString(),
+                    ActiveBoss->GetAttackTelegraphRemaining())));
+                BossAttackWarningText->SetVisibility(ESlateVisibility::Visible);
+            }
+            else
+            {
+                BossAttackWarningText->SetVisibility(ESlateVisibility::Collapsed);
+            }
+        }
     }
     else
     {
         BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
         BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
-
+        if (BossPhaseText) BossPhaseText->SetVisibility(ESlateVisibility::Collapsed);
+        if (BossAttackWarningText) BossAttackWarningText->SetVisibility(ESlateVisibility::Collapsed);
     }
 }
 
