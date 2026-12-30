@@ -42,7 +42,7 @@ protected:
     EEclipseBossArchetype BossArchetype = EEclipseBossArchetype::DreadKnight;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
-    FText BossTitle = FText::FromString(TEXT("The Hollow Marshal"));
+    FText BossTitle;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
     bool bIsFinalBoss = false;
