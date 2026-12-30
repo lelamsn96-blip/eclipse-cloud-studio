@@ -149,3 +149,10 @@ The boss base now exposes `NotifyBossAttackImpact()` as a Blueprint-callable imp
 The Dread Knight's Lunge now applies a short forward character launch at impact rather than relying only on extended hit range. Threefold Oath now has an initial impact followed by two timed follow-up checks, with the follow-ups cancelled if the encounter is deactivated or the boss ends play.
 
 These are still capsule/box overlap checks at the impact moment, not continuous weapon-socket traces. The animation hook is a timing bridge; no boss montage assets or AnimNotify Blueprint assets have been authored or tested in Unreal. Lunge collision response, navmesh interaction, multi-hit spacing, and player dodge fairness still require in-engine tuning.
+
+
+## Attack recovery implementation pass
+
+The boss base now assigns a distinct post-impact recovery window to each attack pattern. While recovery is active, `PerformEnemyAttack` refuses to begin another telegraph, preventing the generic enemy attack loop from immediately chaining a new move. Recovery is longer for committed attacks such as Standard Breaker, Falling Standard, Threefold Oath, and Last Command, and shorter for Quick Strike and Pommel Check. Threefold Oath starts its recovery only after the final follow-up hit; encounter shutdown and EndPlay clear both follow-up and recovery timers.
+
+These are code-level timing gates, not authored recovery animations or guaranteed player punish windows. Actual animation playback, stagger interactions, movement lock, and tuning still require Blueprint montage setup and Unreal runtime testing.
