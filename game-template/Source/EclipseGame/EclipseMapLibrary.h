@@ -44,7 +44,7 @@ public:
     static void GetDiscoveredMapMarkers(const UObject* WorldContextObject,
         FVector2D MapOrigin, FVector2D MapSize, TArray<FEclipseMapMarker>& OutMarkers);
 
-    UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
+    UFUNCTION(BlueprintCallable, Category="ECLIPSE|Map")
     static float GetRegionDiscoveryProgress(const UObject* WorldContextObject,
         int32& OutDiscoveredRegions, int32& OutTotalRegions);
 
