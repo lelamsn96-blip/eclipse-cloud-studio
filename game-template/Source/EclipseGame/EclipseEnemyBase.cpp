@@ -49,6 +49,12 @@ float AEclipseEnemyBase::TakeDamage(float DamageAmount, FDamageEvent const& Dama
         CurrentHealth = 0.0f;
         GetCharacterMovement()->DisableMovement();
         SetActorEnableCollision(false);
+        if (LootPickupClass && !LootItem.ItemId.IsNone() && FMath::FRand() <= LootDropChance)
+        {
+            const FVector DropLocation = GetActorLocation() + FVector(0.0f, 0.0f, 35.0f);
+            AEclipseItemPickup* Pickup = GetWorld()->SpawnActor<AEclipseItemPickup>(LootPickupClass, DropLocation, FRotator::ZeroRotator);
+            if (Pickup) Pickup->InitializePickup(LootItem);
+        }
         SetLifeSpan(2.5f);
     }
     return AppliedDamage;
