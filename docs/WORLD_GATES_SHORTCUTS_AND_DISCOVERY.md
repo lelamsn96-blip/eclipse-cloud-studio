@@ -68,3 +68,8 @@ The Ashen March placement script now includes nine broad region discovery volume
 ## Region trigger transform and traversal validation
 
 The world-state actor now has an independent scene root. Its decorative cube mesh can be scaled for a gate/marker without scaling the attached activation box. This matters especially for hidden region volumes: their configured `ActivationExtent` now represents the intended box dimensions in world units rather than inheriting the marker mesh's non-uniform scale. Re-run the Ashen March gameplay actor placement script after compiling, then inspect each region box in Unreal and adjust overlaps at junctions.
+
+
+## Discovery volume tuning note
+
+The nine region volumes use approximate coordinate extents. After running the placement script, inspect their box bounds with collision visualization and tune boundaries so that entering a new named area produces one clear discovery event rather than multiple rapid title cards at overlapping junctions. The persistent region-key list prevents duplicate save entries, but presentation cooldown/debouncing between adjacent distinct regions remains a Blueprint/UI responsibility.
