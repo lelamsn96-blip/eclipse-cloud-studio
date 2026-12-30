@@ -14,6 +14,7 @@
 #include "Components/VerticalBoxSlot.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Math/RotationMatrix.h"
 
 void UEclipseMobileHUD::NativeConstruct()
 {
@@ -403,7 +404,7 @@ void UEclipseMobileHUD::ShowMap()
     FString Map = TEXT("E C L I P S E  |  WORLD ATLAS\\n");
     Map += FString::Printf(TEXT("YOU  ◆  X %.0f  Y %.0f  Z %.0f\\n"), PlayerLocation.X, PlayerLocation.Y, PlayerLocation.Z);
     Map += FString::Printf(TEXT("FACING  %s\\n\\n"), *FString::SanitizeFloat(PlayerRotation.Yaw));
-    Map += TEXT("NEARBY DISCOVERED LOCATIONS\\n");
+    Map += TEXT("NEARBY MARKED LOCATIONS\\n");
     Map += TEXT("────────────────────────\\n");
 
     struct FMapEntry
@@ -459,7 +460,7 @@ void UEclipseMobileHUD::ShowMap()
     }
 
     Map += TEXT("\\nMAP LEGEND\\n◆ YOU   ◇ CHECKPOINT   ▲ BOSS GATE   ● LANDMARK\\n");
-    Map += TEXT("Map markers use actor tags and live world positions. Add one of these tags to placed level actors: MapCheckpoint, MapBossGate, MapLandmark.\\n");
+    Map += TEXT("Markers within 3,500 Unreal units use live world positions. Add one of these tags to placed level actors: MapCheckpoint, MapBossGate, MapLandmark.\\n");
     Map += TEXT("This is the first live atlas pass; a drawn terrain map, fog-of-war reveal and persistent discovery still require authored map assets and save integration.");
     SetMenuDetail(Map);
 }
