@@ -42,6 +42,18 @@ private:
     UPROPERTY()
     TObjectPtr<UButton> HeavyAttackButton;
 
+    UPROPERTY()
+    TObjectPtr<UButton> MenuButton;
+
+    UPROPERTY()
+    TObjectPtr<UButton> CloseMenuButton;
+
+    UPROPERTY()
+    TObjectPtr<UWidget> MenuPanel;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> MenuDetailText;
+
     UFUNCTION()
     void HandleDodge();
 
@@ -53,4 +65,27 @@ private:
 
     UFUNCTION()
     void HandleHeavyAttack();
+
+    UFUNCTION()
+    void HandleOpenMenu();
+
+    UFUNCTION()
+    void HandleCloseMenu();
+
+    UFUNCTION()
+    void ShowInventory();
+
+    UFUNCTION()
+    void ShowEquipment();
+
+    UFUNCTION()
+    void ShowStatus();
+
+    UFUNCTION()
+    void ShowMap();
+
+    UFUNCTION()
+    void ShowSettings();
+
+    void SetMenuDetail(const FString& Detail);
 };
