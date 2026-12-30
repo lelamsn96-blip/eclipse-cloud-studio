@@ -93,7 +93,10 @@ def _road_segment(cube, a, b, label, width=7.0, thickness=0.22):
     dy = float(b[1] - a[1])
     dz = float(b[2] - a[2])
     length = math.sqrt(dx * dx + dy * dy + dz * dz)
+    horizontal_length = math.sqrt(dx * dx + dy * dy)
     yaw = math.degrees(math.atan2(dy, dx))
+    # Unreal's X-forward rotator uses negative pitch to aim the X axis upward.
+    pitch = -math.degrees(math.atan2(dz, max(horizontal_length, 0.001)))
     midpoint = ((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5)
     # Basic cube is 100 cm on each side; X is the long axis.
     return _spawn_mesh(
@@ -101,7 +104,7 @@ def _road_segment(cube, a, b, label, width=7.0, thickness=0.22):
         label,
         midpoint,
         (length / 100.0, width, thickness),
-        unreal.Rotator(0.0, yaw, 0.0)
+        unreal.Rotator(pitch, yaw, 0.0)
     )
 
 
