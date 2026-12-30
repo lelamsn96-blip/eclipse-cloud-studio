@@ -64,6 +64,9 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
     EEclipseBossArchetype BossArchetype = EEclipseBossArchetype::DreadKnight;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss|Persistence")
+    FName PersistentBossKey = NAME_None;
+
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
     FText BossTitle;
 
