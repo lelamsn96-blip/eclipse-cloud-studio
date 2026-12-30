@@ -324,6 +324,7 @@ void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep, fl
     PendingAttackStartup = Startup * SpeedScale * (bHeavyAttack ? (1.0f + 0.35f * ChargeRatio) : 1.0f);
     PendingAttackRecovery = Recovery * SpeedScale;
     bAttackInProgress = true;
+    bAttackStartupActive = true;
     bCurrentAttackHeavy = bHeavyAttack;
     CurrentComboStep = ComboStep;
     bComboInputOpen = false;
@@ -343,6 +344,7 @@ void AEclipseCharacter::OpenComboInputWindow()
 void AEclipseCharacter::ResolveWeaponAttack()
 {
     if (!bAttackInProgress || CurrentHealth <= 0.0f) return;
+    bAttackStartupActive = false;
     const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
     const FVector Forward = LockedTarget.IsValid() ? (LockedTarget->GetActorLocation() - Start).GetSafeNormal() : GetActorForwardVector();
     const FVector Center = Start + Forward * (PendingAttackRadius * 0.55f);
@@ -374,6 +376,7 @@ void AEclipseCharacter::FinishWeaponAttack()
     const bool bContinueCombo = bBufferedComboInput && !bCurrentAttackHeavy && CurrentComboStep < 2;
     const int32 NextComboStep = CurrentComboStep + 1;
     bAttackInProgress = false;
+    bAttackStartupActive = false;
     bComboInputOpen = false;
     bBufferedComboInput = false;
     GetWorldTimerManager().ClearTimer(ComboWindowTimerHandle);
