@@ -45,6 +45,10 @@ public:
         FVector2D MapOrigin, FVector2D MapSize, TArray<FEclipseMapMarker>& OutMarkers);
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
+    static float GetRegionDiscoveryProgress(const UObject* WorldContextObject,
+        int32& OutDiscoveredRegions, int32& OutTotalRegions);
+
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
     static FVector2D WorldToNormalizedMapPosition(FVector WorldLocation,
         FVector2D MapOrigin, FVector2D MapSize);
 };
