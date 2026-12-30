@@ -140,3 +140,12 @@ The DreadKnight branch now has phase-specific attack selection:
 Each pattern has its own warning duration and a distinct forward box or ground-area overlap volume. At resolution, the code queries the Pawn collision channel, confirms the player is inside the attack volume, checks visibility, and applies damage once. The mobile boss HUD can display the pattern label through the existing telegraph interface.
 
 **This is an intermediate collision-based prototype, not the final animation-driven combat system.** The overlap volume is evaluated at the telegraph timer's resolution moment; it is not yet activated/deactivated by animation notifies. Lunge does not yet move the boss, Threefold Oath is currently one resolution rather than three timed strikes, Falling Standard and Last Command are simple spherical ground-area checks, and ShieldFeint has no branching animation follow-up. The boss still needs authored montages, weapon socket traces, multi-hit sequencing, bounded movement, per-attack recovery, and in-engine collision tuning.
+
+
+## Animation impact integration and current code status
+
+The boss base now exposes `NotifyBossAttackImpact()` as a Blueprint-callable impact hook. To use animation-timed impacts, enable `bUseAnimationNotifiesForAttacks` on the boss Blueprint and call this function from an AnimNotify placed on the attack montage's impact frame. With the option disabled, the existing warning timer remains the fallback, so a boss can still be exercised before authored montages exist.
+
+The Dread Knight's Lunge now applies a short forward character launch at impact rather than relying only on extended hit range. Threefold Oath now has an initial impact followed by two timed follow-up checks, with the follow-ups cancelled if the encounter is deactivated or the boss ends play.
+
+These are still capsule/box overlap checks at the impact moment, not continuous weapon-socket traces. The animation hook is a timing bridge; no boss montage assets or AnimNotify Blueprint assets have been authored or tested in Unreal. Lunge collision response, navmesh interaction, multi-hit spacing, and player dodge fairness still require in-engine tuning.
