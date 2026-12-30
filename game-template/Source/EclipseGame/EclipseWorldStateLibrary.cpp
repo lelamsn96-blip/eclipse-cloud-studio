@@ -139,7 +139,8 @@ TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers
         const FName Key = StateActor->GetPersistentKey();
         FEclipseMapMarkerData Marker;
         Marker.Key = Key;
-        Marker.DisplayName = StateActor->GetDiscoveryDisplayName();
+        Marker.DisplayName = StateActor->GetDiscoveryDisplayName().IsEmpty()
+            ? FText::FromName(Key) : StateActor->GetDiscoveryDisplayName();
         Marker.WorldLocation = StateActor->GetActorLocation();
         Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
 
