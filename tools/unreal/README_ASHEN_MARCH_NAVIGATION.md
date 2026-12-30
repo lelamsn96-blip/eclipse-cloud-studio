@@ -36,3 +36,13 @@ This first pass activates automatically on entering the sphere and can be used a
 ## Validation still required
 
 Compile the Unreal module, run both setup scripts in the editor, confirm overlap events fire, verify checkpoint save/load after restarting the game, test death and respawn, and check enemy reset behavior. No Unreal compile or runtime test has been performed by this repository update.
+
+
+## Defeated enemy respawn pass
+
+Each functional checkpoint captures a local roster of enemy classes and their original transforms during BeginPlay. On checkpoint rest or player respawn, the checkpoint:
+- Resets living enemies in its captured roster.
+- Recreates defeated or expired enemies from their original class and transform.
+- Leaves enemies outside its capture radius alone.
+
+The default capture radius is 4,200 Unreal units and can be adjusted per checkpoint in the editor. This is an initial local-region solution for enemies already present when the checkpoint begins play. Enemies spawned later by encounter scripts, bosses, one-time NPCs, loot persistence, and save/load persistence of enemy defeat state still need dedicated encounter-state handling. Test overlapping checkpoint radii and actor spawn collision in the actual level.
