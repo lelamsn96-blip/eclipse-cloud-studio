@@ -97,6 +97,7 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     if (PerceptionMemoryRemaining > 0.0f) PerceptionMemoryRemaining = FMath::Max(0.0f, PerceptionMemoryRemaining - DeltaSeconds);
     if (PerceptionMemoryRemaining <= 0.0f && !bHasVisualContact) { bHasHeardPlayer = false; bIsInvestigating = false; }
     AttackTimer = FMath::Max(0.0f, AttackTimer - DeltaSeconds);
+    EvasionCooldownRemaining = FMath::Max(0.0f, EvasionCooldownRemaining - DeltaSeconds);
     AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player || Player->GetHealthPercent() <= 0.0f) return;
     const bool bCanSeePlayer = bHasVisualContact && HasLineOfSightTo(Player);
@@ -107,6 +108,7 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     const FVector TowardPlayer = ToPlayer.GetSafeNormal();
     const FVector SideDirection = FVector::CrossProduct(FVector::UpVector, TowardPlayer).GetSafeNormal();
     const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
+    if (bCanSeePlayer && TryEvadePlayerAttack(Player, ToPlayer, Distance)) return;
     const bool bGroupAttacker = ShouldCommitGroupAttack(Player);
 
     SetActorRotation(FRotator(0.0f, ToPlayer.Rotation().Yaw, 0.0f));
@@ -158,6 +160,36 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     }
 }
 
+
+bool AEclipseEnemyBase::TryEvadePlayerAttack(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance)
+{
+    if (!Player || EvasionCooldownRemaining > 0.0f || Distance > 460.0f) return false;
+    if (!Player->IsAttacking() && !Player->IsHeavyCharging()) return false;
+
+    const FVector ToEnemy = (GetActorLocation() - Player->GetActorLocation()).GetSafeNormal();
+    const float PlayerFacing = FVector::DotProduct(Player->GetActorForwardVector(), ToEnemy);
+    if (PlayerFacing < 0.30f) return false;
+
+    float Chance = EnemyRank == EEclipseEnemyRank::Elite ? 0.13f : 0.065f;
+    switch (EnemyBehavior)
+    {
+    case EEclipseEnemyBehavior::Hunter: Chance *= 1.45f; break;
+    case EEclipseEnemyBehavior::Skirmisher: Chance *= 1.65f; break;
+    case EEclipseEnemyBehavior::Guardian: Chance *= 0.35f; break;
+    case EEclipseEnemyBehavior::Ranged: Chance *= 1.25f; break;
+    default: break;
+    }
+    if (FMath::FRand() > Chance) return false;
+
+    const FVector Side = FVector::CrossProduct(FVector::UpVector, ToPlayer.GetSafeNormal()).GetSafeNormal();
+    const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
+    const FVector EvadeDirection = (Side * SideSign * 0.88f - ToPlayer.GetSafeNormal() * 0.42f).GetSafeNormal();
+    const float EvadeStrength = EnemyRank == EEclipseEnemyRank::Elite ? 520.0f : 410.0f;
+    LaunchCharacter(EvadeDirection * EvadeStrength + FVector(0.0f, 0.0f, 35.0f), true, false);
+    EvasionCooldownRemaining = EnemyRank == EEclipseEnemyRank::Elite ? 1.65f : 2.35f;
+    AttackTimer = FMath::Max(AttackTimer, 0.42f);
+    return true;
+}
 
 bool AEclipseEnemyBase::ShouldCommitGroupAttack(const AEclipseCharacter* Player) const
 {
