@@ -205,6 +205,11 @@ void UEclipseMobileHUD::NativeConstruct()
     MapCoordinateText->SetJustification(ETextJustify::Center);
     MapContent->AddChildToVerticalBox(MapCoordinateText);
 
+    MapDiscoverySummary = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MapDiscoverySummary"));
+    MapDiscoverySummary->SetJustification(ETextJustify::Center);
+    MapDiscoverySummary->SetText(FText::FromString(TEXT("REGIONS DISCOVERED  0")));
+    MapContent->AddChildToVerticalBox(MapDiscoverySummary);
+
     UCanvasPanel* MapCanvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("WorldMapCanvas"));
     this->MapCanvas = MapCanvas;
     if (UVerticalBoxSlot* CanvasSlot = MapContent->AddChildToVerticalBox(MapCanvas))
@@ -231,11 +236,8 @@ void UEclipseMobileHUD::NativeConstruct()
             Slot->SetSize(Size);
         }
     };
-    AddMapLabel(TEXT("MapRegionNorth"), TEXT("CROWN OF ASH"), FVector2D(190.0f, 28.0f), FVector2D(180.0f, 28.0f));
-    AddMapLabel(TEXT("MapRegionWest"), TEXT("DROWNED MARCH"), FVector2D(18.0f, 155.0f), FVector2D(170.0f, 28.0f));
-    AddMapLabel(TEXT("MapRegionEast"), TEXT("VEILED HIGHLANDS"), FVector2D(365.0f, 150.0f), FVector2D(180.0f, 28.0f));
-    AddMapLabel(TEXT("MapRegionSouth"), TEXT("HOLLOW LOWLANDS"), FVector2D(190.0f, 300.0f), FVector2D(180.0f, 28.0f));
-    AddMapLabel(TEXT("MapRegionCenter"), TEXT("ECLIPSE HEART"), FVector2D(205.0f, 165.0f), FVector2D(150.0f, 28.0f));
+    // Region labels are generated only from placed, discovered region actors.
+    // No fictional/unvisited regions are pre-revealed on the prototype map.
 
     MapPlayerMarker = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MapPlayerMarker"));
     MapPlayerMarker->SetText(FText::FromString(TEXT("◆")));
@@ -454,20 +456,22 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
     {
         AActor* Actor = *It;
         if (!IsValid(Actor)) continue;
-        if (Actor->ActorHasTag(FName(TEXT("MapCheckpoint"))) ||
-            Actor->ActorHasTag(FName(TEXT("MapBossGate"))) ||
-            Actor->ActorHasTag(FName(TEXT("MapLandmark"))))
+        const bool bIsLandmark = Actor->ActorHasTag(FName(TEXT("MapLandmark")));
+        const bool bIsRegion = Actor->ActorHasTag(FName(TEXT("MapRegion")));
+        const bool bIsMapPoint = Actor->ActorHasTag(FName(TEXT("MapCheckpoint"))) ||
+            Actor->ActorHasTag(FName(TEXT("MapBossGate"))) || bIsLandmark || bIsRegion;
+        if (!bIsMapPoint) continue;
+
+        if (bIsLandmark || bIsRegion)
         {
-            if (Actor->ActorHasTag(FName(TEXT("MapLandmark"))))
-            {
-                if (const AEclipseWorldStateActor* StateActor = Cast<AEclipseWorldStateActor>(Actor))
-                {
-                    if (!UEclipseWorldStateLibrary::IsLandmarkDiscovered(StateActor->GetPersistentKey()))
-                        continue;
-                }
-            }
-            Locations.Add(Actor);
+            const AEclipseWorldStateActor* StateActor = Cast<AEclipseWorldStateActor>(Actor);
+            if (!StateActor) continue;
+            const bool bDiscovered = bIsRegion
+                ? UEclipseWorldStateLibrary::IsRegionDiscovered(StateActor->GetPersistentKey())
+                : UEclipseWorldStateLibrary::IsLandmarkDiscovered(StateActor->GetPersistentKey());
+            if (!bDiscovered) continue;
         }
+        Locations.Add(Actor);
     }
 
     const APawn* Pawn = GetOwningPlayerPawn();
@@ -480,6 +484,20 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
             FVector::DistSquared(B->GetActorLocation(), PlayerLocation);
     });
 
+    int32 TotalRegions = 0;
+    int32 DiscoveredRegions = 0;
+    for (TActorIterator<AEclipseWorldStateActor> It(GetWorld()); It; ++It)
+    {
+        const AEclipseWorldStateActor* Region = *It;
+        if (!IsValid(Region) || Region->GetWorldStateActorType() != EEclipseWorldStateActorType::Region) continue;
+        ++TotalRegions;
+        if (UEclipseWorldStateLibrary::IsRegionDiscovered(Region->GetPersistentKey()))
+            ++DiscoveredRegions;
+    }
+    if (MapDiscoverySummary)
+        MapDiscoverySummary->SetText(FText::FromString(FString::Printf(
+            TEXT("REGIONS DISCOVERED  %d / %d"), DiscoveredRegions, TotalRegions)));
+
     int32 Added = 0;
     for (AActor* Actor : Locations)
     {
@@ -488,14 +506,20 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
         const float U = FMath::Clamp((Location.X - MapWorldMin.X) / FMath::Max(1.0f, MapWorldMax.X - MapWorldMin.X), 0.0f, 1.0f);
         const float V = FMath::Clamp((Location.Y - MapWorldMin.Y) / FMath::Max(1.0f, MapWorldMax.Y - MapWorldMin.Y), 0.0f, 1.0f);
         const float DistanceMeters = FVector::Dist2D(PlayerLocation, Location) / 100.0f;
-        FString Kind = TEXT("LANDMARK");
-        if (Actor->ActorHasTag(FName(TEXT("MapCheckpoint")))) Kind = TEXT("CHECKPOINT");
-        else if (Actor->ActorHasTag(FName(TEXT("MapBossGate")))) Kind = TEXT("BOSS GATE");
+        FString MarkerLabel = TEXT("LANDMARK");
+        if (Actor->ActorHasTag(FName(TEXT("MapCheckpoint")))) MarkerLabel = TEXT("CHECKPOINT");
+        else if (Actor->ActorHasTag(FName(TEXT("MapBossGate")))) MarkerLabel = TEXT("BOSS GATE");
+        else if (Actor->ActorHasTag(FName(TEXT("MapRegion"))))
+        {
+            const AEclipseWorldStateActor* Region = Cast<AEclipseWorldStateActor>(Actor);
+            MarkerLabel = Region ? FString::Printf(TEXT("REGION: %s"),
+                *Region->GetDiscoveryDisplayName().ToString()) : TEXT("DISCOVERED REGION");
+        }
 
         UTextBlock* Marker = WidgetTree->ConstructWidget<UTextBlock>(
             UTextBlock::StaticClass(), NAME_None);
         Marker->SetText(FText::FromString(FString::Printf(
-            TEXT("◆ %s  %.0fm"), *Kind, DistanceMeters)));
+            TEXT("◆ %s  %.0fm"), *MarkerLabel, DistanceMeters)));
         if (UCanvasPanelSlot* Slot = MapCanvas->AddChildToCanvas(Marker))
         {
             Slot->SetPosition(FVector2D(12.0f + U * 500.0f, 12.0f + (1.0f - V) * 300.0f));
