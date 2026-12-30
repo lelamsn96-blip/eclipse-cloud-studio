@@ -211,6 +211,12 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
     OnBossAttackResolved(CurrentAttackPattern, bHitTarget);
 }
 
+void AEclipseBossBase::CancelEnemyAttackTelegraph()
+{
+    CancelAttackTelegraph();
+    AEclipseEnemyBase::CancelEnemyAttackTelegraph();
+}
+
 void AEclipseBossBase::CancelAttackTelegraph()
 {
     if (GetWorld()) GetWorldTimerManager().ClearTimer(BossAttackTelegraphTimer);
