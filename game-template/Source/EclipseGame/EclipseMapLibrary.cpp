@@ -1,6 +1,7 @@
 #include "EclipseMapLibrary.h"
 
 #include "EclipseWorldStateActor.h"
+#include "Engine/Engine.h"
 #include "EclipseWorldStateLibrary.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -51,6 +52,8 @@ void UEclipseMapLibrary::GetDiscoveredMapMarkers(const UObject* WorldContextObje
         FEclipseMapMarker Marker;
         Marker.PersistentKey = Key;
         Marker.DisplayName = MarkerActor->GetDiscoveryDisplayName();
+        if (Marker.DisplayName.IsEmpty())
+            Marker.DisplayName = FText::FromName(Key);
         Marker.MarkerType = MarkerType;
         Marker.WorldLocation = MarkerActor->GetActorLocation();
         Marker.NormalizedMapPosition = WorldToNormalizedMapPosition(
@@ -64,4 +67,32 @@ void UEclipseMapLibrary::GetDiscoveredMapMarkers(const UObject* WorldContextObje
             return static_cast<uint8>(A.MarkerType) < static_cast<uint8>(B.MarkerType);
         return A.PersistentKey.LexicalLess(B.PersistentKey);
     });
+}
+
+float UEclipseMapLibrary::GetRegionDiscoveryProgress(const UObject* WorldContextObject,
+    int32& OutDiscoveredRegions, int32& OutTotalRegions)
+{
+    OutDiscoveredRegions = 0;
+    OutTotalRegions = 0;
+    if (!IsValid(WorldContextObject) || !GEngine) return 0.0f;
+
+    UWorld* World = GEngine->GetWorldFromContextObject(
+        WorldContextObject, EGetWorldErrorMode::ReturnNull);
+    if (!World) return 0.0f;
+
+    for (TActorIterator<AEclipseWorldStateActor> It(World); It; ++It)
+    {
+        const AEclipseWorldStateActor* RegionActor = *It;
+        if (!IsValid(RegionActor) ||
+            RegionActor->GetWorldStateActorType() != EEclipseWorldStateActorType::Region)
+            continue;
+
+        ++OutTotalRegions;
+        if (UEclipseWorldStateLibrary::IsRegionDiscovered(RegionActor->GetPersistentKey()))
+            ++OutDiscoveredRegions;
+    }
+
+    return OutTotalRegions > 0
+        ? static_cast<float>(OutDiscoveredRegions) / static_cast<float>(OutTotalRegions)
+        : 0.0f;
 }
