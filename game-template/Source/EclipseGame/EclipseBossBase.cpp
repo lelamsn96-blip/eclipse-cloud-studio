@@ -339,13 +339,27 @@ void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
     if (!Player || !GetWorld()) return;
     CurrentAttackPattern = ChooseAttackPattern();
     const float Warning = GetAttackWarningDuration();
-    if (CurrentAttackPattern == EEclipseBossAttackPattern::CrossingStep)
+    const FVector ToPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+    if (CurrentAttackPattern == EEclipseBossAttackPattern::CrossingStep ||
+        CurrentAttackPattern == EEclipseBossAttackPattern::RiftStep)
     {
-        // Start the readable diagonal reposition during the warning; collision remains CharacterMovement-driven.
-        const FVector ToPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+        // Readable lateral reposition; the boss still respects CharacterMovement collision.
         const FVector SideDirection(-ToPlayer.Y, ToPlayer.X, 0.0f);
         const float SideSign = FVector::DotProduct(Player->GetActorRightVector(), SideDirection) >= 0.0f ? -1.0f : 1.0f;
-        LaunchCharacter((SideDirection * SideSign * 390.0f) + (ToPlayer * 150.0f) + FVector(0.0f, 0.0f, 20.0f), true, false);
+        const float DashStrength = CurrentAttackPattern == EEclipseBossAttackPattern::RiftStep ? 560.0f : 390.0f;
+        LaunchCharacter((SideDirection * SideSign * DashStrength) + (ToPlayer * 100.0f) + FVector(0.0f, 0.0f, 20.0f), true, false);
+    }
+    else if (CurrentAttackPattern == EEclipseBossAttackPattern::BurrowRush ||
+        CurrentAttackPattern == EEclipseBossAttackPattern::ChainDrag ||
+        CurrentAttackPattern == EEclipseBossAttackPattern::SovereignRend)
+    {
+        const float RushStrength = CurrentAttackPattern == EEclipseBossAttackPattern::BurrowRush ? 470.0f :
+            (CurrentAttackPattern == EEclipseBossAttackPattern::ChainDrag ? 300.0f : 420.0f);
+        LaunchCharacter(ToPlayer * RushStrength + FVector(0.0f, 0.0f, 25.0f), true, false);
+    }
+    else if (CurrentAttackPattern == EEclipseBossAttackPattern::StormDive)
+    {
+        LaunchCharacter(ToPlayer * 300.0f + FVector(0.0f, 0.0f, 470.0f), true, false);
     }
     TelegraphTarget = Player;
     bAttackTelegraphActive = true;
