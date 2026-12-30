@@ -53,6 +53,9 @@ public:
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|World")
     TArray<FName> DiscoveredRegionKeys;
 
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|World")
+    TArray<FName> DiscoveredCheckpointKeys;
+
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save")
     FTransform SavedCheckpoint = FTransform::Identity;
 };
