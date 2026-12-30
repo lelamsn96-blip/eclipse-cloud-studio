@@ -1,13 +1,13 @@
 #include "EclipseEnemyBase.h"
 
-#include "EclipseCharacter.h"
+#include "EclipseCharacter.h"\n#include "AIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 AEclipseEnemyBase::AEclipseEnemyBase()
 {
     PrimaryActorTick.bCanEverTick = true;
-    Tags.AddUnique(FName("Enemy"));
+    Tags.AddUnique(FName("Enemy"));\n    AIControllerClass = AAIController::StaticClass();\n    AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
     GetCharacterMovement()->MaxWalkSpeed = 265.0f;
     GetCharacterMovement()->bOrientRotationToMovement = true;
 }
