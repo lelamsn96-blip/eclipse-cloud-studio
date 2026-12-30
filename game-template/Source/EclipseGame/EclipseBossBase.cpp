@@ -1,4 +1,5 @@
 #include "EclipseBossBase.h"
+#include "EclipseWorldStateLibrary.h"
 
 #include "EclipseCharacter.h"
 #include "EclipseSaveGame.h"
@@ -352,6 +353,8 @@ float AEclipseBossBase::GetAttackWarningDuration() const
 void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
 {
     if (!Player || !GetWorld()) return;
+    if (!PersistentBossKey.IsNone())
+        UEclipseWorldStateLibrary::SetBossDiscovered(PersistentBossKey);
     CurrentAttackPattern = ChooseAttackPattern();
     const float Warning = GetAttackWarningDuration();
     const FVector ToPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
