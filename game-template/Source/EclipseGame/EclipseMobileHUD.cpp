@@ -295,7 +295,32 @@ void UEclipseMobileHUD::ShowStatus()
 
 void UEclipseMobileHUD::ShowMap()
 {
-    SetMenuDetail(TEXT("WORLD MAP | Discovered regions, landmarks and checkpoints will be connected to world data."));
+    const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn());
+    FString PositionText = TEXT("POSITION: UNKNOWN");
+    if (Character)
+    {
+        const FVector P = Character->GetActorLocation();
+        PositionText = FString::Printf(TEXT("CURRENT POSITION  X %.0f   Y %.0f"), P.X, P.Y);
+    }
+
+    // Temporary cartographic layout: named regions are design landmarks, not
+    // streamed world coordinates. Replace with authored map data per level.
+    const FString Map =
+        TEXT("                         NORTH\n")
+        TEXT("             [FROSTFALL RIDGE]\n")
+        TEXT("                      |\n")
+        TEXT(" [DROWNED FEN] -- [CINDERHEART VALE] -- [VEILWOOD]\n")
+        TEXT("                      |\n")
+        TEXT("              [THE SUNKEN ROAD]\n")
+        TEXT("                      |\n")
+        TEXT("               [ECLIPSE CITADEL]\n\n")
+        TEXT(" YOU  : ◆   CHECKPOINT: ◇   BOSS GATE: ▲\n")
+        TEXT(" UNDISCOVERED LANDMARKS ARE NOT REVEALED YET.\n\n");
+    SetMenuDetail(Map + PositionText +
+        TEXT("\n\nMAP NOTES\n")
+        TEXT("- Explore to reveal routes and landmarks.\n")
+        TEXT("- Checkpoints and boss gates will be registered from placed world actors.\n")
+        TEXT("- The schematic is a layout prototype; it is not yet a live minimap or a measured world map."));
 }
 
 void UEclipseMobileHUD::ShowSettings()
