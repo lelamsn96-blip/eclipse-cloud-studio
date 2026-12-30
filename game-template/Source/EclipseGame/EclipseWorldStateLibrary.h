@@ -5,7 +5,7 @@
 #include "EclipseWorldStateLibrary.generated.h"
 
 UENUM(BlueprintType)
-enum class EEclipseMapMarkerType : uint8
+enum class EEclipseWorldMapMarkerType : uint8
 {
     Region,
     Landmark,
@@ -16,7 +16,7 @@ enum class EEclipseMapMarkerType : uint8
 };
 
 USTRUCT(BlueprintType)
-struct FEclipseMapMarkerData
+struct FEclipseWorldMapMarkerData
 {
     GENERATED_BODY()
 
@@ -27,7 +27,7 @@ struct FEclipseMapMarkerData
     FText DisplayName;
 
     UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
-    EEclipseMapMarkerType Type = EEclipseMapMarkerType::Landmark;
+    EEclipseWorldMapMarkerType Type = EEclipseWorldMapMarkerType::Landmark;
 
     UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
     FVector WorldLocation = FVector::ZeroVector;
@@ -67,7 +67,7 @@ public:
     static bool SetCheckpointDiscovered(FName Key);
 
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|Map", meta=(WorldContext="WorldContextObject"))
-    static TArray<FEclipseMapMarkerData> GetDiscoveredMapMarkers(const UObject* WorldContextObject, FVector2D MapMinXY, FVector2D MapSizeXY);
+    static TArray<FEclipseWorldMapMarkerData> GetDiscoveredMapMarkers(const UObject* WorldContextObject, FVector2D MapMinXY, FVector2D MapSizeXY);
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
     static FVector2D ProjectWorldPositionToMap(FVector WorldPosition, FVector2D MapMinXY, FVector2D MapSizeXY);
