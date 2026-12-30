@@ -12,6 +12,26 @@ enum class EEclipseEnemyRank : uint8
     Elite
 };
 
+UENUM(BlueprintType)
+enum class EEclipseEnemyBehavior : uint8
+{
+    Pursuer,
+    Flanker,
+    Guardian,
+    Hunter,
+    Skirmisher,
+    Ranged
+};
+
+UENUM(BlueprintType)
+enum class EEclipseEnemyAttackType : uint8
+{
+    Quick,
+    Heavy,
+    Lunge,
+    RangedBurst
+};
+
 UCLASS()
 class ECLIPSEGAME_API AEclipseEnemyBase : public ACharacter
 {
@@ -55,11 +75,20 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Rank", meta = (ClampMin = "1.0"))
     float ElitePoiseMultiplier = 1.5f;
 
-    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Telegraph")
-    void OnEnemyAttackTelegraphStarted(float WarningSeconds, bool bIsElite);
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Enemy|Behavior")
+    EEclipseEnemyBehavior EnemyBehavior = EEclipseEnemyBehavior::Pursuer;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Behavior", meta = (ClampMin = "100.0"))
+    float PreferredCombatDistance = 460.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Behavior", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+    float StrafeStrength = 0.68f;
 
     UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Telegraph")
-    void OnEnemyAttackResolved(bool bHitTarget);
+    void OnEnemyAttackTelegraphStarted(EEclipseEnemyAttackType AttackType, float WarningSeconds, bool bIsElite);
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Telegraph")
+    void OnEnemyAttackResolved(EEclipseEnemyAttackType AttackType, bool bHitTarget);
 
     virtual void PerformEnemyAttack(class AEclipseCharacter* Player);
 
@@ -105,6 +134,8 @@ protected:
 private:
     float AttackTimer = 0.0f;
     bool bEnemyAttackTelegraphActive = false;
+    EEclipseEnemyAttackType CurrentAttackType = EEclipseEnemyAttackType::Quick;
+    int32 AttackSequenceIndex = 0;
     TWeakObjectPtr<AEclipseCharacter> TelegraphTarget;
     FTimerHandle EnemyAttackTelegraphTimer;
     float PoiseRecoveryDelay = 0.0f;
