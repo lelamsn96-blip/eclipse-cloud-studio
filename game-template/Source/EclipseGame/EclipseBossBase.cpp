@@ -4,6 +4,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
+#include "CollisionQueryParams.h"
 #include "TimerManager.h"
 
 AEclipseBossBase::AEclipseBossBase()
@@ -202,13 +203,28 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
             CurrentAttackPattern == EEclipseBossAttackPattern::HeavyImpact ||
             CurrentAttackPattern == EEclipseBossAttackPattern::Lunge ||
             CurrentAttackPattern == EEclipseBossAttackPattern::WingSweep;
-        if (Distance <= RequiredRange && (!bRequiresFacing || Facing > 0.05f))
+        // A boss attack must not damage the player through solid level geometry.
+        const bool bHasClearPath = HasBossLineOfSight(Player);
+        if (Distance <= RequiredRange && (!bRequiresFacing || Facing > 0.05f) && bHasClearPath)
         {
             UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
             bHitTarget = true;
         }
     }
     OnBossAttackResolved(CurrentAttackPattern, bHitTarget);
+}
+
+bool AEclipseBossBase::HasBossLineOfSight(const AActor* Target) const
+{
+    if (!Target || !GetWorld()) return false;
+
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(EclipseBossAttackSight), false, this);
+    Params.AddIgnoredActor(this);
+    FHitResult Hit;
+    const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 90.0f);
+    const FVector End = Target->GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
+    return !GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) ||
+        Hit.GetActor() == Target;
 }
 
 void AEclipseBossBase::CancelEnemyAttackTelegraph()
