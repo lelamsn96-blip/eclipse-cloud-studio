@@ -80,3 +80,8 @@ The nine region volumes use approximate coordinate extents. After running the pl
 The mobile map no longer displays five hard-coded placeholder region names. It now builds region labels from actual placed `AEclipseWorldStateActor` instances of type Region, and only includes a region after its persistent discovery key has been saved. The map summary counts discovered versus placed regions at refresh time. Landmark, checkpoint and boss-gate markers remain separate map-point types. The map projection bounds were aligned to the Ashen March coordinate plan (X: -12000 to 12000 cm; Y: -9000 to 9000 cm).
 
 This is a first functional discovery layer, not terrain fog-of-war: undiscovered land is still represented by the prototype map surface, and there is no surveyed terrain texture, contour drawing, or region polygon rendering yet. The region marker positions are projected from their actual placed actor coordinates.
+
+
+## Mobile HUD combat feedback
+
+The mobile HUD now includes a boss phase label, a temporary phase-transition label, and an attack warning line showing the boss's current telegraph label and remaining warning time. It also shows a temporary player `SLOWED` indicator and countdown for movement debuffs. These indicators read native gameplay state; they do not substitute for animation-timed hit detection or authored audiovisual cues.
