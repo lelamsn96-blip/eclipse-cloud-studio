@@ -57,3 +57,10 @@ This is a functional first pass, not a finished Souls-style drawn map. Terrain a
 ## Patrol pause correction
 
 Patrol AI now stops at a reached destination, waits for its configured pause duration, and only then chooses a new random patrol point. This replaces the previous behavior where a new destination could be issued immediately on arrival. Navigation still requires a placed NavMesh and a valid AI Controller.
+
+
+## Group decision budget and readable enemy windups
+
+Group-attack role selection previously scanned every nearby enemy on every active enemy Tick. It now caches each enemy's direct-attacker/flanker role briefly and staggers refresh intervals across actors, reducing repeated world scans on mobile while allowing roles to adapt as the player moves. The short cache can cause a brief role handoff delay; validate group behavior with several enemies in PIE.
+
+Enemy attack windups now vary by attack family: quick attacks keep the shortest warning, heavy attacks are slower, lunges have a distinct intermediate warning, and ranged bursts have the longest initial warning. These are tuning values, not animation-authored timings; hook the Blueprint telegraph event to matching animation cues and adjust after testing.
