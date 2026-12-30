@@ -14,7 +14,8 @@ public class EclipseGame : ModuleRules
             "EnhancedInput",
             "UMG",
             "Slate",
-            "SlateCore"
+            "SlateCore",
+            "AIModule"
         });
     }
 }
