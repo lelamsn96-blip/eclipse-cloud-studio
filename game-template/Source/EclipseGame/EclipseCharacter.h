@@ -135,6 +135,8 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat") void BeginHeavyCharge();
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat") void ReleaseHeavyCharge();
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsGuarding() const { return bIsGuarding; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsDodgeInvulnerable() const { return bDodgeIFramesActive; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsHeavyCharging() const { return bIsHeavyCharging; }
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     bool AddInventoryItem(const FEclipseItem& Item);
