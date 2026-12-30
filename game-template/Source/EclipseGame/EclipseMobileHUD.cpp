@@ -203,12 +203,12 @@ void UEclipseMobileHUD::SetMenuDetail(const FString& Detail)
 
 void UEclipseMobileHUD::ShowInventory()
 {
-    SetMenuDetail(TEXT("INVENTORY | Item storage and item details will be connected to the gameplay inventory system."));
+    if (const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) SetMenuDetail(Character->GetInventoryDescription());
 }
 
 void UEclipseMobileHUD::ShowEquipment()
 {
-    SetMenuDetail(TEXT("EQUIPMENT | Weapon, armor and relic slots will be connected to the equipment system."));
+    if (const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) SetMenuDetail(Character->GetEquipmentDescription());
 }
 
 void UEclipseMobileHUD::ShowStatus()
