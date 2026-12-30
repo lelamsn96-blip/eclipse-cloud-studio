@@ -36,6 +36,15 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
     float AttackInterval = 1.5f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Loot")
+    TSubclassOf<class AEclipseItemPickup> LootPickupClass;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Loot")
+    FEclipseItem LootItem;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Loot", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+    float LootDropChance = 0.65f;
+
 private:
     float AttackTimer = 0.0f;
 };
