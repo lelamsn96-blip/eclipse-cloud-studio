@@ -181,3 +181,10 @@ The player combat class now exposes two limited, visible-behaviour signals to bo
 
 Crossing Step movement uses CharacterMovement launch and therefore remains subject to capsule collision and movement settings. Its actual displacement, navmesh interaction, and attack fairness must be tuned in Unreal; no editor or packaged gameplay test has yet been run.
 
+
+
+## Phase-transition gameplay lock and presentation hooks
+
+A phase threshold now starts a bounded transition state (default 1.6 seconds, editable per boss). On transition, any pending telegraph, multi-hit follow-up, and recovery timer are cleared; the boss stops movement and its normal enemy brain is gated until the transition timer completes. Blueprint events expose transition start and finish so the boss asset can play a stance change, audio cue, camera treatment, arena response, or UI phase indicator. The existing phase-changed event remains available for updating phase-specific visuals and logic.
+
+This creates a protected presentation interval without forcing an animation asset into C++. The Blueprint must still provide the actual transition montage/audio/camera work. The timer and AI gate are source-level only and require in-engine checks for interruption, death during transition, multiplayer assumptions, and tuning.
