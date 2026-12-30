@@ -45,6 +45,7 @@ private:
 
     UPROPERTY()
     TObjectPtr<UButton> ParryButton;
+    UPROPERTY() TObjectPtr<UButton> GuardButton;
 
     UPROPERTY()
     TObjectPtr<UButton> FlaskButton;
@@ -75,6 +76,9 @@ private:
 
     UFUNCTION()
     void HandleParry();
+    UFUNCTION() void HandleGuard();
+    UFUNCTION() void HandleHeavyPressed();
+    UFUNCTION() void HandleHeavyReleased();
 
     UFUNCTION()
     void HandleUseFlask();
