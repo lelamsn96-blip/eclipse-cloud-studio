@@ -201,6 +201,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
     void RespawnAtCheckpoint();
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Status")
+    void ApplyMovementSlow(float SpeedMultiplier, float DurationSeconds);
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Status")
+    bool IsMovementSlowed() const { return MovementSlowRemaining > 0.0f; }
+
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
@@ -299,6 +305,7 @@ private:
     void FinishWeaponAttack();
     void OpenComboInputWindow();
     void EndParryWindow();
+    void ClearMovementSlow();
 
     FTimerHandle AttackHitTimerHandle;
     FTimerHandle AttackRecoveryTimerHandle;
@@ -316,6 +323,8 @@ private:
     float HeavyChargeStartTime = 0.0f;
     float GuardStaminaPerSecond = 16.0f;
     float GuardHoldSeconds = 0.0f;
+    float MovementSlowMultiplier = 1.0f;
+    float MovementSlowRemaining = 0.0f;
     int32 CombatActionSerial = 0;
     float GuardDamageReduction = 0.68f;
     float ParryCooldownRemaining = 0.0f;
