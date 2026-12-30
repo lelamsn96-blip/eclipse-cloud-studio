@@ -1,6 +1,6 @@
 #include "EclipseCharacter.h"
 #include "EclipseSaveGame.h"
-#include "EclipseEnemyBase.h"
+#include "EclipseCheckpoint.h"
 
 #include "Camera/CameraComponent.h"
 #include "EngineUtils.h"
@@ -408,13 +408,6 @@ void AEclipseCharacter::RestAtCheckpoint(const FTransform& NewCheckpoint)
     bParryWindowActive = false;
     bDodgeIFramesActive = false;
 
-    // Resting refreshes living enemies in the loaded world. Defeated actors are not recreated here.
-    for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
-    {
-        if (IsValid(*It))
-            It->ResetForCheckpoint();
-    }
-
     SaveProgress();
 }
 
@@ -422,6 +415,22 @@ void AEclipseCharacter::RespawnAtCheckpoint()
 {
     const FTransform Destination = bHasCheckpoint ? CheckpointTransform : GetActorTransform();
     SetActorLocationAndRotation(Destination.GetLocation(), Destination.Rotator(), false, nullptr, ETeleportType::TeleportPhysics);
+    if (GetWorld())
+    {
+        AEclipseCheckpoint* BestCheckpoint = nullptr;
+        float BestDistance = TNumericLimits<float>::Max();
+        for (TActorIterator<AEclipseCheckpoint> It(GetWorld()); It; ++It)
+        {
+            const float Distance = FVector::DistSquared(It->GetActorLocation(), Destination.GetLocation());
+            if (Distance < BestDistance)
+            {
+                BestDistance = Distance;
+                BestCheckpoint = *It;
+            }
+        }
+        if (BestCheckpoint && BestDistance <= FMath::Square(500.0f))
+            BestCheckpoint->RestoreCheckpointEnemies();
+    }
     CurrentHealth = MaxHealth;
     CurrentStamina = MaxStamina;
     DodgeCooldownRemaining = 0.0f;
