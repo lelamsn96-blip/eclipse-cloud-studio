@@ -30,6 +30,19 @@ enum class EEclipseWeaponPath : uint8
     Lightning
 };
 
+UENUM(BlueprintType)
+enum class EEclipseWeaponClass : uint8
+{
+    None,
+    StraightSword,
+    Greatsword,
+    Dagger,
+    Spear,
+    Axe,
+    Hammer,
+    CurvedSword
+};
+
 USTRUCT(BlueprintType)
 struct FEclipseItem
 {
@@ -55,6 +68,9 @@ struct FEclipseItem
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Upgrade")
     int32 UpgradeLevel = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Weapon")
+    EEclipseWeaponClass WeaponClass = EEclipseWeaponClass::None;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Weapon")
     EEclipseWeaponPath WeaponPath = EEclipseWeaponPath::Unset;
