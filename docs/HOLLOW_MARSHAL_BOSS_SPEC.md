@@ -129,3 +129,14 @@ The current boss base awards the XP/Echoes and saves a boss key. The gate/shortc
 ## Current code gap
 
 The existing boss base has generic archetypes, three health phases, telegraph callbacks, and direct damage checks. It does not yet implement the attack catalogue, distinct per-phase state machine, animation-timed hitboxes, authored lunge movement, shockwave area logic, boss encounter controller, or actual Blueprint assets. This document specifies the intended boss; it is not evidence of a completed implementation.
+
+## First C++ combat implementation pass
+
+The DreadKnight branch now has phase-specific attack selection:
+- Phase I: QuickStrike, HeavyImpact, Lunge, PommelCheck.
+- Phase II: ShieldFeint, CrossingStep, StandardBreaker, HeavyImpact.
+- Phase III: FallingStandard, ThreefoldOath, LastCommand, Lunge.
+
+Each pattern has its own warning duration and a distinct forward box or ground-area overlap volume. At resolution, the code queries the Pawn collision channel, confirms the player is inside the attack volume, checks visibility, and applies damage once. The mobile boss HUD can display the pattern label through the existing telegraph interface.
+
+**This is an intermediate collision-based prototype, not the final animation-driven combat system.** The overlap volume is evaluated at the telegraph timer's resolution moment; it is not yet activated/deactivated by animation notifies. Lunge does not yet move the boss, Threefold Oath is currently one resolution rather than three timed strikes, Falling Standard and Last Command are simple spherical ground-area checks, and ShieldFeint has no branching animation follow-up. The boss still needs authored montages, weapon socket traces, multi-hit sequencing, bounded movement, per-attack recovery, and in-engine collision tuning.
