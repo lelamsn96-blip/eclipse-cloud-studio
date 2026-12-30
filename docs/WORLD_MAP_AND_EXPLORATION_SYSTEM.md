@@ -2,7 +2,7 @@
 
 ## Current implementation status
 
-The mobile HUD's WORLD MAP menu now displays a readable dark-fantasy regional schematic and the player actor's current Unreal world X/Y coordinates. The screen is an early UI prototype: region names and connections are authored conceptually, not derived from a finished level. It is not yet a true top-down map texture, live minimap, fog-of-war system, or verified geographic representation of a playable world.
+The mobile HUD's WORLD MAP menu currently reads the player world position and heading, then scans nearby placed actors tagged MapCheckpoint, MapBossGate, or MapLandmark. It lists up to 12 nearby tagged locations by distance and relative direction. This is a live location directory, not yet a drawn top-down terrain map, minimap, fog-of-war system, or persistent discovery system. Add the documented tags to actual level actors for them to appear.
 
 ## World layout direction
 
