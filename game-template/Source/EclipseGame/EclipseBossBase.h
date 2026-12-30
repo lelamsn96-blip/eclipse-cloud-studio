@@ -15,6 +15,17 @@ enum class EEclipseBossArchetype : uint8
     EclipseSovereign
 };
 
+UENUM(BlueprintType)
+enum class EEclipseBossAttackPattern : uint8
+{
+    QuickStrike,
+    HeavyImpact,
+    Lunge,
+    ArcaneBurst,
+    WingSweep,
+    EclipseWave
+};
+
 UCLASS()
 class ECLIPSEGAME_API AEclipseBossBase : public AEclipseEnemyBase
 {
@@ -24,6 +35,7 @@ public:
     AEclipseBossBase();
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
@@ -34,6 +46,15 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
     bool IsFinalBoss() const { return bIsFinalBoss; }
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss|Telegraph")
+    bool IsAttackTelegraphActive() const { return bAttackTelegraphActive; }
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss|Telegraph")
+    float GetAttackTelegraphRemaining() const;
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss|Telegraph")
+    FText GetAttackTelegraphLabel() const;
 
 protected:
     virtual void PerformEnemyAttack(AEclipseCharacter* Player) override;
@@ -62,7 +83,26 @@ protected:
     UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss")
     void OnBossPhaseChanged(int32 NewPhase);
 
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss|Telegraph")
+    void OnBossAttackTelegraphStarted(EEclipseBossAttackPattern AttackPattern, float WarningSeconds, int32 Phase);
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss|Telegraph")
+    void OnBossAttackResolved(EEclipseBossAttackPattern AttackPattern, bool bHitTarget);
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss|Telegraph")
+    void OnBossAttackTelegraphCancelled();
+
 private:
     int32 CurrentPhase = 1;
+    bool bAttackTelegraphActive = false;
+    EEclipseBossAttackPattern CurrentAttackPattern = EEclipseBossAttackPattern::QuickStrike;
+    TWeakObjectPtr<AEclipseCharacter> TelegraphTarget;
+    FTimerHandle BossAttackTelegraphTimer;
+
     void UpdateBossPhase();
+    void BeginAttackTelegraph(AEclipseCharacter* Player);
+    void ResolveTelegraphedAttack();
+    void CancelAttackTelegraph();
+    EEclipseBossAttackPattern ChooseAttackPattern() const;
+    float GetAttackWarningDuration() const;
 };
