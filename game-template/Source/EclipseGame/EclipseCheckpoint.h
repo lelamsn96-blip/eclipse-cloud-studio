@@ -22,6 +22,9 @@ struct FEclipseCheckpointEnemyRecord
 
     UPROPERTY()
     TWeakObjectPtr<AEclipseEnemyBase> LiveActor;
+
+    UPROPERTY()
+    bool bRespawnAfterDefeat = true;
 };
 
 UCLASS()
