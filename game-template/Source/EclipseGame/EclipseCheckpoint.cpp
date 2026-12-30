@@ -64,6 +64,11 @@ void AEclipseCheckpoint::CaptureEnemyRoster()
     }
 }
 
+void AEclipseCheckpoint::RestoreCheckpointEnemies()
+{
+    RestoreEnemyRoster();
+}
+
 void AEclipseCheckpoint::RestoreEnemyRoster()
 {
     if (!GetWorld()) return;
