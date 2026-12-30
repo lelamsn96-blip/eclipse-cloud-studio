@@ -36,5 +36,6 @@ Source files and declarations were checked in GitHub after edits. Unreal Editor 
 - Elite enemies use configurable defaults: 1.45x health, 1.5x poise, 1.3x base damage, slightly faster movement and a longer attack interval.
 - Common attacks telegraph for 0.42 seconds; elite attacks telegraph for 0.72 seconds.
 - The attack resolves only after the warning. The target is rechecked for valid state, range and facing, so moving away can avoid the hit.
+- The mobile HUD also displays a countdown for the nearest enemy currently preparing an attack; boss warnings take priority while a boss is active.
 - Blueprint hooks `OnEnemyAttackTelegraphStarted` and `OnEnemyAttackResolved` allow enemy-specific warning animation, sound and impact presentation.
 - These values are initial balance targets, not final tuning. Elite status is assigned per enemy Blueprint through `EnemyRank`.
