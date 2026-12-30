@@ -58,6 +58,7 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy|Checkpoint")
     bool IsDefeated() const { return CurrentHealth <= 0.0f; }
+    virtual bool ShouldRespawnAfterDefeatAtCheckpoint() const { return true; }
 
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy")
     float GetPoisePercent() const { return MaxPoise > 0.0f ? CurrentPoise / MaxPoise : 0.0f; }
