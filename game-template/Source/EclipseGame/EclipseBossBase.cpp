@@ -11,6 +11,7 @@
 #include "Engine/OverlapResult.h"
 #include "Math/RotationMatrix.h"
 #include "TimerManager.h"
+#include "Components/SkeletalMeshComponent.h"
 
 AEclipseBossBase::AEclipseBossBase()
 {
@@ -312,6 +313,79 @@ void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
     OnBossAttackTelegraphStarted(CurrentAttackPattern, Warning, CurrentPhase);
     if (!bUseAnimationNotifiesForAttacks)
         GetWorldTimerManager().SetTimer(BossAttackTelegraphTimer, this, &AEclipseBossBase::ResolveTelegraphedAttack, Warning, false);
+}
+
+void AEclipseBossBase::BeginBossWeaponTrace(FName InnerSocket, FName OuterSocket, float DamageMultiplier, float TraceRadius)
+{
+    USkeletalMeshComponent* Mesh = GetMesh();
+    if (!Mesh || InnerSocket.IsNone() || OuterSocket.IsNone() || !Mesh->DoesSocketExist(InnerSocket) || !Mesh->DoesSocketExist(OuterSocket))
+    {
+        bBossWeaponTraceActive = false;
+        return;
+    }
+
+    BossTraceInnerSocket = InnerSocket;
+    BossTraceOuterSocket = OuterSocket;
+    PreviousInnerSocketLocation = Mesh->GetSocketLocation(InnerSocket);
+    PreviousOuterSocketLocation = Mesh->GetSocketLocation(OuterSocket);
+    BossWeaponTraceDamageMultiplier = FMath::Max(0.0f, DamageMultiplier);
+    BossWeaponTraceRadius = FMath::Clamp(TraceRadius, 2.0f, 60.0f);
+    bBossWeaponTraceHitPlayer = false;
+    bBossWeaponTraceActive = true;
+}
+
+void AEclipseBossBase::TickBossWeaponTrace(FName InnerSocket, FName OuterSocket)
+{
+    USkeletalMeshComponent* Mesh = GetMesh();
+    if (!bBossWeaponTraceActive || bBossWeaponTraceHitPlayer || !Mesh ||
+        InnerSocket != BossTraceInnerSocket || OuterSocket != BossTraceOuterSocket ||
+        !Mesh->DoesSocketExist(InnerSocket) || !Mesh->DoesSocketExist(OuterSocket) || !GetWorld())
+        return;
+
+    const FVector CurrentInner = Mesh->GetSocketLocation(InnerSocket);
+    const FVector CurrentOuter = Mesh->GetSocketLocation(OuterSocket);
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(EclipseBossWeaponSweep), false, this);
+    Params.AddIgnoredActor(this);
+    TArray<FHitResult> Hits;
+    const FCollisionShape Shape = FCollisionShape::MakeSphere(BossWeaponTraceRadius);
+
+    GetWorld()->SweepMultiByChannel(Hits, PreviousInnerSocketLocation, CurrentInner, FQuat::Identity, ECC_Pawn, Shape, Params);
+    bool bHitPlayer = false;
+    for (const FHitResult& Hit : Hits)
+    {
+        if (Hit.GetActor() == UGameplayStatics::GetPlayerCharacter(this, 0)) { bHitPlayer = true; break; }
+    }
+
+    if (!bHitPlayer)
+    {
+        Hits.Reset();
+        GetWorld()->SweepMultiByChannel(Hits, PreviousOuterSocketLocation, CurrentOuter, FQuat::Identity, ECC_Pawn, Shape, Params);
+        for (const FHitResult& Hit : Hits)
+        {
+            if (Hit.GetActor() == UGameplayStatics::GetPlayerCharacter(this, 0)) { bHitPlayer = true; break; }
+        }
+    }
+
+    if (bHitPlayer)
+    {
+        AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+        if (Player && HasBossLineOfSight(Player))
+        {
+            bBossWeaponTraceHitPlayer = true;
+            UGameplayStatics::ApplyDamage(Player, AttackDamage * BossWeaponTraceDamageMultiplier, GetController(), this, UDamageType::StaticClass());
+        }
+    }
+
+    PreviousInnerSocketLocation = CurrentInner;
+    PreviousOuterSocketLocation = CurrentOuter;
+}
+
+void AEclipseBossBase::EndBossWeaponTrace()
+{
+    bBossWeaponTraceActive = false;
+    bBossWeaponTraceHitPlayer = false;
+    BossTraceInnerSocket = NAME_None;
+    BossTraceOuterSocket = NAME_None;
 }
 
 void AEclipseBossBase::NotifyBossAttackImpact()
