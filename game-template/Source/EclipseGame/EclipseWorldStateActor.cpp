@@ -33,6 +33,10 @@ void AEclipseWorldStateActor::BeginPlay()
 {
     Super::BeginPlay();
     ActivationVolume->OnComponentBeginOverlap.AddDynamic(this, &AEclipseWorldStateActor::HandlePlayerEntered);
+    if (ActorType == EEclipseWorldStateActorType::Landmark)
+        Tags.AddUnique(FName(TEXT("MapLandmark")));
+    else if (ActorType == EEclipseWorldStateActorType::Gate)
+        Tags.AddUnique(FName(TEXT("MapBossGate")));
     ApplyState();
 }
 
