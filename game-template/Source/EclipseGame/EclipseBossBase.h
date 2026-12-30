@@ -1,0 +1,68 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "EclipseEnemyBase.h"
+#include "EclipseBossBase.generated.h"
+
+UENUM(BlueprintType)
+enum class EEclipseBossArchetype : uint8
+{
+    DreadKnight,
+    AshenBeast,
+    GraveColossus,
+    RiftOracle,
+    StormWyvern,
+    EclipseSovereign
+};
+
+UCLASS()
+class ECLIPSEGAME_API AEclipseBossBase : public AEclipseEnemyBase
+{
+    GENERATED_BODY()
+
+public:
+    AEclipseBossBase();
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+    virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
+    FText GetBossTitle() const { return BossTitle; }
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
+    int32 GetBossPhase() const { return CurrentPhase; }
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
+    bool IsFinalBoss() const { return bIsFinalBoss; }
+
+protected:
+    virtual void PerformEnemyAttack(AEclipseCharacter* Player) override;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
+    EEclipseBossArchetype BossArchetype = EEclipseBossArchetype::DreadKnight;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
+    FText BossTitle = FText::FromString(TEXT("The Hollow Marshal"));
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
+    bool bIsFinalBoss = false;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases", meta = (ClampMin = "0.1", ClampMax = "0.95"))
+    float SecondPhaseHealthRatio = 0.65f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases", meta = (ClampMin = "0.05", ClampMax = "0.8"))
+    float ThirdPhaseHealthRatio = 0.30f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases")
+    float PhaseTwoDamageMultiplier = 1.25f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases")
+    float PhaseThreeDamageMultiplier = 1.55f;
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss")
+    void OnBossPhaseChanged(int32 NewPhase);
+
+private:
+    int32 CurrentPhase = 1;
+    void UpdateBossPhase();
+};
