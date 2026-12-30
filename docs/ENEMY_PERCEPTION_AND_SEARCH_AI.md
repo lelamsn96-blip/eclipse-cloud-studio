@@ -26,3 +26,5 @@ This is a first-pass reaction system driven by the player's attack state. It is 
 ## Attack-aware enemy defense
 
 Enemy evasion now reacts during the player attack startup window rather than throughout the entire attack recovery. The player exposes the current attack class and facing direction to AI-facing Blueprint logic. Enemies use a more retreat-heavy response to heavy attacks and a more lateral response to quick attacks. This reduces late or recovery-phase false dodges. It remains a coarse startup-state response: the current melee overlap is still a single sphere query, not an animation-driven weapon trace, and no enemy dodge animation or navmesh collision validation has been authored yet.
+
+Guardian enemies also brace when they see a player attack startup and are facing the player. Their existing frontal damage mitigation becomes stronger during that brief response; attacks from the side or rear do not receive the brace benefit. This is a code-level defensive state, not a shield animation or a separate block/parry hitbox.
