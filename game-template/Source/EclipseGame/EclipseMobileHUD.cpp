@@ -1,6 +1,8 @@
 #include "EclipseMobileHUD.h"
 
 #include "EclipseCharacter.h"
+#include "EclipseBossBase.h"
+#include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
@@ -47,6 +49,28 @@ void UEclipseMobileHUD::NativeConstruct()
         Slot->SetPosition(FVector2D(0.0f, 0.0f));
         Slot->SetSize(FVector2D(180.0f, 22.0f));
     }
+
+    BossTitleText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("BossTitleText"));
+    BossTitleText->SetJustification(ETextJustify::Center);
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(BossTitleText))
+    {
+        Slot->SetAnchors(FAnchors(0.5f, 0.055f, 0.5f, 0.055f));
+        Slot->SetAlignment(FVector2D(0.5f, 0.5f));
+        Slot->SetPosition(FVector2D(0.0f, 0.0f));
+        Slot->SetSize(FVector2D(420.0f, 28.0f));
+    }
+    BossHealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("BossHealthBar"));
+    BossHealthBar->SetPercent(1.0f);
+    BossHealthBar->SetFillColorAndOpacity(FLinearColor(0.62f, 0.08f, 0.07f, 1.0f));
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(BossHealthBar))
+    {
+        Slot->SetAnchors(FAnchors(0.5f, 0.085f, 0.5f, 0.085f));
+        Slot->SetAlignment(FVector2D(0.5f, 0.5f));
+        Slot->SetPosition(FVector2D(0.0f, 0.0f));
+        Slot->SetSize(FVector2D(420.0f, 13.0f));
+    }
+    BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
+    BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
 
     StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("StaminaBar"));
     StaminaBar->SetPercent(1.0f);
@@ -159,6 +183,23 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
     {
         if (StaminaBar) StaminaBar->SetPercent(Character->GetStaminaPercent());
         if (HealthBar) HealthBar->SetPercent(Character->GetHealthPercent());
+    }
+    AEclipseBossBase* ActiveBoss = nullptr;
+    for (TActorIterator<AEclipseBossBase> It(GetWorld()); It; ++It)
+    {
+        if (IsValid(*It) && (*It)->GetHealthPercent() > 0.0f) { ActiveBoss = *It; break; }
+    }
+    if (ActiveBoss)
+    {
+        BossTitleText->SetText(ActiveBoss->GetBossTitle());
+        BossTitleText->SetVisibility(ESlateVisibility::Visible);
+        BossHealthBar->SetPercent(ActiveBoss->GetHealthPercent());
+        BossHealthBar->SetVisibility(ESlateVisibility::Visible);
+    }
+    else
+    {
+        BossTitleText->SetVisibility(ESlateVisibility::Collapsed);
+        BossHealthBar->SetVisibility(ESlateVisibility::Collapsed);
     }
 }
 
