@@ -117,7 +117,9 @@ float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Dama
         return 0.0f;
     }
     float GuardedDamage = DamageAmount;
-    if (bIsGuarding && DamageAmount > 0.0f)
+    const bool bAttackFromFront = DamageCauser &&
+        FVector::DotProduct(GetActorForwardVector(), (DamageCauser->GetActorLocation() - GetActorLocation()).GetSafeNormal()) > 0.15f;
+    if (bIsGuarding && bAttackFromFront && DamageAmount > 0.0f)
     {
         const float GuardCost = FMath::Max(1.0f, DamageAmount * 0.55f);
         if (CurrentStamina >= GuardCost)
