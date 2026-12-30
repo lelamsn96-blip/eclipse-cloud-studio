@@ -32,6 +32,18 @@ LANDMARKS = [
     ("AM Landmark - Watchers Ridge", "Landmark_WatchersRidge", (3200, 6200, 1450)),
 ]
 
+REGIONS = [
+    ("AM Region - Ashfall Verge", "Region_AshfallVerge", "Ashfall Verge", (-8800, -5800, 250), (1500, 1350, 520)),
+    ("AM Region - Scorched Causeway", "Region_ScorchedCauseway", "Scorched Causeway", (-6100, -2800, 120), (1450, 1150, 420)),
+    ("AM Region - Hollow Hamlet", "Region_HollowHamlet", "Hollow Hamlet", (-5200, 1200, 260), (1250, 1450, 480)),
+    ("AM Region - March Crossroads", "Region_MarchCrossroads", "March Crossroads", (0, 0, 320), (1450, 1450, 520)),
+    ("AM Region - Broken Aqueduct", "Region_BrokenAqueduct", "Broken Aqueduct", (1800, 3800, 650), (1550, 1250, 560)),
+    ("AM Region - Watchers Ridge", "Region_WatchersRidge", "Watchers Ridge", (3200, 6200, 1450), (1600, 1300, 620)),
+    ("AM Region - Cinderwatch Approach", "Region_CinderwatchApproach", "Cinderwatch Approach", (8200, 1900, 500), (1450, 1350, 500)),
+    ("AM Region - Fenward Trail", "Region_FenwardTrail", "Fenward Trail", (-7200, 6500, 80), (1550, 1400, 500)),
+    ("AM Region - Old Toll Tunnel", "Region_OldTollTunnel", "Old Toll Tunnel", (-1900, -1800, 100), (950, 850, 360)),
+]
+
 # The current native shortcut actor unlocks on player overlap from either side.
 # Directional one-way interaction and a two-sided door assembly need a later pass.
 SHORTCUTS = [
@@ -92,6 +104,7 @@ def build_gameplay_actors():
     # cannot leave the level half-cleared.
     try:
         landmark_type = unreal.EEclipseWorldStateActorType.LANDMARK
+        region_type = unreal.EEclipseWorldStateActorType.REGION
         shortcut_type = unreal.EEclipseWorldStateActorType.SHORTCUT
     except Exception as exc:
         raise RuntimeError(
@@ -101,6 +114,7 @@ def build_gameplay_actors():
     remove_previous()
     created_checkpoints = 0
     created_landmarks = 0
+    created_regions = 0
     created_shortcuts = 0
 
     for label, checkpoint_id, location in CHECKPOINTS:
@@ -116,6 +130,15 @@ def build_gameplay_actors():
         actor.tags.append(unreal.Name("MapLandmark"))
         created_landmarks += 1
 
+    for label, key, display_name, location, extent in REGIONS:
+        actor = spawn_native(world_state_class, label, location)
+        set_required(actor, "ActorType", region_type, label)
+        set_required(actor, "PersistentKey", unreal.Name(key), label)
+        set_required(actor, "DiscoveryDisplayName", unreal.Text(display_name), label)
+        set_required(actor, "ActivationExtent", unreal.Vector(float(extent[0]), float(extent[1]), float(extent[2])), label)
+        actor.tags.append(unreal.Name("MapRegion"))
+        created_regions += 1
+
     for label, key, location, scale in SHORTCUTS:
         actor = spawn_native(world_state_class, label, location)
         set_required(actor, "ActorType", shortcut_type, label)
@@ -129,13 +152,13 @@ def build_gameplay_actors():
 
     unreal.log(
         "ECLIPSE Ashen March gameplay actors placed: "
-        "{} checkpoints, {} landmarks, {} shortcut.".format(
-            created_checkpoints, created_landmarks, created_shortcuts
+        "{} checkpoints, {} landmarks, {} regions, {} shortcut.".format(
+            created_checkpoints, created_landmarks, created_regions, created_shortcuts
         )
     )
     unreal.log_warning(
         "Editor placement only. Compile and test overlap, save/load, checkpoint respawn, "
-        "landmark map filtering, and shortcut collision in Unreal. The shortcut currently "
+        "landmark/region discovery persistence, map filtering, and shortcut collision in Unreal. The shortcut currently "
         "activates from either side; boss gate and boss encounter are not placed by this script."
     )
 
