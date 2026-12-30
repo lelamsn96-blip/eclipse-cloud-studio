@@ -76,16 +76,19 @@ private:
     TObjectPtr<UTextBlock> MapCoordinateText;
 
     UPROPERTY()
+    TObjectPtr<UTextBlock> MapDiscoverySummary;
+
+    UPROPERTY()
     TObjectPtr<UCanvasPanel> MapCanvas;
 
     UPROPERTY()
     TArray<TObjectPtr<UTextBlock>> MapLandmarkMarkers;
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|World Map")
-    FVector2D MapWorldMin = FVector2D(-12000.0f, -12000.0f);
+    FVector2D MapWorldMin = FVector2D(-12000.0f, -9000.0f);
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|World Map")
-    FVector2D MapWorldMax = FVector2D(12000.0f, 12000.0f);
+    FVector2D MapWorldMax = FVector2D(12000.0f, 9000.0f);
 
     UFUNCTION()
     void HandleDodge();
