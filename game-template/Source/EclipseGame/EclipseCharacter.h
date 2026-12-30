@@ -95,6 +95,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     bool EquipInventoryItem(FName ItemId);
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Upgrade")
+    int32 GetWeaponUpgradeLevel(FName ItemId) const;
+
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Upgrade")
     bool UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, int32 AttackPerLevel);
 
