@@ -30,7 +30,18 @@ enum class EEclipseBossAttackPattern : uint8
     StandardBreaker,
     FallingStandard,
     ThreefoldOath,
-    LastCommand
+    LastCommand,
+    BurrowRush,
+    BogSlam,
+    RootSnare,
+    BellQuake,
+    ChainDrag,
+    Starfall,
+    RiftStep,
+    StormDive,
+    TempestBreath,
+    SovereignRend,
+    EclipseNova
 };
 
 UCLASS()
