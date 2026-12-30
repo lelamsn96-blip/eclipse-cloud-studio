@@ -32,6 +32,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
     void RequestAttack();
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
+    void RequestHeavyAttack();
+
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
@@ -91,4 +94,5 @@ private:
     void Dodge();
     void ToggleLockOn();
     void UpdateLockOn(float DeltaSeconds);
+    void ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius);
 };
