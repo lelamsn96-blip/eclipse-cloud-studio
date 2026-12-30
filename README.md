@@ -4,6 +4,17 @@ An independent, phone-first control plane for planning and coordinating Unreal E
 
 > This repository is separate from every older ECLIPSE game project. It does not import or modify their files.
 
+## Approved project target
+
+- Engine: Unreal Engine 5 (Android-compatible project workflow).
+- Game platform: Android phones.
+- Budget: free-only.
+- Control: Android browser.
+- Desired autonomy: autonomous execution for bounded, reversible tasks.
+- Current status: repository automation works; background coding agent and Unreal GPU runner are not connected.
+
+See `docs/ANDROID_TARGET.md` and `config/android-target.json` for the approved mobile target and implementation rules.
+
 ## Current status
 
 **Mobile dashboard deployed; task orchestration, deterministic planning, and repository validation are working. Background autonomous AI coding and Unreal builds are not connected.**
@@ -37,10 +48,12 @@ See `docs/AGENT_RUNTIME.md` for the exact current boundary and the future requir
 
 - `docs/ARCHITECTURE.md` — system boundaries and service roles.
 - `docs/ROADMAP.md` — staged implementation plan.
+- `docs/ANDROID_TARGET.md` — Android game target, rendering policy, and production sequence.
 - `docs/AGENT_PLANNER.md` — current planner behavior and limitations.
 - `docs/AGENT_RUNTIME.md` — current chat-driven operation and future agent requirements.
 - `docs/AGENT_CONTRACT.md` — structured task contract and deny-by-default rules.
 - `config/studio.json` — machine-readable studio configuration.
+- `config/android-target.json` — Android platform and performance target.
 - `tasks/queue.json` — initial task queue.
 - `scripts/task_manager.py` — task queue CLI.
 - `scripts/agent_planner.py` — deterministic plan generator, not an AI agent.
@@ -57,7 +70,7 @@ A dependency-free task manager is available in `scripts/task_manager.py`. It rea
 
 ```bash
 python scripts/task_manager.py list
-python scripts/task_manager.py add STUDIO-010 "Create combat prototype" --priority high
+python scripts/task_manager.py add STUDIO-010 "Create Android gameplay prototype" --priority high
 python scripts/task_manager.py update STUDIO-010 --status ready
 python -m unittest discover -s tests -v
 python scripts/task_contract.py tasks/examples/task-contract.example.json
@@ -67,8 +80,8 @@ The manager enforces valid state transitions, completed dependencies, a two-retr
 
 ## Security and cost boundaries
 
-1. Keep this studio repository separate from the actual game repository.
-2. Never commit API keys, tokens, passwords, or other credentials.
+1. Keep this studio repository private where possible; keep the actual game project in a separate private repository.
+2. Never commit API keys, tokens, passwords, signing keys, or other credentials.
 3. Do not execute arbitrary shell commands taken from issue text.
 4. Keep model use, paid infrastructure, destructive changes, and public releases disabled until explicitly reviewed and approved.
 5. Give any future agent access only to the specific repository and branch it needs; prefer pull requests over direct writes to the default branch.
@@ -76,12 +89,11 @@ The manager enforces valid state transitions, completed dependencies, a two-retr
 
 ## First setup and future integrations
 
-Keep this studio repository private. Create a separate private Unreal game repository when ready. Only configure a model provider or runner after verifying its current eligibility, terms, free-tier limits, permissions, and compatibility. Never paste credentials into chat or source files.
+Create a separate private Unreal game repository when ready. Only configure a model provider or runner after verifying its current eligibility, terms, free-tier limits, permissions, and compatibility. Never paste credentials into chat or source files.
 
 ## Evidence rule
 
 A stage is complete only when its automated checks pass and evidence is recorded. A written plan or generated files alone do not count as a successful Unreal build.
-
 
 ## Mobile task contract builder
 
