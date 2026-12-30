@@ -135,54 +135,82 @@ void AEclipseBossBase::PerformEnemyAttack(AEclipseCharacter* Player)
     BeginAttackTelegraph(Player);
 }
 
-EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern() const
+EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern()
 {
-    const AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
-    // Bosses pressure a sustained guard, but do not receive hidden player-state information.
-    if (Player && Player->IsGuarding())
-        return EEclipseBossAttackPattern::HeavyImpact;
-    if (Player && Player->IsDodgeInvulnerable())
-        return EEclipseBossAttackPattern::QuickStrike;
+    AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+    TArray<EEclipseBossAttackPattern> Candidates;
+
+    // Build only attacks belonging to this boss and its current phase.
     switch (BossArchetype)
     {
     case EEclipseBossArchetype::DreadKnight:
         if (CurrentPhase == 1)
         {
-            const int32 Pick = FMath::RandRange(0, 3);
-            if (Pick == 0) return EEclipseBossAttackPattern::QuickStrike;
-            if (Pick == 1) return EEclipseBossAttackPattern::HeavyImpact;
-            if (Pick == 2) return EEclipseBossAttackPattern::Lunge;
-            return EEclipseBossAttackPattern::PommelCheck;
+            Candidates = { EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::HeavyImpact,
+                EEclipseBossAttackPattern::Lunge, EEclipseBossAttackPattern::PommelCheck };
         }
-        if (CurrentPhase == 2)
+        else if (CurrentPhase == 2)
         {
-            const int32 Pick = FMath::RandRange(0, 3);
-            if (Pick == 0) return EEclipseBossAttackPattern::ShieldFeint;
-            if (Pick == 1) return EEclipseBossAttackPattern::CrossingStep;
-            if (Pick == 2) return EEclipseBossAttackPattern::StandardBreaker;
-            return EEclipseBossAttackPattern::HeavyImpact;
+            Candidates = { EEclipseBossAttackPattern::ShieldFeint, EEclipseBossAttackPattern::CrossingStep,
+                EEclipseBossAttackPattern::StandardBreaker, EEclipseBossAttackPattern::HeavyImpact };
         }
+        else
         {
-            const int32 Pick = FMath::RandRange(0, 3);
-            if (Pick == 0) return EEclipseBossAttackPattern::FallingStandard;
-            if (Pick == 1) return EEclipseBossAttackPattern::ThreefoldOath;
-            if (Pick == 2) return EEclipseBossAttackPattern::LastCommand;
-            return EEclipseBossAttackPattern::Lunge;
+            Candidates = { EEclipseBossAttackPattern::FallingStandard, EEclipseBossAttackPattern::ThreefoldOath,
+                EEclipseBossAttackPattern::LastCommand, EEclipseBossAttackPattern::Lunge };
         }
+        break;
     case EEclipseBossArchetype::AshenBeast:
-        return FMath::RandRange(0, 2) == 0 ? EEclipseBossAttackPattern::QuickStrike : EEclipseBossAttackPattern::Lunge;
+        Candidates = { EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::Lunge };
+        break;
     case EEclipseBossArchetype::GraveColossus:
-        return FMath::RandRange(0, 3) == 0 ? EEclipseBossAttackPattern::QuickStrike : EEclipseBossAttackPattern::HeavyImpact;
+        Candidates = { EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::HeavyImpact };
+        break;
     case EEclipseBossArchetype::RiftOracle:
-        return CurrentPhase >= 3 && FMath::RandBool() ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::ArcaneBurst;
+        Candidates = { EEclipseBossAttackPattern::ArcaneBurst, EEclipseBossAttackPattern::EclipseWave };
+        break;
     case EEclipseBossArchetype::StormWyvern:
-        return FMath::RandBool() ? EEclipseBossAttackPattern::WingSweep : EEclipseBossAttackPattern::Lunge;
+        Candidates = { EEclipseBossAttackPattern::WingSweep, EEclipseBossAttackPattern::Lunge };
+        break;
     case EEclipseBossArchetype::EclipseSovereign:
-        if (CurrentPhase == 1) return EEclipseBossAttackPattern::QuickStrike;
-        return FMath::RandBool() ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::HeavyImpact;
+        Candidates = { EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::HeavyImpact };
+        if (CurrentPhase >= 2) Candidates.Add(EEclipseBossAttackPattern::EclipseWave);
+        break;
     default:
-        return EEclipseBossAttackPattern::QuickStrike;
+        Candidates.Add(EEclipseBossAttackPattern::QuickStrike);
+        break;
     }
+
+    // Respond to readable player behaviour: guarding and spacing, never private dodge-button state.
+    if (Player)
+    {
+        const float Distance = FVector::Dist2D(GetActorLocation(), Player->GetActorLocation());
+        if (Player->IsGuarding())
+        {
+            if (BossArchetype == EEclipseBossArchetype::DreadKnight ||
+                BossArchetype == EEclipseBossArchetype::GraveColossus ||
+                BossArchetype == EEclipseBossArchetype::EclipseSovereign)
+                Candidates.Add(EEclipseBossAttackPattern::HeavyImpact);
+        }
+        if (Distance > AttackRange * 1.45f &&
+            (BossArchetype == EEclipseBossArchetype::DreadKnight ||
+             BossArchetype == EEclipseBossArchetype::AshenBeast ||
+             BossArchetype == EEclipseBossArchetype::StormWyvern))
+        {
+            Candidates.Add(EEclipseBossAttackPattern::Lunge);
+        }
+    }
+
+    // Avoid repeating the previous move when another valid option exists.
+    if (bHasPreviousAttackPattern && Candidates.Num() > 1)
+        Candidates.Remove(PreviousAttackPattern);
+
+    const int32 Pick = FMath::RandRange(0, Candidates.Num() - 1);
+    const EEclipseBossAttackPattern Selected = Candidates.IsValidIndex(Pick)
+        ? Candidates[Pick] : EEclipseBossAttackPattern::QuickStrike;
+    PreviousAttackPattern = Selected;
+    bHasPreviousAttackPattern = true;
+    return Selected;
 }
 
 float AEclipseBossBase::GetAttackWarningDuration() const
