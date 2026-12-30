@@ -258,6 +258,8 @@ void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
     // Adapt the next move to the player's currently visible defensive commitment.
     if (Player->IsGuarding())
         CurrentAttackType = EEclipseEnemyAttackType::Heavy;
+    else if (Player->IsDodgeInvulnerable())
+        CurrentAttackType = EEclipseEnemyAttackType::Quick;
     else if (Player->GetStaminaPercent() < 0.22f)
         CurrentAttackType = EEclipseEnemyAttackType::Lunge;
     else if (EnemyBehavior == EEclipseEnemyBehavior::Ranged)
