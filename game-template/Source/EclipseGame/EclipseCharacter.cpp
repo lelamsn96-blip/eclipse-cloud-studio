@@ -95,9 +95,11 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
     ParryCooldownRemaining = FMath::Max(0.0f, ParryCooldownRemaining - DeltaSeconds);
     if (bIsGuarding)
     {
+        GuardHoldSeconds += DeltaSeconds;
         CurrentStamina = FMath::Max(0.0f, CurrentStamina - GuardStaminaPerSecond * DeltaSeconds);
-        if (CurrentStamina <= 0.0f) bIsGuarding = false;
+        if (CurrentStamina <= 0.0f) { bIsGuarding = false; GuardHoldSeconds = 0.0f; }
     }
+    else GuardHoldSeconds = 0.0f;
     if (!bIsGuarding && !bIsHeavyCharging && DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
     const float CarryRatio = GetInventoryWeight() / 30.0f;
@@ -207,6 +209,7 @@ void AEclipseCharacter::ToggleGuard()
 {
     if (CurrentHealth <= 0.0f || bIsDead || bAttackInProgress || bIsHeavyCharging) return;
     bIsGuarding = !bIsGuarding;
+    GuardHoldSeconds = 0.0f;
     if (bIsGuarding) bParryWindowActive = false;
 }
 
@@ -326,6 +329,7 @@ void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep, fl
     PendingAttackStartup = Startup * SpeedScale * (bHeavyAttack ? (1.0f + 0.35f * ChargeRatio) : 1.0f);
     PendingAttackRecovery = Recovery * SpeedScale;
     bAttackInProgress = true;
+    ++CombatActionSerial;
     UAISense_Hearing::ReportNoiseEvent(GetWorld(), GetActorLocation(), bHeavyAttack ? 1.0f : 0.65f, this, bHeavyAttack ? 2600.0f : 1500.0f, FName(TEXT("PlayerWeaponAttack")));
     bAttackStartupActive = true;
     bCurrentAttackHeavy = bHeavyAttack;
