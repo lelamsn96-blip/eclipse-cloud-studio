@@ -7,6 +7,7 @@
 class UProgressBar;
 class UButton;
 class UTextBlock;
+class UWidget;
 
 UCLASS()
 class ECLIPSEGAME_API UEclipseMobileHUD : public UUserWidget
