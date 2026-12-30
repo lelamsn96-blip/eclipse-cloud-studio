@@ -383,7 +383,8 @@ bool AEclipseCharacter::TrySpendEchoes(int32 Amount)
 void AEclipseCharacter::AddEchoes(int32 Amount)
 {
     if (Amount <= 0) return;
-    Echoes = FMath::Clamp(Echoes + Amount, 0, MAX_int32);
+    const int64 NewBalance = static_cast<int64>(Echoes) + static_cast<int64>(Amount);
+    Echoes = static_cast<int32>(FMath::Clamp<int64>(NewBalance, 0, MAX_int32));
     SaveProgress();
 }
 
