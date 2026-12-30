@@ -42,6 +42,9 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
     TObjectPtr<UBoxComponent> ActivationVolume;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State", meta=(ClampMin="100.0"))
+    FVector ActivationExtent = FVector(260.0f, 260.0f, 180.0f);
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ECLIPSE|World State")
     EEclipseWorldStateActorType ActorType = EEclipseWorldStateActorType::Gate;
 
