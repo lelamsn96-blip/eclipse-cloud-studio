@@ -127,6 +127,8 @@ def build_gameplay_actors():
         actor = spawn_native(world_state_class, label, location)
         set_required(actor, "ActorType", landmark_type, label)
         set_required(actor, "PersistentKey", unreal.Name(key), label)
+        display_name = key.replace("Landmark_", "").replace("_", " ")
+        set_required(actor, "DiscoveryDisplayName", unreal.Text(display_name), label)
         actor.tags.append(unreal.Name("MapLandmark"))
         created_landmarks += 1
 
