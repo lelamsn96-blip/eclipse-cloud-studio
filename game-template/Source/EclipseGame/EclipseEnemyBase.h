@@ -170,8 +170,11 @@ private:
     FVector PatrolTargetLocation = FVector::ZeroVector;
     float PatrolPauseRemaining = 0.0f;
     float RetreatCommitRemaining = 0.0f;
+    FVector RetreatTargetLocation = FVector::ZeroVector;
     bool bPatrolTargetValid = false;
     bool bPatrolWaiting = false;
+    bool bPatrolMoveIssued = false;
+    bool bRetreatMoveIssued = false;
     bool bAmbushReady = false;
     bool bAmbushAttackPending = false;
     bool bRetreating = false;
