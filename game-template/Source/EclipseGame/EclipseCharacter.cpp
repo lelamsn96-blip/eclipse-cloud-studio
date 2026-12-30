@@ -6,6 +6,8 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/InputComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Engine/World.h"
 
 AEclipseCharacter::AEclipseCharacter()
 {
@@ -30,11 +32,24 @@ AEclipseCharacter::AEclipseCharacter()
 void AEclipseCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (DodgeCooldownRemaining > 0.0f)
-        DodgeCooldownRemaining = FMath::Max(0.0f, DodgeCooldownRemaining - DeltaSeconds);
+    DodgeCooldownRemaining = FMath::Max(0.0f, DodgeCooldownRemaining - DeltaSeconds);
+    AttackCooldownRemaining = FMath::Max(0.0f, AttackCooldownRemaining - DeltaSeconds);
     if (DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
     UpdateLockOn(DeltaSeconds);
+}
+
+float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+    const float AppliedDamage = FMath::Clamp(DamageAmount, 0.0f, CurrentHealth);
+    CurrentHealth -= AppliedDamage;
+    if (CurrentHealth <= 0.0f)
+    {
+        CurrentHealth = 0.0f;
+        DisableInput(Cast<APlayerController>(GetController()));
+        GetCharacterMovement()->DisableMovement();
+    }
+    return AppliedDamage;
 }
 
 void AEclipseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -71,7 +86,7 @@ void AEclipseCharacter::LookUp(float Value) { if (!LockedTarget.IsValid()) AddCo
 
 void AEclipseCharacter::Dodge()
 {
-    if (CurrentStamina < DodgeStaminaCost || DodgeCooldownRemaining > 0.0f || !GetCharacterMovement()) return;
+    if (CurrentStamina < DodgeStaminaCost || DodgeCooldownRemaining > 0.0f || !GetCharacterMovement() || CurrentHealth <= 0.0f) return;
     FVector DodgeDirection = GetLastMovementInputVector().GetSafeNormal();
     if (DodgeDirection.IsNearlyZero() && Controller)
         DodgeDirection = FRotationMatrix(FRotator(0.0f, Controller->GetControlRotation().Yaw, 0.0f)).GetUnitAxis(EAxis::X);
@@ -110,5 +125,30 @@ void AEclipseCharacter::UpdateLockOn(float DeltaSeconds)
 
 void AEclipseCharacter::RequestAttack()
 {
-    // Placeholder only: animation, weapon trace, and damage are not implemented yet.
+    if (CurrentHealth <= 0.0f || AttackCooldownRemaining > 0.0f || CurrentStamina < AttackStaminaCost) return;
+    CurrentStamina -= AttackStaminaCost;
+    AttackCooldownRemaining = AttackCooldown;
+
+    const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
+    const FVector Forward = LockedTarget.IsValid()
+        ? (LockedTarget->GetActorLocation() - Start).GetSafeNormal()
+        : GetActorForwardVector();
+    const FVector Center = Start + Forward * (AttackRange * 0.55f);
+    FCollisionObjectQueryParams ObjectQuery;
+    ObjectQuery.AddObjectTypesToQuery(ECC_Pawn);
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(EclipseMeleeAttack), false, this);
+    TArray<FOverlapResult> Hits;
+    GetWorld()->OverlapMultiByObjectType(Hits, Center, FQuat::Identity, ObjectQuery, FCollisionShape::MakeSphere(AttackRange * 0.55f), QueryParams);
+
+    AActor* BestEnemy = nullptr;
+    float BestDistance = TNumericLimits<float>::Max();
+    for (const FOverlapResult& Hit : Hits)
+    {
+        AActor* Candidate = Hit.GetActor();
+        if (!Candidate || !Candidate->ActorHasTag(FName("Enemy"))) continue;
+        const float Distance = FVector::DistSquared(Start, Candidate->GetActorLocation());
+        if (Distance < BestDistance) { BestDistance = Distance; BestEnemy = Candidate; }
+    }
+    if (BestEnemy)
+        UGameplayStatics::ApplyDamage(BestEnemy, AttackDamage, GetController(), this, UDamageType::StaticClass());
 }
