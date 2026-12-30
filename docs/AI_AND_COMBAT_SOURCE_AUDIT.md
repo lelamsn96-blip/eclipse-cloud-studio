@@ -11,7 +11,7 @@ This is a source-level audit only. It is not an Unreal Editor compile, gameplay 
 - Cancelling an enemy attack telegraph clears pending ambush damage, preventing a later unrelated attack from inheriting the ambush multiplier.
 - Boss attack telegraphs now use the base enemy telegraph-cancellation hook. A poise stagger, death, or end-play cancellation can therefore stop the boss timer too, instead of only cancelling normal enemy attacks.
 - Patrol and retreat navigation requests are tracked so accepted MoveTo requests are not restarted every Tick.
-- The map overlay is now opened from the WORLD MAP menu entry and updates the player marker from world coordinates.
+- The map overlay is now opened from the WORLD MAP menu entry, updates the player marker from world coordinates, and renders up to 12 nearby tagged checkpoints, boss gates, and landmarks (`MapCheckpoint`, `MapBossGate`, `MapLandmark`).
 
 ## Current behavior coverage
 
@@ -31,7 +31,7 @@ This is a source-level audit only. It is not an Unreal Editor compile, gameplay 
 1. No Unreal 5.8 compile has been run. Header/API compatibility remains unverified.
 2. No authored Unreal level, NavMesh, enemy Blueprint placements, meshes, skeletons, animation blueprints, montages, hitbox traces, projectile actors, VFX, or audio assets are included in this source-only test.
 3. Ranged enemy and several boss patterns currently resolve as timed direct-damage checks rather than real projectiles, cones, or animated hit volumes.
-4. The map is a placeholder canvas with illustrative region labels and a coordinate-based player marker. It is not a surveyed world map and has no live landmark/road/discovery integration.
+4. The map now has live tagged-location markers and a coordinate-based player marker, but its region artwork/labels are still illustrative. Roads, explored-area fog, discovery state, terrain contours, and true world-map geometry are not implemented.
 5. Group coordination scans active enemies and is not yet a scalable squad manager. Large enemy counts need profiling.
 6. Mobile controls use legacy axis/action bindings plus UMG touch buttons. Enhanced Input is enabled in the project, but mapping contexts and touch-specific Enhanced Input assets have not been authored.
 7. Hearing does not yet include footsteps, sprint, environmental sounds, or world-object noise sources.
