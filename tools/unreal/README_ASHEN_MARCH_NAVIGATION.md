@@ -1,6 +1,14 @@
 # Ashen March navigation setup
 
-Run `SetupAshenMarchNavigation.py` after `BuildAshenMarchGreybox.py` in the Unreal Editor Python environment.
+## Editor script order
+
+Run these scripts in the Unreal Editor Python environment, in this order:
+
+1. `BuildAshenMarchGreybox.py` — creates primitive ground pads, route segments, aqueduct supports, and silhouette proxies.
+2. `SetupAshenMarchNavigation.py` — creates the initial NavMesh bounds volume and temporary route-anchor TargetPoints.
+3. `BuildAshenMarchGameplayActors.py` — after the ECLIPSEGame C++ module compiles, replaces the checkpoint/landmark TargetPoint placeholders with native checkpoint and world-state actors, then places the Old Toll Tunnel shortcut actor.
+
+Enable the **Python Editor Script Plugin** before running these scripts. Save the level manually after inspecting the generated actors. `ConvertAshenMarchCheckpoints.py` is an older checkpoint-only conversion path; do not run it after `BuildAshenMarchGameplayActors.py`.
 
 It adds:
 - A broad `NavMeshBoundsVolume` placeholder for the region.
@@ -48,3 +56,19 @@ Each functional checkpoint captures a local roster of enemy classes and their or
 The default capture radius is 4,200 Unreal units and can be adjusted per checkpoint in the editor. This is an initial local-region solution for enemies already present when the checkpoint begins play. Enemies spawned later by encounter scripts, bosses, one-time NPCs, loot persistence, and save/load persistence of enemy defeat state still need dedicated encounter-state handling. Test overlapping checkpoint radii and actor spawn collision in the actual level.
 
 Boss subclasses are captured as encounter actors so living bosses can reset after player death/rest, but their per-class respawn policy is false after defeat: a defeated boss is not recreated by this local checkpoint roster. Persistent boss-defeat state across a full game restart still needs to be stored in the save game / world-state system.
+
+
+## Gameplay actor placement pass
+
+`BuildAshenMarchGameplayActors.py` places:
+- Two native `AEclipseCheckpoint` actors at AM_CP01 and AM_CP02.
+- Five native `AEclipseWorldStateActor` landmarks with persistent keys for Ashfall Verge, Hollow Hamlet, March Crossroads, Broken Aqueduct, and Watcher's Ridge.
+- One native Old Toll Tunnel shortcut blocker with persistent key `Shortcut_OldTollTunnel`.
+
+The script removes only its own generated actors and the exact temporary TargetPoint labels produced by the navigation setup script. It does not remove unrelated level content.
+
+The shortcut actor currently activates by player overlap from either side. It is not yet a directional one-way interaction. The Cinderwatch boss gate is intentionally not placed in this first-region script because the Hollow Marshal's actual boss arena belongs deeper inside Cinderwatch Keep, not at the region boundary. No boss actor or arena is spawned by this pass.
+
+## Remaining in-editor validation
+
+Compile the C++ module first, then run the scripts and save the level. Verify the reflected enum/property names work in the installed UE 5.8 build, actor overlaps fire, checkpoint rest/respawn and enemy roster behavior, landmark discovery persists and filters map markers, and shortcut collision opens correctly. Build and inspect NavMesh coverage; the broad bounds volume is not a guarantee of walkable navigation. These scripts have not been executed in Unreal in this environment.
