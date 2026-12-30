@@ -1,4 +1,5 @@
 #include "EclipseCheckpoint.h"
+#include "EclipseWorldStateLibrary.h"
 
 #include "EclipseCharacter.h"
 #include "Components/SphereComponent.h"
@@ -111,6 +112,7 @@ void AEclipseCheckpoint::HandlePlayerEntered(UPrimitiveComponent* OverlappedComp
 
     bActivatedDuringVisit = true;
     Player->RestAtCheckpoint(GetActorTransform());
+    UEclipseWorldStateLibrary::SetCheckpointDiscovered(CheckpointId);
     RestoreEnemyRoster();
     UE_LOG(LogTemp, Log, TEXT("ECLIPSE checkpoint activated: %s"), *CheckpointId.ToString());
 }
