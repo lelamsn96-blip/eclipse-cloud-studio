@@ -1,6 +1,7 @@
 #include "EclipseBossBase.h"
 
 #include "EclipseCharacter.h"
+#include "EclipseSaveGame.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
@@ -24,6 +25,21 @@ AEclipseBossBase::AEclipseBossBase()
 void AEclipseBossBase::BeginPlay()
 {
     Super::BeginPlay();
+
+    // Stable keys are preferred; actor name is a fallback for early blockout testing.
+    const FName StateKey = PersistentBossKey.IsNone() ? GetFName() : PersistentBossKey;
+    if (UGameplayStatics::DoesSaveGameExist(TEXT("EclipseSaveSlot"), 0))
+    {
+        if (UEclipseSaveGame* Save = Cast<UEclipseSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("EclipseSaveSlot"), 0)))
+        {
+            if (Save->DefeatedBossKeys.Contains(StateKey))
+            {
+                Destroy();
+                return;
+            }
+        }
+    }
+
     CurrentHealth = MaxHealth;
     CurrentPoise = MaxPoise;
 
@@ -274,6 +290,20 @@ float AEclipseBossBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
         {
             Player->AddExperience(bIsFinalBoss ? 2500 : 500);
             Player->AddEchoes(bIsFinalBoss ? 5000 : 900);
+        }
+
+        // Record the defeat in the same save slot as player progression.
+        UEclipseSaveGame* Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
+        if (UGameplayStatics::DoesSaveGameExist(TEXT("EclipseSaveSlot"), 0))
+        {
+            if (UEclipseSaveGame* Existing = Cast<UEclipseSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("EclipseSaveSlot"), 0)))
+                Save = Existing;
+        }
+        if (Save)
+        {
+            const FName StateKey = PersistentBossKey.IsNone() ? GetFName() : PersistentBossKey;
+            Save->DefeatedBossKeys.AddUnique(StateKey);
+            UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
         }
     }
     return Applied;
