@@ -99,3 +99,10 @@ The native map data bridge is exposed through `UEclipseWorldStateLibrary`:
 - Region and landmark keys remain persistent. Region/landmark markers are omitted until discovered. Bosses are omitted until discovered. Checkpoints are omitted until activated.
 
 This is a data/API integration stage, not a finished map screen. The repository still needs a UMG map widget, map background/terrain artwork, player-position marker, legend, zoom/pan, map-open input, and actual fog-of-war/terrain reveal. The query scans actors currently loaded in the active world; when world partition/streaming is introduced, refresh the marker list after relevant sublevels load. Boss marker persistence and map data must be tested in Unreal after compilation.
+
+
+## Discovered-region survey patches and editor volume sync
+
+The world-state actor now reapplies its editable `ActivationExtent` to the attached box in `OnConstruction`, so the extents configured by the Ashen March placement script affect the actual overlap volume in the editor instead of only changing a stored property. The HUD survey map draws a translucent rectangular survey patch for each persistently discovered region using that actor's configured X/Y extents. Unvisited regions remain absent, discovered region labels are prioritised, and the player marker is placed above the revealed patches.
+
+These patches are approximate discovery coverage rectangles derived from region trigger bounds, not surveyed terrain geometry. They do not reproduce roads, elevation, cliffs, coastlines, or dungeon interiors. Verify the box extents and map projection in Unreal after compiling and running the placement script.
