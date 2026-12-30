@@ -24,6 +24,15 @@ void UEclipseMobileHUD::NativeConstruct()
         Slot->SetSize(FVector2D(180.0f, 28.0f));
     }
 
+    HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
+    HealthBar->SetPercent(1.0f);
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HealthBar))
+    {
+        Slot->SetAnchors(FAnchors(0.03f, 0.115f, 0.03f, 0.115f));
+        Slot->SetPosition(FVector2D(0.0f, 0.0f));
+        Slot->SetSize(FVector2D(230.0f, 18.0f));
+    }
+
     StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("StaminaBar"));
     StaminaBar->SetPercent(1.0f);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StaminaBar))
@@ -66,6 +75,10 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         if (StaminaBar)
         {
             StaminaBar->SetPercent(Character->GetStaminaPercent());
+        }
+        if (HealthBar)
+        {
+            HealthBar->SetPercent(Character->GetHealthPercent());
         }
     }
 }
