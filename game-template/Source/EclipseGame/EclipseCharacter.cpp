@@ -125,20 +125,30 @@ void AEclipseCharacter::UpdateLockOn(float DeltaSeconds)
 
 void AEclipseCharacter::RequestAttack()
 {
-    if (CurrentHealth <= 0.0f || AttackCooldownRemaining > 0.0f || CurrentStamina < AttackStaminaCost) return;
-    CurrentStamina -= AttackStaminaCost;
-    AttackCooldownRemaining = AttackCooldown;
+    ExecuteMeleeAttack(AttackDamage, AttackStaminaCost, AttackCooldown, AttackRange);
+}
+
+void AEclipseCharacter::RequestHeavyAttack()
+{
+    ExecuteMeleeAttack(55.0f, 34.0f, 1.05f, 225.0f);
+}
+
+void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius)
+{
+    if (CurrentHealth <= 0.0f || AttackCooldownRemaining > 0.0f || CurrentStamina < StaminaCost) return;
+    CurrentStamina -= StaminaCost;
+    AttackCooldownRemaining = Cooldown;
 
     const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
     const FVector Forward = LockedTarget.IsValid()
         ? (LockedTarget->GetActorLocation() - Start).GetSafeNormal()
         : GetActorForwardVector();
-    const FVector Center = Start + Forward * (AttackRange * 0.55f);
+    const FVector Center = Start + Forward * (Radius * 0.55f);
     FCollisionObjectQueryParams ObjectQuery;
     ObjectQuery.AddObjectTypesToQuery(ECC_Pawn);
     FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(EclipseMeleeAttack), false, this);
     TArray<FOverlapResult> Hits;
-    GetWorld()->OverlapMultiByObjectType(Hits, Center, FQuat::Identity, ObjectQuery, FCollisionShape::MakeSphere(AttackRange * 0.55f), QueryParams);
+    GetWorld()->OverlapMultiByObjectType(Hits, Center, FQuat::Identity, ObjectQuery, FCollisionShape::MakeSphere(Radius * 0.55f), QueryParams);
 
     AActor* BestEnemy = nullptr;
     float BestDistance = TNumericLimits<float>::Max();
@@ -150,5 +160,5 @@ void AEclipseCharacter::RequestAttack()
         if (Distance < BestDistance) { BestDistance = Distance; BestEnemy = Candidate; }
     }
     if (BestEnemy)
-        UGameplayStatics::ApplyDamage(BestEnemy, AttackDamage, GetController(), this, UDamageType::StaticClass());
+        UGameplayStatics::ApplyDamage(BestEnemy, Damage, GetController(), this, UDamageType::StaticClass());
 }
