@@ -58,6 +58,7 @@ public:
 
 protected:
     virtual void PerformEnemyAttack(AEclipseCharacter* Player) override;
+    virtual void CancelEnemyAttackTelegraph() override;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
     EEclipseBossArchetype BossArchetype = EEclipseBossArchetype::DreadKnight;
