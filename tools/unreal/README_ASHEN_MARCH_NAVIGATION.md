@@ -113,3 +113,10 @@ Run `BuildCinderwatchKeepGreybox.py` after the Ashen March passes when preparing
 After the Cinderwatch architectural greybox is in place, run `BuildCinderwatchEncounterAnchors.py` to create 12 editor-visible TargetPoint markers across the approach, gatehouse, courtyard, optional side chambers, inner hall, and oath-hall threshold. Each marker is tagged `ECLIPSE_CW_EncounterAnchor`; the label records the intended enemy behavior profile.
 
 These are planning markers only. They do not spawn enemies or implement AI/encounter activation. Use them to position the actual enemy Blueprint actors and author local patrol/activation logic after checking NavMesh. Follow the composition and validation guidance in `docs/CINDERWATCH_ENCOUNTER_LAYOUT.md`. No Unreal execution or gameplay test has been performed.
+
+
+## Region discovery volumes
+
+The current `BuildAshenMarchGameplayActors.py` pass also places nine native region discovery volumes: Ashfall Verge, Scorched Causeway, Hollow Hamlet, March Crossroads, Broken Aqueduct, Watcher's Ridge, Cinderwatch Approach, Fenward Trail, and Old Toll Tunnel. Each uses Actor Type = Region, a stable `Region_...` key, a display name, and a broad configurable box extent. Region actors are hidden/non-blocking; entering one saves the region key and fires `OnRegionDiscovered` for Blueprint presentation.
+
+These extents are approximate discovery boundaries, not precise biome borders. They may overlap at route junctions and must be inspected/tuned in Unreal. The region event can drive a title card or sound cue, but this pass does not yet reveal terrain pixels, draw fog-of-war, or create a completed map. The script has not been executed in Unreal here.
