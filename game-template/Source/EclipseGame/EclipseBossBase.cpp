@@ -102,6 +102,8 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern() const
     // Bosses pressure a sustained guard, but do not receive hidden player-state information.
     if (Player && Player->IsGuarding())
         return EEclipseBossAttackPattern::HeavyImpact;
+    if (Player && Player->IsDodgeInvulnerable())
+        return EEclipseBossAttackPattern::QuickStrike;
     switch (BossArchetype)
     {
     case EEclipseBossArchetype::DreadKnight:
