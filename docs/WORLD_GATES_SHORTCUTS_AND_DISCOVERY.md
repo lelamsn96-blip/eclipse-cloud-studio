@@ -118,3 +118,8 @@ The map refresh now places every discovered Ashen March region label before seco
 Each discovered region now contributes a translucent survey patch to the mobile map. Patch size is derived from the placed region actor's configured activation extent, so unvisited regions remain blank while visited areas become visible. The player marker and region labels are drawn above the reveal layer.
 
 The patch is only a rough surveyed-area footprint. It is not the final hand-drawn map and does not reveal exact road geometry, elevation, cliffs, coastlines, or dungeon interiors. It should be layered with authored cartography once the Ashen March terrain is built in Unreal.
+
+
+## Map region footprint data
+
+Discovered map-marker data now carries a normalized half-extent for region actors. The mobile HUD uses that value to draw approximate translucent region footprints before labels and pins, while undiscovered regions contribute neither a footprint nor a label. Region markers are sorted ahead of secondary map pins so the twelve/twenty-four marker display limit cannot conceal discovered regions.
