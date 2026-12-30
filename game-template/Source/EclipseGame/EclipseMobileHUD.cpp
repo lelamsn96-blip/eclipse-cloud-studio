@@ -183,6 +183,11 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
     {
         if (StaminaBar) StaminaBar->SetPercent(Character->GetStaminaPercent());
         if (HealthBar) HealthBar->SetPercent(Character->GetHealthPercent());
+        if (GuardButton)
+        {
+            if (UTextBlock* GuardLabel = Cast<UTextBlock>(GuardButton->GetChildAt(0)))
+                GuardLabel->SetText(FText::FromString(Character->IsGuarding() ? TEXT("GUARD ON") : TEXT("GUARD")));
+        }
     }
     AEclipseBossBase* ActiveBoss = nullptr;
     for (TActorIterator<AEclipseBossBase> It(GetWorld()); It; ++It)
