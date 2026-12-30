@@ -33,6 +33,9 @@ private:
     UPROPERTY()
     TObjectPtr<UButton> AttackButton;
 
+    UPROPERTY()
+    TObjectPtr<UButton> HeavyAttackButton;
+
     UFUNCTION()
     void HandleDodge();
 
@@ -41,4 +44,7 @@ private:
 
     UFUNCTION()
     void HandleAttack();
+
+    UFUNCTION()
+    void HandleHeavyAttack();
 };
