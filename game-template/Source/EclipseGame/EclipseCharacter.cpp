@@ -31,6 +31,13 @@ AEclipseCharacter::AEclipseCharacter()
     GetCharacterMovement()->BrakingDecelerationWalking = 1800.0f;
 }
 
+void AEclipseCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    CheckpointTransform = GetActorTransform();
+    bHasCheckpoint = true;
+}
+
 void AEclipseCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
