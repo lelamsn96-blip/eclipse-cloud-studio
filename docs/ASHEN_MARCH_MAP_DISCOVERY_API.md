@@ -30,3 +30,7 @@ The map remains a greybox projection until a surveyed terrain image/texture and 
 ## Verification boundary
 
 Static source review only. The new C++ files have not been compiled with Unreal Header Tool or a UE 5.8 editor, and the Blueprint widget integration has not been run.
+
+## Discovery progress
+
+`GetRegionDiscoveryProgress` returns a 0..1 completion fraction and outputs the discovered/total region counts. The total is based on Region actors actually placed in the loaded world, so it reports zero until the nine region actors are placed in the level. This can drive a simple map header such as “4 / 9 regions discovered”.
