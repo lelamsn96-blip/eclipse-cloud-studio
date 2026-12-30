@@ -27,23 +27,26 @@
 - [ ] Add automated review and test summaries.
 - [ ] Keep background model execution disabled until explicitly configured and approved.
 
-## Stage 3 — Unreal runner
-- [ ] Identify a legally usable cloud machine with Unreal-compatible OS, RAM, storage, and GPU. **Blocked: no qualifying ongoing free GPU host verified; see `docs/RUNNER_ASSESSMENT.md`.**
-- [ ] Verify actual free-tier availability before relying on it.
-- [ ] Install and pin a supported Unreal Engine version.
-- [ ] Add headless validation/build steps where supported.
+## Stage 3 — Unreal runner and Android build pipeline
+- [ ] Identify a legally usable, genuinely free Unreal-capable host with compatible OS, RAM, storage, and GPU. **Blocked: no qualifying ongoing free GPU host verified.**
+- [ ] Verify exact Unreal Engine and Android SDK/NDK/JDK compatibility before pinning versions.
+- [ ] Configure the Android Mobile / Scalable project profile and touch-first controls.
+- [ ] Add headless validation/build steps only where supported by the selected runner.
+- [ ] Produce an internal-test APK and record build evidence.
+- [ ] Test installation, launch, controls, memory, thermals, and performance on physical Android devices.
 - [ ] Report build evidence, logs, and artifact checksums.
 
 ## Stage 4 — Game-project workflow
 - [ ] Create a separate private Unreal game repository.
-- [ ] Add a clean Unreal project template.
+- [ ] Add a clean Unreal Engine 5 Third Person mobile project template.
 - [ ] Add asset licensing and provenance tracking.
-- [ ] Add gameplay, level, UI, and performance test plans.
+- [ ] Build a compact connected test region before expanding the world.
+- [ ] Add gameplay, enemy, boss, level, UI, save/load, and performance test plans.
 - [ ] Add private packaged-build delivery.
 
 ## Stage 5 — Remote preview
 - [ ] Evaluate Pixel Streaming infrastructure and bandwidth.
-- [ ] Add secure, temporary preview sessions.
+- [ ] Add secure, temporary preview sessions only if a suitable free host is verified.
 - [ ] Test latency and usability on Android.
 - [ ] Keep streaming disabled unless a suitable host is available.
 
