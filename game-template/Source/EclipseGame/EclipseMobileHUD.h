@@ -44,6 +44,9 @@ private:
     TObjectPtr<UButton> HeavyAttackButton;
 
     UPROPERTY()
+    TObjectPtr<UButton> ParryButton;
+
+    UPROPERTY()
     TObjectPtr<UButton> FlaskButton;
 
     UPROPERTY()
@@ -69,6 +72,9 @@ private:
 
     UFUNCTION()
     void HandleHeavyAttack();
+
+    UFUNCTION()
+    void HandleParry();
 
     UFUNCTION()
     void HandleUseFlask();
