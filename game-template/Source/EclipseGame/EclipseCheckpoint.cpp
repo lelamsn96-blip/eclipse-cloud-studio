@@ -4,6 +4,8 @@
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "Engine/World.h"
 #include "UObject/ConstructorHelpers.h"
 
 AEclipseCheckpoint::AEclipseCheckpoint()
@@ -40,6 +42,53 @@ void AEclipseCheckpoint::BeginPlay()
     ActivationSphere->SetSphereRadius(ActivationRadius);
     ActivationSphere->OnComponentBeginOverlap.AddDynamic(this, &AEclipseCheckpoint::HandlePlayerEntered);
     ActivationSphere->OnComponentEndOverlap.AddDynamic(this, &AEclipseCheckpoint::HandlePlayerLeft);
+    CaptureEnemyRoster();
+}
+
+void AEclipseCheckpoint::CaptureEnemyRoster()
+{
+    EnemyRoster.Reset();
+    if (!GetWorld()) return;
+
+    for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
+    {
+        AEclipseEnemyBase* Enemy = *It;
+        if (!IsValid(Enemy) || Enemy->IsDefeated()) continue;
+        if (FVector::DistSquared(Enemy->GetActorLocation(), GetActorLocation()) >
+            FMath::Square(EnemyRespawnCaptureRadius)) continue;
+
+        FEclipseCheckpointEnemyRecord& Record = EnemyRoster.AddDefaulted_GetRef();
+        Record.EnemyClass = Enemy->GetClass();
+        Record.SpawnTransform = Enemy->GetActorTransform();
+        Record.LiveActor = Enemy;
+    }
+}
+
+void AEclipseCheckpoint::RestoreEnemyRoster()
+{
+    if (!GetWorld()) return;
+
+    for (FEclipseCheckpointEnemyRecord& Record : EnemyRoster)
+    {
+        AEclipseEnemyBase* Existing = Record.LiveActor.Get();
+        if (IsValid(Existing) && !Existing->IsDefeated())
+        {
+            Existing->ResetForCheckpoint();
+            continue;
+        }
+
+        if (IsValid(Existing))
+            Existing->Destroy();
+
+        if (!Record.EnemyClass) continue;
+
+        FActorSpawnParameters SpawnParams;
+        SpawnParams.SpawnCollisionHandlingOverride =
+            ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+        AEclipseEnemyBase* Respawned = GetWorld()->SpawnActor<AEclipseEnemyBase>(
+            Record.EnemyClass, Record.SpawnTransform, SpawnParams);
+        Record.LiveActor = Respawned;
+    }
 }
 
 void AEclipseCheckpoint::HandlePlayerEntered(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
@@ -53,6 +102,7 @@ void AEclipseCheckpoint::HandlePlayerEntered(UPrimitiveComponent* OverlappedComp
 
     bActivatedDuringVisit = true;
     Player->RestAtCheckpoint(GetActorTransform());
+    RestoreEnemyRoster();
     UE_LOG(LogTemp, Log, TEXT("ECLIPSE checkpoint activated: %s"), *CheckpointId.ToString());
 }
 
