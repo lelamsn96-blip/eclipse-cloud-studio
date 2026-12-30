@@ -46,3 +46,14 @@ Guardian enemies also brace when they see a player attack startup and are facing
 - These region names and their relative layout are currently presentation placeholders; they are not yet backed by authored level geometry, discovered-region state, landmark actors, or checkpoint icons.
 - Set MapWorldMin / MapWorldMax in a HUD Blueprint subclass to match the actual playable level bounds. A future world-data pass should replace placeholder region labels with registered map regions, fog-of-war discovery, Sites of Grace/checkpoints, boss markers and fast-travel state.
 - The C++ UI source has not been compiled in Unreal Editor in this environment; verify UMG sizing and Android touch behavior in an Unreal build.
+
+
+## World map / field atlas
+
+The mobile pause menu exposes a live world-atlas readout. It reads the player's current world position and facing direction, finds nearby authored map actors within 3,500 Unreal units, sorts them by distance, and shows up to twelve entries with distance and relative direction. Place actors in the level and add one exact tag: MapCheckpoint, MapBossGate, or MapLandmark. The actor label becomes the map entry name. The atlas is driven by placed world actors, not a fabricated static layout.
+
+This is a functional first pass, not a finished Souls-style drawn map. Terrain artwork, roads and paths, region borders, fog-of-war reveal, persistent discovery, zoom/pan, custom map pins and fast-travel integration still require authored map assets and save-game integration. Locations not placed and tagged in the level cannot appear.
+
+## Patrol pause correction
+
+Patrol AI now stops at a reached destination, waits for its configured pause duration, and only then chooses a new random patrol point. This replaces the previous behavior where a new destination could be issued immediately on arrival. Navigation still requires a placed NavMesh and a valid AI Controller.
