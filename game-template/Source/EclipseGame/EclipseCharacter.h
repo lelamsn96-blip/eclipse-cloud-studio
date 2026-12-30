@@ -87,6 +87,9 @@ public:
     bool AddInventoryItem(const FEclipseItem& Item);
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
+    bool RemoveInventoryItem(FName ItemId, int32 Quantity);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     bool EquipInventoryItem(FName ItemId);
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
