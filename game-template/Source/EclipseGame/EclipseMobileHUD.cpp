@@ -172,6 +172,14 @@ void UEclipseMobileHUD::HandleHeavyAttack()
     if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->RequestHeavyAttack();
 }
 
+void UEclipseMobileHUD::HandleUseFlask()
+{
+    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
+    {
+        Character->UseInventoryItem(TEXT("ashen_flask"));
+    }
+}
+
 void UEclipseMobileHUD::HandleOpenMenu()
 {
     if (!MenuPanel) return;
