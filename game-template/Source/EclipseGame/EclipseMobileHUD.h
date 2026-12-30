@@ -9,6 +9,7 @@ class UButton;
 class UTextBlock;
 class UWidget;
 class UCanvasPanel;
+class UBorder;
 
 UCLASS()
 class ECLIPSEGAME_API UEclipseMobileHUD : public UUserWidget
@@ -86,6 +87,9 @@ private:
 
     UPROPERTY()
     TArray<TObjectPtr<UTextBlock>> MapLandmarkMarkers;
+
+    UPROPERTY()
+    TArray<TObjectPtr<UBorder>> MapRegionRevealTiles;
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|World Map")
     FVector2D MapWorldMin = FVector2D(-12000.0f, -9000.0f);
