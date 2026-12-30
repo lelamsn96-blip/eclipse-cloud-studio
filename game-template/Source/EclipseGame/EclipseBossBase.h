@@ -126,12 +126,17 @@ private:
     TWeakObjectPtr<AEclipseCharacter> TelegraphTarget;
     FTimerHandle BossAttackTelegraphTimer;
     FTimerHandle ThreefoldFollowupTimer;
+    FTimerHandle BossAttackRecoveryTimer;
     int32 ThreefoldHitsRemaining = 0;
+    bool bAttackRecoveryActive = false;
 
     void UpdateBossPhase();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
     void ResolveTelegraphedAttack();
     void ResolveThreefoldFollowup();
+    void BeginAttackRecovery(float RecoverySeconds);
+    void EndAttackRecovery();
+    float GetAttackRecoveryDuration() const;
     bool HasBossLineOfSight(const AActor* Target) const;
     bool TraceBossAttack(AEclipseCharacter* Player, float Range, float HalfWidth, float DamageMultiplier, bool bGroundArea) const;
     void CancelAttackTelegraph();
