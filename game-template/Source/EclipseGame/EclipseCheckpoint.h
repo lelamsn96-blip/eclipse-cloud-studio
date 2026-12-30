@@ -41,6 +41,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Checkpoint")
     FName GetCheckpointId() const { return CheckpointId; }
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Checkpoint")
+    FText GetCheckpointDisplayName() const { return CheckpointDisplayName.IsEmpty() ? FText::FromName(CheckpointId) : CheckpointDisplayName; }
+
 protected:
     virtual void BeginPlay() override;
 
@@ -58,6 +61,9 @@ protected:
 
     UPROPERTY(EditAnywhere, Category = "ECLIPSE|Checkpoint")
     FName CheckpointId = TEXT("AM_CP01");
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ECLIPSE|Checkpoint")
+    FText CheckpointDisplayName;
 
 private:
     UFUNCTION()
