@@ -1,5 +1,9 @@
 #include "EclipseWorldStateLibrary.h"
 #include "EclipseSaveGame.h"
+#include "EclipseWorldStateActor.h"
+#include "EclipseCheckpoint.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 
 namespace
@@ -42,6 +46,12 @@ bool UEclipseWorldStateLibrary::IsRegionDiscovered(FName Key)
     return Save && ContainsKey(Save->DiscoveredRegionKeys, Key);
 }
 
+bool UEclipseWorldStateLibrary::IsCheckpointDiscovered(FName Key)
+{
+    const UEclipseSaveGame* Save = LoadWorldSave();
+    return Save && ContainsKey(Save->DiscoveredCheckpointKeys, Key);
+}
+
 bool UEclipseWorldStateLibrary::SetBossDefeated(FName Key)
 {
     UEclipseSaveGame* Save = LoadWorldSave();
@@ -76,4 +86,83 @@ bool UEclipseWorldStateLibrary::SetRegionDiscovered(FName Key)
     if (!Save || Key.IsNone()) return false;
     Save->DiscoveredRegionKeys.AddUnique(Key);
     return UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+}
+
+
+bool UEclipseWorldStateLibrary::SetCheckpointDiscovered(FName Key)
+{
+    UEclipseSaveGame* Save = LoadWorldSave();
+    if (!Save) Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
+    if (!Save || Key.IsNone()) return false;
+    Save->DiscoveredCheckpointKeys.AddUnique(Key);
+    return UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+}
+
+FVector2D UEclipseWorldStateLibrary::ProjectWorldPositionToMap(FVector WorldPosition, FVector2D MapMinXY, FVector2D MapSizeXY)
+{
+    const float SafeWidth = FMath::Max(1.0f, MapSizeXY.X);
+    const float SafeHeight = FMath::Max(1.0f, MapSizeXY.Y);
+    return FVector2D(
+        FMath::Clamp((WorldPosition.X - MapMinXY.X) / SafeWidth, 0.0f, 1.0f),
+        1.0f - FMath::Clamp((WorldPosition.Y - MapMinXY.Y) / SafeHeight, 0.0f, 1.0f)
+    );
+}
+
+TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers(const UObject* WorldContextObject, FVector2D MapMinXY, FVector2D MapSizeXY)
+{
+    TArray<FEclipseMapMarkerData> Markers;
+    if (!WorldContextObject) return Markers;
+    UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+    if (!World) return Markers;
+
+    for (TActorIterator<AEclipseWorldStateActor> It(World); It; ++It)
+    {
+        const AEclipseWorldStateActor* StateActor = *It;
+        if (!IsValid(StateActor)) continue;
+        const FName Key = StateActor->GetPersistentKey();
+        FEclipseMapMarkerData Marker;
+        Marker.Key = Key;
+        Marker.DisplayName = StateActor->GetDiscoveryDisplayName();
+        Marker.WorldLocation = StateActor->GetActorLocation();
+        Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
+
+        switch (StateActor->GetWorldStateActorType())
+        {
+        case EEclipseWorldStateActorType::Region:
+            if (!IsRegionDiscovered(Key)) continue;
+            Marker.Type = EEclipseMapMarkerType::Region;
+            break;
+        case EEclipseWorldStateActorType::Landmark:
+            if (!IsLandmarkDiscovered(Key)) continue;
+            Marker.Type = EEclipseMapMarkerType::Landmark;
+            break;
+        case EEclipseWorldStateActorType::Gate:
+            if (!IsBossDefeated(Key) && !IsShortcutUnlocked(Key)) continue;
+            Marker.Type = EEclipseMapMarkerType::Gate;
+            break;
+        case EEclipseWorldStateActorType::Shortcut:
+            if (!IsShortcutUnlocked(Key)) continue;
+            Marker.Type = EEclipseMapMarkerType::Shortcut;
+            break;
+        default:
+            continue;
+        }
+        Markers.Add(Marker);
+    }
+
+    for (TActorIterator<AEclipseCheckpoint> It(World); It; ++It)
+    {
+        const AEclipseCheckpoint* Checkpoint = *It;
+        if (!IsValid(Checkpoint)) continue;
+        const FName Key = Checkpoint->GetCheckpointId();
+        if (!IsCheckpointDiscovered(Key)) continue;
+        FEclipseMapMarkerData Marker;
+        Marker.Key = Key;
+        Marker.DisplayName = FText::FromName(Key);
+        Marker.Type = EEclipseMapMarkerType::Checkpoint;
+        Marker.WorldLocation = Checkpoint->GetActorLocation();
+        Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
+        Markers.Add(Marker);
+    }
+    return Markers;
 }
