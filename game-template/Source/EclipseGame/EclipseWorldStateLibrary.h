@@ -19,6 +19,9 @@ public:
     UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
     static bool IsLandmarkDiscovered(FName Key);
 
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
+    static bool IsRegionDiscovered(FName Key);
+
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|World State")
     static bool SetBossDefeated(FName Key);
 
@@ -27,4 +30,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|World State")
     static bool SetLandmarkDiscovered(FName Key);
+
+    UFUNCTION(BlueprintCallable, Category="ECLIPSE|World State")
+    static bool SetRegionDiscovered(FName Key);
 };
