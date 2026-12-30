@@ -131,6 +131,10 @@ private:
     bool bAttackRecoveryActive = false;
     bool bHasPreviousAttackPattern = false;
     EEclipseBossAttackPattern PreviousAttackPattern = EEclipseBossAttackPattern::QuickStrike;
+    FVector PreviousPlayerDirection = FVector::ZeroVector;
+    float PlayerOrbitDegrees = 0.0f;
+    float OrbitObservationSeconds = 0.0f;
+    float GuardPunishCooldownRemaining = 0.0f;
 
     void UpdateBossPhase();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
