@@ -8,6 +8,7 @@ class UProgressBar;
 class UButton;
 class UTextBlock;
 class UWidget;
+class UCanvasPanel;
 
 UCLASS()
 class ECLIPSEGAME_API UEclipseMobileHUD : public UUserWidget
@@ -64,6 +65,21 @@ private:
 
     UPROPERTY()
     TObjectPtr<UTextBlock> MenuDetailText;
+
+    UPROPERTY()
+    TObjectPtr<UWidget> WorldMapPanel;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> MapPlayerMarker;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> MapCoordinateText;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|World Map")
+    FVector2D MapWorldMin = FVector2D(-12000.0f, -12000.0f);
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|World Map")
+    FVector2D MapWorldMax = FVector2D(12000.0f, 12000.0f);
 
     UFUNCTION()
     void HandleDodge();
