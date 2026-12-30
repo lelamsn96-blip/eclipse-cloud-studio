@@ -1,5 +1,6 @@
 #include "EclipseCharacter.h"
 #include "EclipseSaveGame.h"
+#include "EclipseEnemyBase.h"
 
 #include "Camera/CameraComponent.h"
 #include "EngineUtils.h"
@@ -90,6 +91,7 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     DodgeCooldownRemaining = FMath::Max(0.0f, DodgeCooldownRemaining - DeltaSeconds);
     AttackCooldownRemaining = FMath::Max(0.0f, AttackCooldownRemaining - DeltaSeconds);
+    ParryCooldownRemaining = FMath::Max(0.0f, ParryCooldownRemaining - DeltaSeconds);
     if (DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
     const float CarryRatio = GetInventoryWeight() / 30.0f;
@@ -100,6 +102,14 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
 
 float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+    if (bParryWindowActive && DamageCauser && DamageCauser->ActorHasTag(FName("Enemy")))
+    {
+        bParryWindowActive = false;
+        GetWorldTimerManager().ClearTimer(ParryWindowTimerHandle);
+        if (AEclipseEnemyBase* Attacker = Cast<AEclipseEnemyBase>(DamageCauser))
+            Attacker->ApplyPoiseDamage(65.0f);
+        return 0.0f;
+    }
     const float MitigatedDamage = DamageAmount > 0.0f ? FMath::Max(1.0f, DamageAmount - static_cast<float>(GetEquippedDefenseBonus())) : 0.0f;
     const float AppliedDamage = FMath::Clamp(MitigatedDamage, 0.0f, CurrentHealth);
     CurrentHealth -= AppliedDamage;
@@ -191,6 +201,19 @@ void AEclipseCharacter::UpdateLockOn(float DeltaSeconds)
     }
 }
 
+void AEclipseCharacter::TriggerParry()
+{
+    if (CurrentHealth <= 0.0f || bIsDead || bAttackInProgress || ParryCooldownRemaining > 0.0f) return;
+    bParryWindowActive = true;
+    ParryCooldownRemaining = 0.85f;
+    GetWorldTimerManager().SetTimer(ParryWindowTimerHandle, this, &AEclipseCharacter::EndParryWindow, 0.22f, false);
+}
+
+void AEclipseCharacter::EndParryWindow()
+{
+    bParryWindowActive = false;
+}
+
 void AEclipseCharacter::RequestAttack()
 {
     if (bAttackInProgress)
@@ -243,6 +266,10 @@ void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep)
     CurrentStamina -= Stamina;
     PendingAttackDamage = (Damage + static_cast<float>(GetEquippedAttackBonus())) * DamageScale;
     PendingAttackRadius = Radius * ReachScale;
+    PendingPoiseDamage = bHeavyAttack ? 42.0f : 18.0f;
+    if (WeaponClass == EEclipseWeaponClass::Hammer) PendingPoiseDamage *= 1.65f;
+    else if (WeaponClass == EEclipseWeaponClass::Greatsword) PendingPoiseDamage *= 1.35f;
+    else if (WeaponClass == EEclipseWeaponClass::Dagger) PendingPoiseDamage *= 0.55f;
     PendingAttackStartup = Startup * SpeedScale;
     PendingAttackRecovery = Recovery * SpeedScale;
     bAttackInProgress = true;
@@ -282,7 +309,12 @@ void AEclipseCharacter::ResolveWeaponAttack()
         const float Distance = FVector::DistSquared(Start, Candidate->GetActorLocation());
         if (Distance < BestDistance) { BestDistance = Distance; BestEnemy = Candidate; }
     }
-    if (BestEnemy) UGameplayStatics::ApplyDamage(BestEnemy, PendingAttackDamage, GetController(), this, UDamageType::StaticClass());
+    if (BestEnemy)
+    {
+        UGameplayStatics::ApplyDamage(BestEnemy, PendingAttackDamage, GetController(), this, UDamageType::StaticClass());
+        if (AEclipseEnemyBase* Enemy = Cast<AEclipseEnemyBase>(BestEnemy))
+            Enemy->ApplyPoiseDamage(PendingPoiseDamage);
+    }
 }
 
 void AEclipseCharacter::FinishWeaponAttack()
@@ -312,6 +344,15 @@ void AEclipseCharacter::RespawnAtCheckpoint()
     CurrentStamina = MaxStamina;
     DodgeCooldownRemaining = 0.0f;
     AttackCooldownRemaining = 0.0f;
+    bParryWindowActive = false;
+    ParryCooldownRemaining = 0.0f;
+    bAttackInProgress = false;
+    bComboInputOpen = false;
+    bBufferedComboInput = false;
+    GetWorldTimerManager().ClearTimer(AttackHitTimerHandle);
+    GetWorldTimerManager().ClearTimer(AttackRecoveryTimerHandle);
+    GetWorldTimerManager().ClearTimer(ComboWindowTimerHandle);
+    GetWorldTimerManager().ClearTimer(ParryWindowTimerHandle);
     LockedTarget.Reset();
     GetCharacterMovement()->SetMovementMode(MOVE_Walking);
     GetCharacterMovement()->StopMovementImmediately();
