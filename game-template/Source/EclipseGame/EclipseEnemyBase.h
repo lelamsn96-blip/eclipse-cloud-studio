@@ -171,6 +171,7 @@ private:
     float PatrolPauseRemaining = 0.0f;
     float RetreatCommitRemaining = 0.0f;
     bool bPatrolTargetValid = false;
+    bool bPatrolWaiting = false;
     bool bAmbushReady = false;
     bool bAmbushAttackPending = false;
     bool bRetreating = false;
