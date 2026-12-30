@@ -9,3 +9,15 @@ When an enemy sees the player, it remembers the last known position. Losing sigh
 Blueprint event OnPlayerPerceptionChanged exposes sight, hearing, and last known location for future animation, sound, and authored search behavior.
 
 Integration still needed: the player/world must emit Unreal noise stimuli for footsteps, sprinting, dodging, weapon impacts, and loud abilities. Configure collision visibility and NavMesh Bounds Volumes in the level. This is source-level work and has not been compiled by Unreal or tested in an Android package; GitHub checks are not an Unreal build.
+
+
+## Reactive combat evasion
+
+Enemies can now attempt a reactive sidestep/backstep when the player begins an attack or holds a heavy charge:
+- The enemy must have visual contact, be within 460 Unreal units, and be inside the player's forward attack-facing arc.
+- Common enemies have a lower evasion chance and longer recovery; elites react more often and recover sooner.
+- Hunter, Skirmisher and Ranged profiles are more evasive; Guardian profiles are less evasive.
+- Evasion uses a short lateral/backward movement impulse and a cooldown, so enemies cannot dodge every frame or become permanently untouchable.
+- The same base behavior is inherited by boss classes unless a boss-specific override is added.
+
+This is a first-pass reaction system driven by the player's attack state. It is not yet a hitbox prediction system: attack animation notifies, weapon traces, collision timing, stamina costs for enemy evasion, and authored dodge animations still need integration and in-engine testing.
