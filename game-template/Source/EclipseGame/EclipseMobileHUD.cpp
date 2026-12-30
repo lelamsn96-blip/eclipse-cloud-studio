@@ -60,11 +60,13 @@ void UEclipseMobileHUD::NativeConstruct()
 
     DodgeButton = AddActionButton(TEXT("DodgeButton"), TEXT("DODGE"), FVector2D(-48.0f, -55.0f), FVector2D(112.0f, 64.0f));
     LockOnButton = AddActionButton(TEXT("LockOnButton"), TEXT("LOCK"), FVector2D(-176.0f, -55.0f), FVector2D(112.0f, 64.0f));
-    AttackButton = AddActionButton(TEXT("AttackButton"), TEXT("ATTACK"), FVector2D(-48.0f, -132.0f), FVector2D(112.0f, 64.0f));
+    AttackButton = AddActionButton(TEXT("AttackButton"), TEXT("LIGHT"), FVector2D(-48.0f, -132.0f), FVector2D(112.0f, 64.0f));
+    HeavyAttackButton = AddActionButton(TEXT("HeavyAttackButton"), TEXT("HEAVY"), FVector2D(-176.0f, -132.0f), FVector2D(112.0f, 64.0f));
 
     DodgeButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleDodge);
     LockOnButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleLockOn);
     AttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleAttack);
+    HeavyAttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleHeavyAttack);
 }
 
 void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -104,5 +106,13 @@ void UEclipseMobileHUD::HandleAttack()
     if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
     {
         Character->RequestAttack();
+    }
+}
+
+void UEclipseMobileHUD::HandleHeavyAttack()
+{
+    if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
+    {
+        Character->RequestHeavyAttack();
     }
 }
