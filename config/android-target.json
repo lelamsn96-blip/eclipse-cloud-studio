@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "target_platform": "android",
+  "engine": {
+    "family": "Unreal Engine",
+    "major_version": 5,
+    "minimum_version": "5.7",
+    "reason": "UE 5.7 or newer supports Android target SDK 35 for current Google Play submission requirements; verify the exact SDK/NDK matrix against the pinned engine release before building."
+  },
+  "project_defaults": {
+    "template": "Third Person",
+    "target": "Mobile",
+    "quality_preset": "Scalable",
+    "input": "Touch",
+    "orientation": "Landscape"
+  },
+  "rendering_policy": {
+    "primary_path": "Mobile Forward",
+    "optional_path": "Evaluate Mobile Deferred per device profile and measured performance",
+    "nanite_required": false,
+    "lumen_required": false,
+    "prefer_baked_lighting_on_broad_device_tier": true,
+    "dynamic_lights": "Use selectively and profile on physical Android devices",
+    "post_processing": "Use a restrained mobile-compatible subset"
+  },
+  "performance_policy": {
+    "initial_baseline_fps": 30,
+    "higher_fps": "Only enable after profiling on the target device tier",
+    "quality_tiers": ["Low", "Medium", "High"],
+    "profile_on_physical_devices": true,
+    "do_not_claim_compatibility_without_device_test": true
+  },
+  "packaging": {
+    "internal_test_artifact": "APK",
+    "store_release_artifact": "AAB",
+    "google_play_target_api": 35,
+    "sdk_ndk": "Use the exact versions required by the selected Unreal Engine release",
+    "signing_keys": "Never store in the repository; use protected build secrets only when a release workflow is approved"
+  },
+  "cloud_policy": {
+    "budget_mode": "free_only",
+    "unreal_gpu_runner_enabled": false,
+    "github_actions_role": "Run source, configuration, unit, and workflow checks only unless a compatible Unreal runner is verified",
+    "never_substitute_ci_success_for_an_unreal_build": true,
+    "resume_from_saved_checkpoint": true
+  },
+  "automation_policy": {
+    "desired_mode": "autonomous_for_reversible_scoped_tasks",
+    "current_mode": "chat_assisted_and_github_ci",
+    "background_agent_enabled": false,
+    "approval_still_required_for": [
+      "paid_resources_or_billing",
+      "destructive_repository_or_cloud_actions",
+      "secret_or_permission_changes",
+      "public_release_or_store_submission"
+    ]
+  }
+}
