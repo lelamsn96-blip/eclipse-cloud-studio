@@ -450,6 +450,7 @@ void AEclipseEnemyBase::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus
             bIsInvestigating = false;
             bHasHeardPlayer = false;
             PerceptionMemoryRemaining = 10.0f;
+            ShareAlertWithNearbyAllies(LastKnownPlayerLocation);
         }
         else { bIsInvestigating = true; PerceptionMemoryRemaining = 8.0f; }
     }
@@ -459,8 +460,30 @@ void AEclipseEnemyBase::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus
         bHasHeardPlayer = true;
         bIsInvestigating = true;
         PerceptionMemoryRemaining = 7.0f;
+        ShareAlertWithNearbyAllies(LastKnownPlayerLocation);
     }
     OnPlayerPerceptionChanged(bHasVisualContact, bHasHeardPlayer, LastKnownPlayerLocation);
+}
+
+void AEclipseEnemyBase::ShareAlertWithNearbyAllies(const FVector& AlertLocation)
+{
+    if (!GetWorld()) return;
+    const float AlertRadiusSquared = FMath::Square(AlertShareRadius);
+
+    for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
+    {
+        AEclipseEnemyBase* Ally = *It;
+        if (!IsValid(Ally) || Ally == this || Ally->CurrentHealth <= 0.0f || Ally->bHasVisualContact)
+            continue;
+        if (FVector::DistSquared(GetActorLocation(), Ally->GetActorLocation()) > AlertRadiusSquared)
+            continue;
+
+        Ally->LastKnownPlayerLocation = AlertLocation;
+        Ally->bHasHeardPlayer = true;
+        Ally->bIsInvestigating = true;
+        Ally->PerceptionMemoryRemaining = FMath::Max(Ally->PerceptionMemoryRemaining, 6.0f);
+        Ally->OnPlayerPerceptionChanged(false, true, AlertLocation);
+    }
 }
 
 void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
