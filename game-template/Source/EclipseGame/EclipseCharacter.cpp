@@ -393,6 +393,31 @@ void AEclipseCharacter::SetCheckpointTransform(const FTransform& NewCheckpoint)
     SaveProgress();
 }
 
+void AEclipseCharacter::RestAtCheckpoint(const FTransform& NewCheckpoint)
+{
+    if (bIsDead || !GetWorld()) return;
+
+    SetCheckpointTransform(NewCheckpoint);
+    CurrentHealth = MaxHealth;
+    CurrentStamina = MaxStamina;
+    DodgeCooldownRemaining = 0.0f;
+    AttackCooldownRemaining = 0.0f;
+    ParryCooldownRemaining = 0.0f;
+    bIsGuarding = false;
+    bIsHeavyCharging = false;
+    bParryWindowActive = false;
+    bDodgeIFramesActive = false;
+
+    // Resting refreshes living enemies in the loaded world. Defeated actors are not recreated here.
+    for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
+    {
+        if (IsValid(*It))
+            It->ResetForCheckpoint();
+    }
+
+    SaveProgress();
+}
+
 void AEclipseCharacter::RespawnAtCheckpoint()
 {
     const FTransform Destination = bHasCheckpoint ? CheckpointTransform : GetActorTransform();
