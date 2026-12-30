@@ -29,13 +29,13 @@ The interface uses an original dark-fantasy visual identity: restrained charcoal
 
 ## Production sequence
 
-1. Fix and validate the current runtime HUD foundation.
-2. Add interaction prompts, quick slots, target feedback, and boss health widget.
-3. Build reusable menu widgets and navigation.
-4. Add inventory, equipment, status, map, dialogue, merchant, and settings screens.
-5. Add save/load and connect every screen to real game data.
-6. Test touch layout and performance on physical Android devices.
+1. [x] Add a runtime mobile HUD with vitality/endurance bars and core combat buttons.
+2. [x] Add a pause/menu shell with Inventory, Equipment, Character Status, World Map, and Settings navigation entries.
+3. [ ] Replace menu placeholder descriptions with real inventory, equipment, status, map, and settings pages.
+4. [ ] Add interaction prompts, quick slots, target feedback, and boss health widget.
+5. [ ] Add dialogue, merchant, save/load, and connect every screen to real game data.
+6. [ ] Test touch layout and performance on physical Android devices.
 
 ## Current implementation evidence
 
-The runtime HUD source currently creates health and stamina bars plus Dodge, Lock, Light, and Heavy action buttons. The header declaration is being corrected to include the health-bar member referenced by the implementation. This is a source-level change only: it has not been compiled or visually tested in Unreal, and it is not evidence that the full screen family is implemented.
+The runtime HUD source creates vitality and endurance bars, Dodge, Lock, Light, and Heavy action buttons, plus a MENU button. The menu shell opens a paused overlay and provides navigation entries for Inventory, Equipment, Character Status, World Map, and Settings. Those entries currently show honest placeholder descriptions; they are not yet connected to real game data. This is a source-level change only: it has not been compiled or visually tested in Unreal, and it is not evidence that the full screen family is implemented.
