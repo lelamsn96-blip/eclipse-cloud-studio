@@ -11,6 +11,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "EngineUtils.h"
 
 AEclipseEnemyBase::AEclipseEnemyBase()
 {
@@ -76,8 +77,6 @@ void AEclipseEnemyBase::BeginPlay()
     default:
         break;
     }
-}
-
     ConfigurePerception();
 }
 
@@ -108,10 +107,18 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     const FVector TowardPlayer = ToPlayer.GetSafeNormal();
     const FVector SideDirection = FVector::CrossProduct(FVector::UpVector, TowardPlayer).GetSafeNormal();
     const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
+    const bool bGroupAttacker = ShouldCommitGroupAttack(Player);
 
     SetActorRotation(FRotator(0.0f, ToPlayer.Rotation().Yaw, 0.0f));
 
-    switch (EnemyBehavior)
+    if (!bGroupAttacker)
+    {
+        // Allies keep pressure from different angles instead of stacking on the player.
+        AddMovementInput(SideDirection * SideSign, 0.72f);
+        if (Distance > PreferredCombatDistance) AddMovementInput(TowardPlayer, 0.32f);
+        else if (Distance < PreferredCombatDistance * 0.72f) AddMovementInput(-TowardPlayer, 0.38f);
+    }
+    else switch (EnemyBehavior)
     {
     case EEclipseEnemyBehavior::Flanker:
         if (Distance > AttackRange + 60.0f)
@@ -144,13 +151,36 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
         break;
     }
 
-    if (bCanSeePlayer && Distance <= AttackRange && AttackTimer <= 0.0f)
+    if (bGroupAttacker && bCanSeePlayer && Distance <= AttackRange && AttackTimer <= 0.0f)
     {
         AttackTimer = AttackInterval;
         PerformEnemyAttack(Player);
     }
 }
 
+
+bool AEclipseEnemyBase::ShouldCommitGroupAttack(const AEclipseCharacter* Player) const
+{
+    if (!Player || !GetWorld()) return false;
+    const FVector PlayerLocation = Player->GetActorLocation();
+    float BestDistanceSquared = FVector::DistSquared(GetActorLocation(), PlayerLocation);
+    uint32 BestId = GetUniqueID();
+
+    for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
+    {
+        const AEclipseEnemyBase* Other = *It;
+        if (!Other || Other == this || Other->CurrentHealth <= 0.0f) continue;
+        const float OtherDistanceSquared = FVector::DistSquared(Other->GetActorLocation(), PlayerLocation);
+        if (OtherDistanceSquared > FMath::Square(950.0f)) continue;
+        if (OtherDistanceSquared < BestDistanceSquared ||
+            (FMath::IsNearlyEqual(OtherDistanceSquared, BestDistanceSquared) && Other->GetUniqueID() < BestId))
+        {
+            BestDistanceSquared = OtherDistanceSquared;
+            BestId = Other->GetUniqueID();
+        }
+    }
+    return BestId == GetUniqueID();
+}
 
 void AEclipseEnemyBase::ConfigurePerception()
 {
