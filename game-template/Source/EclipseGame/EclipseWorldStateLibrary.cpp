@@ -16,12 +16,6 @@ namespace
         return !Key.IsNone() && Keys.Contains(Key);
     }
 
-    bool AddKey(TArray<FName>& Keys, FName Key)
-    {
-        if (Key.IsNone()) return false;
-        if (!Keys.Contains(Key)) Keys.Add(Key);
-        return UGameplayStatics::SaveGameToSlot(LoadWorldSave(), TEXT("EclipseSaveSlot"), 0);
-    }
 }
 
 bool UEclipseWorldStateLibrary::IsBossDefeated(FName Key)
