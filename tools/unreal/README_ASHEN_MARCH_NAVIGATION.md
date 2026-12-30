@@ -4,9 +4,10 @@
 
 Run these scripts in the Unreal Editor Python environment, in this order:
 
-1. `BuildAshenMarchGreybox.py` — creates primitive ground pads, route segments, aqueduct supports, and silhouette proxies.
-2. `SetupAshenMarchNavigation.py` — creates the initial NavMesh bounds volume and temporary route-anchor TargetPoints.
-3. `BuildAshenMarchGameplayActors.py` — after the ECLIPSEGame C++ module compiles, replaces the checkpoint/landmark TargetPoint placeholders with native checkpoint and world-state actors, then places the Old Toll Tunnel shortcut actor.
+1. `BuildAshenMarchGreybox.py` — creates the first route and landmark greybox.
+2. `BuildAshenMarchTerrainPass.py` — adds height-separated terrain shelves, sloped connectors, cliff/berm silhouettes, and rock masses. Run after the first greybox; inspect seams and route alignment.
+3. `SetupAshenMarchNavigation.py` — creates the initial NavMesh bounds volume and temporary route-anchor TargetPoints.
+4. `BuildAshenMarchGameplayActors.py` — after the ECLIPSEGame C++ module compiles, replaces the checkpoint/landmark TargetPoint placeholders with native checkpoint and world-state actors, then places the Old Toll Tunnel shortcut actor.
 
 Enable the **Python Editor Script Plugin** before running these scripts. Save the level manually after inspecting the generated actors. `ConvertAshenMarchCheckpoints.py` is an older checkpoint-only conversion path; do not run it after `BuildAshenMarchGameplayActors.py`.
 
@@ -72,3 +73,10 @@ The shortcut actor currently activates by player overlap from either side. It is
 ## Remaining in-editor validation
 
 Compile the C++ module first, then run the scripts and save the level. Verify the reflected enum/property names work in the installed UE 5.8 build, actor overlaps fire, checkpoint rest/respawn and enemy roster behavior, landmark discovery persists and filters map markers, and shortcut collision opens correctly. Build and inspect NavMesh coverage; the broad bounds volume is not a guarantee of walkable navigation. These scripts have not been executed in Unreal in this environment.
+
+
+## Terrain shaping pass
+
+`BuildAshenMarchTerrainPass.py` adds modular collision-bearing ground shelves for Ashfall Verge, Scorched Causeway, Hollow Hamlet, March Crossroads, Broken Aqueduct, Watcher's Ridge, Cinderwatch Approach, and Fenward Trail. It also adds sloped connectors, low cliff/berm silhouettes, and clustered rock masses. The pieces use Engine BasicShapes and are intended only to establish broad elevation and traversal shape.
+
+This is not a sculpted Landscape, erosion pass, cave system, final cliff mesh set, or finished terrain. The generated shelves may overlap and require manual seam cleanup. Rebuild NavMesh after geometry edits and test every route with the actual player capsule. Do not infer that a route is traversable just because a visual ramp exists.
