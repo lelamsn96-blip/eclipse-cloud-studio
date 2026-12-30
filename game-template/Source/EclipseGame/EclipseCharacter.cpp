@@ -97,7 +97,7 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
         CurrentStamina = FMath::Max(0.0f, CurrentStamina - GuardStaminaPerSecond * DeltaSeconds);
         if (CurrentStamina <= 0.0f) bIsGuarding = false;
     }
-    if (DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
+    if (!bIsGuarding && !bIsHeavyCharging && DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
     const float CarryRatio = GetInventoryWeight() / 30.0f;
     const float MovementScale = CarryRatio > 1.0f ? 0.65f : (CarryRatio > 0.70f ? 0.85f : 1.0f);
@@ -396,6 +396,10 @@ void AEclipseCharacter::RespawnAtCheckpoint()
     DodgeCooldownRemaining = 0.0f;
     AttackCooldownRemaining = 0.0f;
     bParryWindowActive = false;
+    bDodgeIFramesActive = false;
+    bIsGuarding = false;
+    bIsHeavyCharging = false;
+    GetWorldTimerManager().ClearTimer(DodgeIFrameTimerHandle);
     ParryCooldownRemaining = 0.0f;
     bAttackInProgress = false;
     bComboInputOpen = false;
