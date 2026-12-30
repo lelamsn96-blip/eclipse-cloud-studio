@@ -353,7 +353,7 @@ float AEclipseBossBase::GetAttackWarningDuration() const
 void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
 {
     if (!Player || !GetWorld()) return;
-    if (!PersistentBossKey.IsNone())
+    if (!PersistentBossKey.IsNone() && !UEclipseWorldStateLibrary::IsBossDiscovered(PersistentBossKey))
         UEclipseWorldStateLibrary::SetBossDiscovered(PersistentBossKey);
     CurrentAttackPattern = ChooseAttackPattern();
     const float Warning = GetAttackWarningDuration();
