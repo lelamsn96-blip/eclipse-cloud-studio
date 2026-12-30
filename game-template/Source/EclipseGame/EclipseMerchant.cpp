@@ -58,6 +58,16 @@ bool AEclipseMerchant::PurchaseItem(AEclipseCharacter* Buyer, FName ItemId)
     return true;
 }
 
+bool AEclipseMerchant::SellItem(AEclipseCharacter* Seller, FName ItemId, int32 Quantity, int32 UnitPrice)
+{
+    if (!IsValid(Seller) || ItemId.IsNone() || Quantity <= 0 || UnitPrice < 0) return false;
+    if (FVector::DistSquared(Seller->GetActorLocation(), GetActorLocation()) > FMath::Square(InteractionRange)) return false;
+    if (!Seller->RemoveInventoryItem(ItemId, Quantity)) return false;
+    const int64 TotalValue = static_cast<int64>(Quantity) * static_cast<int64>(UnitPrice);
+    Seller->AddEchoes(static_cast<int32>(FMath::Clamp<int64>(TotalValue, 0, MAX_int32)));
+    return true;
+}
+
 FString AEclipseMerchant::GetOfferList() const
 {
     FString Result = TEXT("MERCHANT\n");
