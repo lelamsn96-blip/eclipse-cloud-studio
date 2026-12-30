@@ -14,6 +14,7 @@ class ECLIPSEGAME_API AEclipseCharacter : public ACharacter
 
 public:
     AEclipseCharacter();
+    virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
