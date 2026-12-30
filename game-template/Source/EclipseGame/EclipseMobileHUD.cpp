@@ -447,10 +447,12 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
 
     const APawn* Pawn = GetOwningPlayerPawn();
     const FVector PlayerLocation = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
-    Locations.Sort([PlayerLocation](const AActor& A, const AActor& B)
+    Locations.Sort([PlayerLocation](const AActor* A, const AActor* B)
     {
-        return FVector::DistSquared(A.GetActorLocation(), PlayerLocation) <
-            FVector::DistSquared(B.GetActorLocation(), PlayerLocation);
+        if (!IsValid(A)) return false;
+        if (!IsValid(B)) return true;
+        return FVector::DistSquared(A->GetActorLocation(), PlayerLocation) <
+            FVector::DistSquared(B->GetActorLocation(), PlayerLocation);
     });
 
     int32 Added = 0;
@@ -466,7 +468,7 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
         else if (Actor->ActorHasTag(FName(TEXT("MapBossGate")))) Kind = TEXT("BOSS GATE");
 
         UTextBlock* Marker = WidgetTree->ConstructWidget<UTextBlock>(
-            UTextBlock::StaticClass(), FName(*FString::Printf(TEXT("MapWorldMarker_%d"), Added)));
+            UTextBlock::StaticClass(), NAME_None);
         Marker->SetText(FText::FromString(FString::Printf(
             TEXT("◆ %s  %.0fm"), *Kind, DistanceMeters)));
         if (UCanvasPanelSlot* Slot = MapCanvas->AddChildToCanvas(Marker))
