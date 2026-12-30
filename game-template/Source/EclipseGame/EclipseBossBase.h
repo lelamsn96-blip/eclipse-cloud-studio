@@ -58,6 +58,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
     int32 GetBossPhase() const { return CurrentPhase; }
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss|Phases")
+    bool IsPhaseTransitionActive() const { return bPhaseTransitionActive; }
+
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
     bool IsFinalBoss() const { return bIsFinalBoss; }
 
@@ -76,7 +79,7 @@ public:
 
 
 protected:
-    virtual bool CanRunEnemyBrain() const override { return bEncounterActive; }
+    virtual bool CanRunEnemyBrain() const override { return bEncounterActive && !bPhaseTransitionActive; }
     virtual void PerformEnemyAttack(AEclipseCharacter* Player) override;
     virtual void CancelEnemyAttackTelegraph() override;
 
@@ -107,8 +110,17 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases")
     float PhaseThreeDamageMultiplier = 1.55f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases", meta = (ClampMin = "0.5", ClampMax = "4.0"))
+    float PhaseTransitionDuration = 1.6f;
+
     UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss")
     void OnBossPhaseChanged(int32 NewPhase);
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss|Phases")
+    void OnBossPhaseTransitionStarted(int32 NewPhase, float Duration);
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss|Phases")
+    void OnBossPhaseTransitionFinished(int32 CurrentPhase);
 
     UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Boss|Telegraph")
     void OnBossAttackTelegraphStarted(EEclipseBossAttackPattern AttackPattern, float WarningSeconds, int32 Phase);
@@ -121,7 +133,9 @@ protected:
 
 private:
     bool bEncounterActive = true;
+    bool bPhaseTransitionActive = false;
     int32 CurrentPhase = 1;
+    FTimerHandle BossPhaseTransitionTimer;
     bool bAttackTelegraphActive = false;
     EEclipseBossAttackPattern CurrentAttackPattern = EEclipseBossAttackPattern::QuickStrike;
     TWeakObjectPtr<AEclipseCharacter> TelegraphTarget;
@@ -141,6 +155,7 @@ private:
     float AttackPressureMemorySeconds = 0.0f;
 
     void UpdateBossPhase();
+    void FinishBossPhaseTransition();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
     void ResolveTelegraphedAttack();
     void ResolveThreefoldFollowup();
