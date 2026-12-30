@@ -33,6 +33,9 @@ class ECLIPSEGAME_API AEclipseCheckpoint : public AActor
 public:
     AEclipseCheckpoint();
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
+    void RestoreCheckpointEnemies();
+
 protected:
     virtual void BeginPlay() override;
 
