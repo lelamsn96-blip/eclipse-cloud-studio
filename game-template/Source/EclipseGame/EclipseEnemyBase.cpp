@@ -36,6 +36,36 @@ void AEclipseEnemyBase::BeginPlay()
         CurrentHealth = MaxHealth;
         CurrentPoise = MaxPoise;
     }
+
+    switch (EnemyBehavior)
+    {
+    case EEclipseEnemyBehavior::Flanker:
+        PreferredCombatDistance = FMath::Max(PreferredCombatDistance, 330.0f);
+        GetCharacterMovement()->MaxWalkSpeed *= 1.08f;
+        break;
+    case EEclipseEnemyBehavior::Guardian:
+        GetCharacterMovement()->MaxWalkSpeed *= 0.82f;
+        MaxPoise *= 1.25f;
+        CurrentPoise = MaxPoise;
+        AttackDamage *= 1.12f;
+        break;
+    case EEclipseEnemyBehavior::Hunter:
+        GetCharacterMovement()->MaxWalkSpeed *= 1.18f;
+        DetectionRange *= 1.20f;
+        break;
+    case EEclipseEnemyBehavior::Skirmisher:
+        GetCharacterMovement()->MaxWalkSpeed *= 1.12f;
+        AttackInterval *= 0.92f;
+        break;
+    case EEclipseEnemyBehavior::Ranged:
+        PreferredCombatDistance = FMath::Max(PreferredCombatDistance, 520.0f);
+        AttackRange = FMath::Max(AttackRange, 680.0f);
+        AttackInterval *= 1.18f;
+        GetCharacterMovement()->MaxWalkSpeed *= 0.90f;
+        break;
+    default:
+        break;
+    }
 }
 
 void AEclipseEnemyBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -58,13 +88,46 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
     const float Distance = ToPlayer.Size();
     if (Distance > DetectionRange) return;
-    if (Distance > AttackRange)
-    {
-        AddMovementInput(ToPlayer.GetSafeNormal(), 1.0f);
-        return;
-    }
+    const FVector TowardPlayer = ToPlayer.GetSafeNormal();
+    const FVector SideDirection = FVector::CrossProduct(FVector::UpVector, TowardPlayer).GetSafeNormal();
+    const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
+
     SetActorRotation(FRotator(0.0f, ToPlayer.Rotation().Yaw, 0.0f));
-    if (AttackTimer <= 0.0f)
+
+    switch (EnemyBehavior)
+    {
+    case EEclipseEnemyBehavior::Flanker:
+        if (Distance > AttackRange + 80.0f)
+            AddMovementInput(TowardPlayer, 0.72f);
+        else if (Distance < 235.0f)
+            AddMovementInput(-TowardPlayer, 0.55f);
+        AddMovementInput(SideDirection * SideSign, StrafeStrength);
+        break;
+    case EEclipseEnemyBehavior::Guardian:
+        if (Distance > AttackRange * 0.88f) AddMovementInput(TowardPlayer, 0.82f);
+        break;
+    case EEclipseEnemyBehavior::Hunter:
+        if (Distance > AttackRange * 0.85f) AddMovementInput(TowardPlayer, 1.0f);
+        if (Player->GetStaminaPercent() < 0.28f) GetCharacterMovement()->MaxWalkSpeed = FMath::Max(GetCharacterMovement()->MaxWalkSpeed, 360.0f);
+        break;
+    case EEclipseEnemyBehavior::Skirmisher:
+        if (Distance > AttackRange * 0.92f) AddMovementInput(TowardPlayer, 0.82f);
+        else
+        {
+            AddMovementInput(SideDirection * SideSign, 0.82f);
+            if (Distance < 180.0f) AddMovementInput(-TowardPlayer, 0.45f);
+        }
+        break;
+    case EEclipseEnemyBehavior::Ranged:
+        if (Distance > PreferredCombatDistance) AddMovementInput(TowardPlayer, 0.72f);
+        else if (Distance < PreferredCombatDistance * 0.68f) AddMovementInput(-TowardPlayer, 0.82f);
+        break;
+    default:
+        if (Distance > AttackRange) AddMovementInput(TowardPlayer, 1.0f);
+        break;
+    }
+
+    if (Distance <= AttackRange && AttackTimer <= 0.0f)
     {
         AttackTimer = AttackInterval;
         PerformEnemyAttack(Player);
@@ -74,10 +137,20 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
 void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
 {
     if (!Player || !GetWorld() || bEnemyAttackTelegraphActive) return;
-    const float WarningSeconds = EnemyRank == EEclipseEnemyRank::Elite ? 0.72f : 0.42f;
+    const bool bHeavyBeat = (AttackSequenceIndex % 3) == 2;
+    if (EnemyBehavior == EEclipseEnemyBehavior::Ranged)
+        CurrentAttackType = EEclipseEnemyAttackType::RangedBurst;
+    else if (EnemyBehavior == EEclipseEnemyBehavior::Flanker || EnemyBehavior == EEclipseEnemyBehavior::Hunter)
+        CurrentAttackType = (AttackSequenceIndex % 2) == 1 ? EEclipseEnemyAttackType::Lunge : EEclipseEnemyAttackType::Quick;
+    else
+        CurrentAttackType = bHeavyBeat ? EEclipseEnemyAttackType::Heavy : EEclipseEnemyAttackType::Quick;
+
+    const float WarningSeconds = (EnemyRank == EEclipseEnemyRank::Elite ? 0.40f : 0.27f) *
+        (CurrentAttackType == EEclipseEnemyAttackType::Heavy ? 1.32f : 1.0f);
+    ++AttackSequenceIndex;
     TelegraphTarget = Player;
     bEnemyAttackTelegraphActive = true;
-    OnEnemyAttackTelegraphStarted(WarningSeconds, EnemyRank == EEclipseEnemyRank::Elite);
+    OnEnemyAttackTelegraphStarted(CurrentAttackType, WarningSeconds, EnemyRank == EEclipseEnemyRank::Elite);
     GetWorldTimerManager().SetTimer(
         EnemyAttackTelegraphTimer,
         this,
@@ -102,12 +175,24 @@ void AEclipseEnemyBase::ResolveEnemyAttackTelegraph()
         const float EffectiveRange = AttackRange + (EnemyRank == EEclipseEnemyRank::Elite ? 45.0f : 15.0f);
         if (Distance <= EffectiveRange && Facing > 0.1f)
         {
-            const float DamageMultiplier = EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f;
-            UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
-            bHitTarget = true;
+            float PatternMultiplier = 1.0f;
+            float PatternRangeBonus = 0.0f;
+            switch (CurrentAttackType)
+            {
+            case EEclipseEnemyAttackType::Heavy: PatternMultiplier = 1.42f; PatternRangeBonus = 30.0f; break;
+            case EEclipseEnemyAttackType::Lunge: PatternMultiplier = 1.18f; PatternRangeBonus = 95.0f; break;
+            case EEclipseEnemyAttackType::RangedBurst: PatternMultiplier = 1.22f; PatternRangeBonus = 180.0f; break;
+            default: break;
+            }
+            const float DamageMultiplier = (EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f) * PatternMultiplier;
+            if (Distance <= EffectiveRange + PatternRangeBonus)
+            {
+                UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
+                bHitTarget = true;
+            }
         }
     }
-    OnEnemyAttackResolved(bHitTarget);
+    OnEnemyAttackResolved(CurrentAttackType, bHitTarget);
 }
 
 float AEclipseEnemyBase::GetEnemyAttackTelegraphRemaining() const
@@ -152,7 +237,14 @@ void AEclipseEnemyBase::EndStagger()
 float AEclipseEnemyBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
     if (CurrentHealth <= 0.0f) return 0.0f;
-    const float AppliedDamage = FMath::Clamp(DamageAmount, 0.0f, CurrentHealth);
+    float AdjustedDamage = DamageAmount;
+    if (EnemyBehavior == EEclipseEnemyBehavior::Guardian && DamageCauser)
+    {
+        const FVector ToAttacker = (DamageCauser->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+        if (FVector::DotProduct(GetActorForwardVector(), ToAttacker) > 0.35f)
+            AdjustedDamage *= 0.62f;
+    }
+    const float AppliedDamage = FMath::Clamp(AdjustedDamage, 0.0f, CurrentHealth);
     CurrentHealth -= AppliedDamage;
     if (CurrentHealth <= 0.0f)
     {
