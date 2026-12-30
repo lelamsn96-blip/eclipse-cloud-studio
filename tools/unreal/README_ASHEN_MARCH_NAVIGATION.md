@@ -107,3 +107,9 @@ This is collision-bearing primitive greybox only. The cave is not carved into a 
 The script uses Engine BasicShapes and tags all generated actors with `ECLIPSE_Cinderwatch_Keep_Greybox`; rerunning removes only actors carrying that tag. Its design coordinates extend beyond the Ashen March 24,000 cm-wide map envelope because the keep is a deeper location beyond the AM-KEEP transition. Treat the positions as a first blockout, not measured or validated geometry.
 
 Run `BuildCinderwatchKeepGreybox.py` after the Ashen March passes when preparing the Cinderwatch sublevel. It does not place The Hollow Marshal, create a boss trigger, implement a locked gate, add final stairs/doors, or connect a persistent progression state. Inspect all openings and floor heights, rebuild NavMesh, and test the full route and arena with the actual player capsule and camera. No Unreal execution or traversal test has been performed here.
+
+## Cinderwatch encounter planning anchors
+
+After the Cinderwatch architectural greybox is in place, run `BuildCinderwatchEncounterAnchors.py` to create 12 editor-visible TargetPoint markers across the approach, gatehouse, courtyard, optional side chambers, inner hall, and oath-hall threshold. Each marker is tagged `ECLIPSE_CW_EncounterAnchor`; the label records the intended enemy behavior profile.
+
+These are planning markers only. They do not spawn enemies or implement AI/encounter activation. Use them to position the actual enemy Blueprint actors and author local patrol/activation logic after checking NavMesh. Follow the composition and validation guidance in `docs/CINDERWATCH_ENCOUNTER_LAYOUT.md`. No Unreal execution or gameplay test has been performed.
