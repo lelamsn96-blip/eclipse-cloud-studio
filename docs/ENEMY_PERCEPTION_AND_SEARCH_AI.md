@@ -21,3 +21,8 @@ Enemies can now attempt a reactive sidestep/backstep when the player begins an a
 - The same base behavior is inherited by boss classes unless a boss-specific override is added.
 
 This is a first-pass reaction system driven by the player's attack state. It is not yet a hitbox prediction system: attack animation notifies, weapon traces, collision timing, stamina costs for enemy evasion, and authored dodge animations still need integration and in-engine testing.
+
+
+## Attack-aware enemy defense
+
+Enemy evasion now reacts during the player attack startup window rather than throughout the entire attack recovery. The player exposes the current attack class and facing direction to AI-facing Blueprint logic. Enemies use a more retreat-heavy response to heavy attacks and a more lateral response to quick attacks. This reduces late or recovery-phase false dodges. It remains a coarse startup-state response: the current melee overlap is still a single sphere query, not an animation-driven weapon trace, and no enemy dodge animation or navmesh collision validation has been authored yet.
