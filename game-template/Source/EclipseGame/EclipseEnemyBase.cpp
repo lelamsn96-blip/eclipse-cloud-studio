@@ -18,13 +18,40 @@ AEclipseEnemyBase::AEclipseEnemyBase()
     CurrentPoise = MaxPoise;
 }
 
+void AEclipseEnemyBase::BeginPlay()
+{
+    Super::BeginPlay();
+    if (EnemyRank == EEclipseEnemyRank::Elite)
+    {
+        MaxHealth *= EliteHealthMultiplier;
+        CurrentHealth = MaxHealth;
+        MaxPoise *= ElitePoiseMultiplier;
+        CurrentPoise = MaxPoise;
+        AttackDamage *= EliteDamageMultiplier;
+        AttackInterval *= 1.12f;
+        GetCharacterMovement()->MaxWalkSpeed *= 1.08f;
+    }
+    else
+    {
+        CurrentHealth = MaxHealth;
+        CurrentPoise = MaxPoise;
+    }
+}
+
+void AEclipseEnemyBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    CancelEnemyAttackTelegraph();
+    GetWorldTimerManager().ClearTimer(StaggerTimerHandle);
+    Super::EndPlay(EndPlayReason);
+}
+
 void AEclipseEnemyBase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (CurrentHealth <= 0.0f) return;
     if (PoiseRecoveryDelay > 0.0f) PoiseRecoveryDelay = FMath::Max(0.0f, PoiseRecoveryDelay - DeltaSeconds);
     else if (!bIsStaggered && CurrentPoise < MaxPoise) CurrentPoise = FMath::Min(MaxPoise, CurrentPoise + PoiseRecoveryPerSecond * DeltaSeconds);
-    if (bIsStaggered) return;
+    if (bIsStaggered || bEnemyAttackTelegraphActive) return;
     AttackTimer = FMath::Max(0.0f, AttackTimer - DeltaSeconds);
     AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player || Player->GetHealthPercent() <= 0.0f) return;
@@ -46,7 +73,51 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
 
 void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
 {
-    if (Player) UGameplayStatics::ApplyDamage(Player, AttackDamage, GetController(), this, UDamageType::StaticClass());
+    if (!Player || !GetWorld() || bEnemyAttackTelegraphActive) return;
+    const float WarningSeconds = EnemyRank == EEclipseEnemyRank::Elite ? 0.72f : 0.42f;
+    TelegraphTarget = Player;
+    bEnemyAttackTelegraphActive = true;
+    OnEnemyAttackTelegraphStarted(WarningSeconds, EnemyRank == EEclipseEnemyRank::Elite);
+    GetWorldTimerManager().SetTimer(
+        EnemyAttackTelegraphTimer,
+        this,
+        &AEclipseEnemyBase::ResolveEnemyAttackTelegraph,
+        WarningSeconds,
+        false
+    );
+}
+
+void AEclipseEnemyBase::ResolveEnemyAttackTelegraph()
+{
+    bEnemyAttackTelegraphActive = false;
+    AEclipseCharacter* Player = TelegraphTarget.Get();
+    TelegraphTarget.Reset();
+    bool bHitTarget = false;
+
+    if (CurrentHealth > 0.0f && !bIsStaggered && IsValid(Player) && Player->GetHealthPercent() > 0.0f)
+    {
+        const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
+        const float Distance = ToPlayer.Size();
+        const float Facing = FVector::DotProduct(GetActorForwardVector(), ToPlayer.GetSafeNormal());
+        const float EffectiveRange = AttackRange + (EnemyRank == EEclipseEnemyRank::Elite ? 45.0f : 15.0f);
+        if (Distance <= EffectiveRange && Facing > 0.1f)
+        {
+            const float DamageMultiplier = EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f;
+            UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
+            bHitTarget = true;
+        }
+    }
+    OnEnemyAttackResolved(bHitTarget);
+}
+
+void AEclipseEnemyBase::CancelEnemyAttackTelegraph()
+{
+    GetWorldTimerManager().ClearTimer(EnemyAttackTelegraphTimer);
+    if (bEnemyAttackTelegraphActive)
+    {
+        bEnemyAttackTelegraphActive = false;
+        TelegraphTarget.Reset();
+    }
 }
 
 void AEclipseEnemyBase::ApplyPoiseDamage(float Amount)
@@ -57,6 +128,7 @@ void AEclipseEnemyBase::ApplyPoiseDamage(float Amount)
     if (CurrentPoise <= 0.0f)
     {
         bIsStaggered = true;
+        CancelEnemyAttackTelegraph();
         AttackTimer = FMath::Max(AttackTimer, StaggerDuration);
         GetCharacterMovement()->StopMovementImmediately();
         GetCharacterMovement()->DisableMovement();
@@ -80,6 +152,7 @@ float AEclipseEnemyBase::TakeDamage(float DamageAmount, FDamageEvent const& Dama
     if (CurrentHealth <= 0.0f)
     {
         CurrentHealth = 0.0f;
+        CancelEnemyAttackTelegraph();
         GetWorldTimerManager().ClearTimer(StaggerTimerHandle);
         GetCharacterMovement()->DisableMovement();
         SetActorEnableCollision(false);
