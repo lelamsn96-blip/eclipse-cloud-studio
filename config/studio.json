@@ -1,12 +1,20 @@
 {
   "studio_name": "ECLIPSE CLOUD STUDIO",
   "slug": "eclipse-cloud-studio",
-  "purpose": "Phone-first control plane for Unreal Engine game-development work",
+  "purpose": "Phone-first control plane for Unreal Engine Android game-development work",
   "engine": {
     "name": "Unreal Engine",
     "major_version": 5,
+    "minimum_android_target_version": "5.7",
     "project_repository": null,
     "runner_configured": false
+  },
+  "target_platform": {
+    "primary": "android",
+    "project_template": "third_person",
+    "quality_preset": "scalable",
+    "input_mode": "touch",
+    "orientation": "landscape"
   },
   "constraints": {
     "budget_mode": "free_only",
