@@ -6,7 +6,7 @@ Run these scripts in the Unreal Editor Python environment, in this order:
 
 1. `BuildAshenMarchGreybox.py` — creates the first route and landmark greybox.
 2. `BuildAshenMarchTerrainPass.py` — adds height-separated terrain shelves, sloped connectors, cliff/berm silhouettes, and rock masses. Run after the first greybox; inspect seams and route alignment.
-3. `SetupAshenMarchNavigation.py` — creates the initial NavMesh bounds volume and temporary route-anchor TargetPoints.
+3. `BuildAshenMarchStructures.py` — adds the Hamlet house shells, Old Toll Tunnel passage and alcove, Fenward side cave, and collapsed Causeway crossing with a lower bypass.\n4. `SetupAshenMarchNavigation.py` — creates the initial NavMesh bounds volume and temporary route-anchor TargetPoints.
 5. `BuildAshenMarchGameplayActors.py` — after the ECLIPSEGame C++ module compiles, replaces the checkpoint/landmark TargetPoint placeholders with native checkpoint and world-state actors, then places the Old Toll Tunnel shortcut actor.
 
 Enable the **Python Editor Script Plugin** before running these scripts. Save the level manually after inspecting the generated actors. `ConvertAshenMarchCheckpoints.py` is an older checkpoint-only conversion path; do not run it after `BuildAshenMarchGameplayActors.py`.
