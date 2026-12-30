@@ -64,3 +64,8 @@ Patrol AI now stops at a reached destination, waits for its configured pause dur
 Group-attack role selection previously scanned every nearby enemy on every active enemy Tick. It now caches each enemy's direct-attacker/flanker role briefly and staggers refresh intervals across actors, reducing repeated world scans on mobile while allowing roles to adapt as the player moves. The short cache can cause a brief role handoff delay; validate group behavior with several enemies in PIE.
 
 Enemy attack windups now vary by attack family: quick attacks keep the shortest warning, heavy attacks are slower, lunges have a distinct intermediate warning, and ranged bursts have the longest initial warning. These are tuning values, not animation-authored timings; hook the Blueprint telegraph event to matching animation cues and adjust after testing.
+
+
+## Nearby ally alert sharing
+
+When one enemy gains direct sight of the player or receives a hearing stimulus, it now shares the last-known player location with living allies inside its configurable `AlertShareRadius` (default 1,250 Unreal units). Allies receive an investigation/heard state and the perception Blueprint event, but are not granted visual contact. They must still acquire their own line of sight before committing attacks. This gives groups a basic alarm-and-search response without making every enemy omniscient. It is a local proximity broadcast; walls, doors, and sound propagation are not yet modelled for the ally-to-ally alert.
