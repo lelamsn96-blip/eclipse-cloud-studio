@@ -143,6 +143,10 @@ TArray<FEclipseWorldMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMa
             ? FText::FromName(Key) : StateActor->GetDiscoveryDisplayName();
         Marker.WorldLocation = StateActor->GetActorLocation();
         Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
+        const FVector RegionExtent = StateActor->GetActivationExtent();
+        Marker.NormalizedHalfExtent = FVector2D(
+            RegionExtent.X / FMath::Max(1.0f, MapSizeXY.X),
+            RegionExtent.Y / FMath::Max(1.0f, MapSizeXY.Y));
 
         switch (StateActor->GetWorldStateActorType())
         {
