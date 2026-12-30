@@ -135,6 +135,9 @@ private:
     float PlayerOrbitDegrees = 0.0f;
     float OrbitObservationSeconds = 0.0f;
     float GuardPunishCooldownRemaining = 0.0f;
+    int32 LastObservedCombatActionSerial = 0;
+    int32 RecentPlayerAttackCount = 0;
+    float AttackPressureMemorySeconds = 0.0f;
 
     void UpdateBossPhase();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
