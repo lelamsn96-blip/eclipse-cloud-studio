@@ -93,6 +93,8 @@ void AEclipseBossBase::SetBossEncounterActive(bool bActive)
 void AEclipseBossBase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (bAttackTelegraphActive)
+        AttackTelegraphDisplayRemaining = FMath::Max(0.0f, AttackTelegraphDisplayRemaining - DeltaSeconds);
     UpdateBossPhase();
     GuardPunishCooldownRemaining = FMath::Max(0.0f, GuardPunishCooldownRemaining - DeltaSeconds);
     AttackPressureMemorySeconds = FMath::Max(0.0f, AttackPressureMemorySeconds - DeltaSeconds);
@@ -381,9 +383,16 @@ void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
     }
     TelegraphTarget = Player;
     bAttackTelegraphActive = true;
+    AttackTelegraphDisplayRemaining = Warning;
     OnBossAttackTelegraphStarted(CurrentAttackPattern, Warning, CurrentPhase);
-    if (!bUseAnimationNotifiesForAttacks)
-        GetWorldTimerManager().SetTimer(BossAttackTelegraphTimer, this, &AEclipseBossBase::ResolveTelegraphedAttack, Warning, false);
+
+    // In notify mode the montage notify resolves the hit; this watchdog prevents a missing
+    // or incorrectly placed notify from leaving the boss permanently stuck in telegraph state.
+    const float ResolveDelay = bUseAnimationNotifiesForAttacks
+        ? Warning + FMath::Clamp(AnimationNotifyFallbackGrace, 0.2f, 3.0f)
+        : Warning;
+    GetWorldTimerManager().SetTimer(
+        BossAttackTelegraphTimer, this, &AEclipseBossBase::ResolveTelegraphedAttack, ResolveDelay, false);
 }
 
 void AEclipseBossBase::NotifyBossAttackImpact()
@@ -396,6 +405,7 @@ void AEclipseBossBase::NotifyBossAttackImpact()
 void AEclipseBossBase::ResolveTelegraphedAttack()
 {
     bAttackTelegraphActive = false;
+    AttackTelegraphDisplayRemaining = 0.0f;
     AEclipseCharacter* Player = TelegraphTarget.Get();
     TelegraphTarget.Reset();
     bool bHitTarget = false;
@@ -669,6 +679,7 @@ void AEclipseBossBase::CancelAttackTelegraph()
     if (bAttackTelegraphActive)
     {
         bAttackTelegraphActive = false;
+        AttackTelegraphDisplayRemaining = 0.0f;
         TelegraphTarget.Reset();
         OnBossAttackTelegraphCancelled();
     }
@@ -676,7 +687,7 @@ void AEclipseBossBase::CancelAttackTelegraph()
 
 float AEclipseBossBase::GetAttackTelegraphRemaining() const
 {
-    return GetWorld() ? GetWorldTimerManager().GetTimerRemaining(BossAttackTelegraphTimer) : 0.0f;
+    return AttackTelegraphDisplayRemaining;
 }
 
 FText AEclipseBossBase::GetAttackTelegraphLabel() const
