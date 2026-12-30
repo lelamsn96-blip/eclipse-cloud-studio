@@ -40,6 +40,9 @@ protected:
     TObjectPtr<AEclipseBossBase> Boss;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ECLIPSE|Boss Encounter|Persistence")
+    FName BossPersistentKey = FName(TEXT("Boss_HollowMarshal"));
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ECLIPSE|Boss Encounter|Persistence")
     FName DefeatUnlockKey = FName(TEXT("Gate_Cinderwatch_OuterSeal"));
 
     UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Boss Encounter")
