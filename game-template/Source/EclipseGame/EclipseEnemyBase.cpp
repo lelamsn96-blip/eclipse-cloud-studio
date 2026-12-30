@@ -164,7 +164,7 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
 bool AEclipseEnemyBase::TryEvadePlayerAttack(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance)
 {
     if (!Player || EvasionCooldownRemaining > 0.0f || Distance > 460.0f) return false;
-    if (!Player->IsAttacking() && !Player->IsHeavyCharging()) return false;
+    if (!Player->IsAttackStartupActive() && !Player->IsHeavyCharging()) return false;
 
     const FVector ToEnemy = (GetActorLocation() - Player->GetActorLocation()).GetSafeNormal();
     const float PlayerFacing = FVector::DotProduct(Player->GetActorForwardVector(), ToEnemy);
@@ -183,8 +183,13 @@ bool AEclipseEnemyBase::TryEvadePlayerAttack(AEclipseCharacter* Player, const FV
 
     const FVector Side = FVector::CrossProduct(FVector::UpVector, ToPlayer.GetSafeNormal()).GetSafeNormal();
     const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
-    const FVector EvadeDirection = (Side * SideSign * 0.88f - ToPlayer.GetSafeNormal() * 0.42f).GetSafeNormal();
-    const float EvadeStrength = EnemyRank == EEclipseEnemyRank::Elite ? 520.0f : 410.0f;
+    const bool bHeavyIncoming = Player->IsCurrentAttackHeavy();
+    // Heavy swings are harder to sidestep safely, so agile enemies retreat more than they circle.
+    const float LateralWeight = bHeavyIncoming ? 0.48f : 0.92f;
+    const float RetreatWeight = bHeavyIncoming ? 0.88f : 0.34f;
+    const FVector EvadeDirection = (Side * SideSign * LateralWeight - ToPlayer.GetSafeNormal() * RetreatWeight).GetSafeNormal();
+    const float BaseStrength = EnemyRank == EEclipseEnemyRank::Elite ? 520.0f : 410.0f;
+    const float EvadeStrength = BaseStrength * (bHeavyIncoming ? 1.12f : 1.0f);
     LaunchCharacter(EvadeDirection * EvadeStrength + FVector(0.0f, 0.0f, 35.0f), true, false);
     EvasionCooldownRemaining = EnemyRank == EEclipseEnemyRank::Elite ? 1.65f : 2.35f;
     AttackTimer = FMath::Max(AttackTimer, 0.42f);
