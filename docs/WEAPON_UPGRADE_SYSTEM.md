@@ -53,7 +53,7 @@ Weapon items now carry a persistent `WeaponClass` field. The current runtime mel
 | Hammer | 1.45x | 1.60x | 1.35x | 0.95x |
 | Curved sword | 0.90x | 0.80x | 0.75x | 0.95x |
 
-These are initial tuning values, not final balance. All classes still use one generic melee overlap and select the nearest enemy. Weapon-specific animation montages, combo chains, hit frames, poise damage, charged attacks, thrust traces, backstabs, and impact reactions are not implemented yet. Ranged weapons are not part of this melee profile.
+These are initial tuning values, not final balance. All classes still use one generic melee overlap and select the nearest enemy. Weapon-specific animation montages, hit frames, charged attacks, thrust traces, backstabs, and impact reactions are not implemented yet. A prototype poise/stagger system is now implemented as described below. Ranged weapons are not part of this melee profile.
 
 ## Timed attacks and buffered light combos
 
@@ -76,3 +76,12 @@ Weapon class profiles now also define distinct startup and recovery timing: dagg
 - No Ember Shard drop table is configured by default; a level designer must assign the item to enemy loot or place pickups.
 - The system has not been compiled or run in Unreal in this environment. No Android APK or gameplay test has been produced.
 - Existing saves should retain their inventory data; older item records naturally begin with the new field's default value of zero.
+
+
+## Enemy poise, stagger and player parry prototype
+
+Enemies now have a poise meter separate from health. Player attacks apply poise pressure in addition to health damage; heavy attacks, hammers and greatswords apply more pressure, while daggers apply less. Poise begins recovering after a short delay. Breaking poise staggers the enemy briefly, interrupts its movement/attack loop, then restores its poise when it recovers.
+
+A dedicated mobile PARRY button opens a short 0.22-second timing window with a cooldown. If an enemy hit lands during that window, the player takes no damage and the attacker receives a large poise hit. This is a timing prototype, not a finished animation-based parry: enemy attacks are still immediate and there are no parry sparks, sound, camera effects, guard animations, or bespoke boss rules. The button is tap-based and is not a held block.
+
+These mechanics are source-level additions only. They still require Unreal compilation, gameplay tuning, animation/VFX/audio integration and Android device testing.
