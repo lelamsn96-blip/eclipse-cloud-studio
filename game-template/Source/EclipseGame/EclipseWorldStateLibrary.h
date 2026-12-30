@@ -34,6 +34,9 @@ struct FEclipseWorldMapMarkerData
 
     UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
     FVector2D NormalizedPosition = FVector2D::ZeroVector;
+
+    UPROPERTY(BlueprintReadOnly, Category="ECLIPSE|Map")
+    FVector2D NormalizedHalfExtent = FVector2D::ZeroVector;
 };
 
 UCLASS()
