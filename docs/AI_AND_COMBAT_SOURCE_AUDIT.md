@@ -46,3 +46,10 @@ This is a source-level audit only. It is not an Unreal Editor compile, gameplay 
 4. Verify player dodge, guard, parry, charged heavy, poise stagger, and boss telegraph cancellation.
 5. Verify touch controls at multiple Android aspect ratios.
 6. Only after those pass, add real map landmarks and authored attack assets, then package and test on a physical Android device.
+
+
+## Follow-up source correction — boss line of sight
+
+- Boss attack resolution now performs a visibility-channel trace from the boss toward the player's upper body before applying damage.
+- Solid level geometry can therefore block boss melee and ranged-pattern damage instead of allowing hits through walls.
+- This is still a source-level correction only. It requires Unreal 5.8 compilation and in-level collision testing; it does not create real projectile actors or animation-timed attack hitboxes.
