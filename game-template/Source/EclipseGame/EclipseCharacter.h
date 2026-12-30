@@ -138,6 +138,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsDodgeInvulnerable() const { return bDodgeIFramesActive; }
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsHeavyCharging() const { return bIsHeavyCharging; }
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsAttacking() const { return bAttackInProgress; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsAttackStartupActive() const { return bAttackStartupActive; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsCurrentAttackHeavy() const { return bCurrentAttackHeavy; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") FVector GetCurrentAttackDirection() const { return LockedTarget.IsValid() ? (LockedTarget->GetActorLocation() - GetActorLocation()).GetSafeNormal() : GetActorForwardVector(); }
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     bool AddInventoryItem(const FEclipseItem& Item);
@@ -298,6 +301,7 @@ private:
     FTimerHandle ParryWindowTimerHandle;
     FTimerHandle DodgeIFrameTimerHandle;
     bool bAttackInProgress = false;
+    bool bAttackStartupActive = false;
     bool bComboInputOpen = false;
     bool bBufferedComboInput = false;
     bool bParryWindowActive = false;
