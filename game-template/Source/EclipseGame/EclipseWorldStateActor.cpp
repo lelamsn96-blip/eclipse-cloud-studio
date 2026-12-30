@@ -22,7 +22,7 @@ AEclipseWorldStateActor::AEclipseWorldStateActor()
 
     ActivationVolume = CreateDefaultSubobject<UBoxComponent>(TEXT("ActivationVolume"));
     ActivationVolume->SetupAttachment(RootComponent);
-    ActivationVolume->SetBoxExtent(FVector(260.0f, 260.0f, 180.0f));
+    ActivationVolume->SetBoxExtent(ActivationExtent);
     ActivationVolume->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     ActivationVolume->SetCollisionResponseToAllChannels(ECR_Ignore);
     ActivationVolume->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
@@ -62,7 +62,7 @@ void AEclipseWorldStateActor::ApplyState()
     if (ActorType == EEclipseWorldStateActorType::Landmark || ActorType == EEclipseWorldStateActorType::Region)
     {
         WorldVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        WorldVisual->SetHiddenInGame(false);
+        WorldVisual->SetHiddenInGame(ActorType == EEclipseWorldStateActorType::Region);
     }
     else
     {
