@@ -73,3 +73,10 @@ The world-state actor now has an independent scene root. Its decorative cube mes
 ## Discovery volume tuning note
 
 The nine region volumes use approximate coordinate extents. After running the placement script, inspect their box bounds with collision visualization and tune boundaries so that entering a new named area produces one clear discovery event rather than multiple rapid title cards at overlapping junctions. The persistent region-key list prevents duplicate save entries, but presentation cooldown/debouncing between adjacent distinct regions remains a Blueprint/UI responsibility.
+
+
+## Dynamic region reveal on the mobile world map
+
+The mobile map no longer displays five hard-coded placeholder region names. It now builds region labels from actual placed `AEclipseWorldStateActor` instances of type Region, and only includes a region after its persistent discovery key has been saved. The map summary counts discovered versus placed regions at refresh time. Landmark, checkpoint and boss-gate markers remain separate map-point types. The map projection bounds were aligned to the Ashen March coordinate plan (X: -12000 to 12000 cm; Y: -9000 to 9000 cm).
+
+This is a first functional discovery layer, not terrain fog-of-war: undiscovered land is still represented by the prototype map surface, and there is no surveyed terrain texture, contour drawing, or region polygon rendering yet. The region marker positions are projected from their actual placed actor coordinates.
