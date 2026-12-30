@@ -133,6 +133,9 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
     float AttackInterval = 1.5f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Perception", meta = (ClampMin = "100.0"))
+    float AlertShareRadius = 1250.0f;
+
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Poise")
     float MaxPoise = 60.0f;
 
@@ -161,6 +164,7 @@ private:
     UFUNCTION() void HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
     void ConfigurePerception();
     bool HasLineOfSightTo(const AActor* Target) const;
+    void ShareAlertWithNearbyAllies(const FVector& AlertLocation);
     bool ShouldCommitGroupAttack(const AEclipseCharacter* Player) const;
     bool TryEvadePlayerAttack(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance);
     void UpdatePatrol(float DeltaSeconds);
