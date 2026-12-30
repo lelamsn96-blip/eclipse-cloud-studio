@@ -19,7 +19,13 @@ protected:
 
 private:
     UPROPERTY()
+    TObjectPtr<UProgressBar> HealthBar;
+
+    UPROPERTY()
     TObjectPtr<UProgressBar> StaminaBar;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> HealthLabel;
 
     UPROPERTY()
     TObjectPtr<UTextBlock> StaminaLabel;
