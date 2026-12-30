@@ -7,6 +7,17 @@
 class USpringArmComponent;
 class UCameraComponent;
 
+UENUM(BlueprintType)
+enum class EEclipseItemRarity : uint8
+{
+    Common,
+    Uncommon,
+    Rare,
+    Epic,
+    Legendary,
+    Mythic
+};
+
 USTRUCT(BlueprintType)
 struct FEclipseItem
 {
@@ -32,6 +43,12 @@ struct FEclipseItem
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     int32 Quantity = 1;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    EEclipseItemRarity Rarity = EEclipseItemRarity::Common;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    float Weight = 1.0f;
 };
 
 UCLASS()
@@ -74,6 +91,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     FString GetEquipmentDescription() const;
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
+    float GetInventoryWeight() const;
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
     void SetCheckpointTransform(const FTransform& NewCheckpoint);
@@ -152,6 +172,7 @@ private:
 
     const FEclipseItem* FindInventoryItem(FName ItemId) const;
     int32 GetEquippedAttackBonus() const;
+    int32 GetEquippedDefenseBonus() const;
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Turn(float Value);
