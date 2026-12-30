@@ -135,8 +135,29 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern() const
     switch (BossArchetype)
     {
     case EEclipseBossArchetype::DreadKnight:
-        if (CurrentPhase == 1) return EEclipseBossAttackPattern::QuickStrike;
-        return FMath::RandRange(0, 2) == 0 ? EEclipseBossAttackPattern::QuickStrike : EEclipseBossAttackPattern::HeavyImpact;
+        if (CurrentPhase == 1)
+        {
+            const int32 Pick = FMath::RandRange(0, 3);
+            if (Pick == 0) return EEclipseBossAttackPattern::QuickStrike;
+            if (Pick == 1) return EEclipseBossAttackPattern::HeavyImpact;
+            if (Pick == 2) return EEclipseBossAttackPattern::Lunge;
+            return EEclipseBossAttackPattern::PommelCheck;
+        }
+        if (CurrentPhase == 2)
+        {
+            const int32 Pick = FMath::RandRange(0, 3);
+            if (Pick == 0) return EEclipseBossAttackPattern::ShieldFeint;
+            if (Pick == 1) return EEclipseBossAttackPattern::CrossingStep;
+            if (Pick == 2) return EEclipseBossAttackPattern::StandardBreaker;
+            return EEclipseBossAttackPattern::HeavyImpact;
+        }
+        {
+            const int32 Pick = FMath::RandRange(0, 3);
+            if (Pick == 0) return EEclipseBossAttackPattern::FallingStandard;
+            if (Pick == 1) return EEclipseBossAttackPattern::ThreefoldOath;
+            if (Pick == 2) return EEclipseBossAttackPattern::LastCommand;
+            return EEclipseBossAttackPattern::Lunge;
+        }
     case EEclipseBossArchetype::AshenBeast:
         return FMath::RandRange(0, 2) == 0 ? EEclipseBossAttackPattern::QuickStrike : EEclipseBossAttackPattern::Lunge;
     case EEclipseBossArchetype::GraveColossus:
@@ -190,55 +211,129 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
 
     if (CurrentHealth > 0.0f && IsValid(Player) && Player->GetHealthPercent() > 0.0f)
     {
-        const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
-        const float Distance = ToPlayer.Size();
-        const float Facing = FVector::DotProduct(GetActorForwardVector(), ToPlayer.GetSafeNormal());
-        float RequiredRange = AttackRange;
+        float Range = AttackRange + 35.0f;
+        float HalfWidth = 85.0f;
         float DamageMultiplier = 1.0f;
+        bool bGroundArea = false;
 
         switch (CurrentAttackPattern)
         {
         case EEclipseBossAttackPattern::QuickStrike:
-            RequiredRange = AttackRange + 35.0f;
-            DamageMultiplier = BossArchetype == EEclipseBossArchetype::DreadKnight ? 0.85f : 1.0f;
+            Range = AttackRange + 45.0f;
+            DamageMultiplier = 0.85f;
+            HalfWidth = 90.0f;
             break;
         case EEclipseBossAttackPattern::HeavyImpact:
-            RequiredRange = AttackRange + 65.0f;
-            DamageMultiplier = BossArchetype == EEclipseBossArchetype::GraveColossus ? 1.45f : 1.3f;
+            Range = AttackRange + 65.0f;
+            DamageMultiplier = 1.30f;
+            HalfWidth = 125.0f;
             break;
         case EEclipseBossAttackPattern::Lunge:
-            RequiredRange = AttackRange + 110.0f;
+            Range = AttackRange + 150.0f;
             DamageMultiplier = 1.15f;
+            HalfWidth = 62.0f;
+            break;
+        case EEclipseBossAttackPattern::PommelCheck:
+            Range = 155.0f;
+            DamageMultiplier = 0.72f;
+            HalfWidth = 105.0f;
+            break;
+        case EEclipseBossAttackPattern::ShieldFeint:
+            Range = AttackRange + 40.0f;
+            DamageMultiplier = 1.08f;
+            HalfWidth = 100.0f;
+            break;
+        case EEclipseBossAttackPattern::CrossingStep:
+            Range = AttackRange + 75.0f;
+            DamageMultiplier = 1.12f;
+            HalfWidth = 78.0f;
+            break;
+        case EEclipseBossAttackPattern::StandardBreaker:
+            Range = AttackRange + 85.0f;
+            DamageMultiplier = 1.38f;
+            HalfWidth = 135.0f;
+            break;
+        case EEclipseBossAttackPattern::FallingStandard:
+            Range = 310.0f;
+            DamageMultiplier = 1.42f;
+            HalfWidth = 190.0f;
+            bGroundArea = true;
+            break;
+        case EEclipseBossAttackPattern::ThreefoldOath:
+            Range = AttackRange + 80.0f;
+            DamageMultiplier = 1.52f;
+            HalfWidth = 115.0f;
+            break;
+        case EEclipseBossAttackPattern::LastCommand:
+            Range = 390.0f;
+            DamageMultiplier = 1.62f;
+            HalfWidth = 235.0f;
+            bGroundArea = true;
             break;
         case EEclipseBossAttackPattern::ArcaneBurst:
-            RequiredRange = FMath::Max(AttackRange, 900.0f);
+            Range = 900.0f;
             DamageMultiplier = 1.0f;
+            HalfWidth = 260.0f;
             break;
         case EEclipseBossAttackPattern::WingSweep:
-            RequiredRange = FMath::Max(AttackRange, 900.0f);
+            Range = 900.0f;
             DamageMultiplier = 1.25f;
+            HalfWidth = 300.0f;
             break;
         case EEclipseBossAttackPattern::EclipseWave:
-            RequiredRange = FMath::Max(AttackRange, 980.0f);
+            Range = 980.0f;
             DamageMultiplier = CurrentPhase >= 3 ? 1.65f : 1.4f;
+            HalfWidth = 320.0f;
             break;
         default:
             break;
         }
 
-        const bool bRequiresFacing = CurrentAttackPattern == EEclipseBossAttackPattern::QuickStrike ||
-            CurrentAttackPattern == EEclipseBossAttackPattern::HeavyImpact ||
-            CurrentAttackPattern == EEclipseBossAttackPattern::Lunge ||
-            CurrentAttackPattern == EEclipseBossAttackPattern::WingSweep;
-        // A boss attack must not damage the player through solid level geometry.
-        const bool bHasClearPath = HasBossLineOfSight(Player);
-        if (Distance <= RequiredRange && (!bRequiresFacing || Facing > 0.05f) && bHasClearPath)
-        {
-            UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
-            bHitTarget = true;
-        }
+        bHitTarget = TraceBossAttack(Player, Range, HalfWidth, DamageMultiplier, bGroundArea);
     }
     OnBossAttackResolved(CurrentAttackPattern, bHitTarget);
+}
+
+bool AEclipseBossBase::TraceBossAttack(AEclipseCharacter* Player, float Range, float HalfWidth, float DamageMultiplier, bool bGroundArea) const
+{
+    if (!Player || !GetWorld()) return false;
+
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(EclipseBossAttackTrace), false, this);
+    Params.AddIgnoredActor(this);
+    FHitResult Hit;
+    bool bHit = false;
+
+    if (bGroundArea)
+    {
+        const FVector Center = GetActorLocation() + GetActorForwardVector() * (Range * 0.48f) + FVector(0.0f, 0.0f, 55.0f);
+        const FCollisionShape Shape = FCollisionShape::MakeSphere(HalfWidth);
+        if (GetWorld()->SweepSingleByChannel(Hit, Center, Center, FQuat::Identity, ECC_Pawn, Shape, Params) &&
+            Hit.GetActor() == Player)
+        {
+            bHit = true;
+        }
+    }
+    else
+    {
+        const FVector Forward = GetActorForwardVector();
+        const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 65.0f) + Forward * 65.0f;
+        const FVector End = Start + Forward * Range;
+        const FCollisionShape Shape = FCollisionShape::MakeBox(FVector(Range * 0.5f, HalfWidth, 85.0f));
+        const FVector Center = (Start + End) * 0.5f;
+        const FQuat Rotation = FRotationMatrix::MakeFromX(Forward).ToQuat();
+        if (GetWorld()->SweepSingleByChannel(Hit, Center, Center, Rotation, ECC_Pawn, Shape, Params) &&
+            Hit.GetActor() == Player)
+        {
+            bHit = true;
+        }
+    }
+
+    if (bHit && HasBossLineOfSight(Player))
+        UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), const_cast<AEclipseBossBase*>(this), UDamageType::StaticClass());
+    else
+        bHit = false;
+
+    return bHit;
 }
 
 bool AEclipseBossBase::HasBossLineOfSight(const AActor* Target) const
@@ -286,6 +381,13 @@ FText AEclipseBossBase::GetAttackTelegraphLabel() const
     case EEclipseBossAttackPattern::ArcaneBurst: return FText::FromString(TEXT("ARCANE BURST"));
     case EEclipseBossAttackPattern::WingSweep: return FText::FromString(TEXT("WING SWEEP"));
     case EEclipseBossAttackPattern::EclipseWave: return FText::FromString(TEXT("ECLIPSE WAVE"));
+    case EEclipseBossAttackPattern::PommelCheck: return FText::FromString(TEXT("POMMEL CHECK"));
+    case EEclipseBossAttackPattern::ShieldFeint: return FText::FromString(TEXT("SHIELD FEINT"));
+    case EEclipseBossAttackPattern::CrossingStep: return FText::FromString(TEXT("CROSSING STEP"));
+    case EEclipseBossAttackPattern::StandardBreaker: return FText::FromString(TEXT("STANDARD BREAKER"));
+    case EEclipseBossAttackPattern::FallingStandard: return FText::FromString(TEXT("FALLING STANDARD"));
+    case EEclipseBossAttackPattern::ThreefoldOath: return FText::FromString(TEXT("THREEFOLD OATH"));
+    case EEclipseBossAttackPattern::LastCommand: return FText::FromString(TEXT("LAST COMMAND"));
     default: return FText::FromString(TEXT("INCOMING"));
     }
 }
