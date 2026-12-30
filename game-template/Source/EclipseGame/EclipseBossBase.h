@@ -70,6 +70,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss|Telegraph")
     FText GetAttackTelegraphLabel() const;
 
+    // Call from an AnimNotify at the exact impact frame when notify-driven attacks are enabled.
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Boss|Animation")
+    void NotifyBossAttackImpact();
+
 protected:
     virtual bool CanRunEnemyBrain() const override { return bEncounterActive; }
     virtual void PerformEnemyAttack(AEclipseCharacter* Player) override;
@@ -86,6 +90,9 @@ protected:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss")
     bool bIsFinalBoss = false;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Boss|Animation")
+    bool bUseAnimationNotifiesForAttacks = false;
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Boss|Phases", meta = (ClampMin = "0.1", ClampMax = "0.95"))
     float SecondPhaseHealthRatio = 0.65f;
@@ -118,10 +125,13 @@ private:
     EEclipseBossAttackPattern CurrentAttackPattern = EEclipseBossAttackPattern::QuickStrike;
     TWeakObjectPtr<AEclipseCharacter> TelegraphTarget;
     FTimerHandle BossAttackTelegraphTimer;
+    FTimerHandle ThreefoldFollowupTimer;
+    int32 ThreefoldHitsRemaining = 0;
 
     void UpdateBossPhase();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
     void ResolveTelegraphedAttack();
+    void ResolveThreefoldFollowup();
     bool HasBossLineOfSight(const AActor* Target) const;
     bool TraceBossAttack(AEclipseCharacter* Player, float Range, float HalfWidth, float DamageMultiplier, bool bGroundArea) const;
     void CancelAttackTelegraph();
