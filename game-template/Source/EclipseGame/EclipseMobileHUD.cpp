@@ -79,13 +79,16 @@ void UEclipseMobileHUD::NativeConstruct()
     AttackButton = AddActionButton(TEXT("AttackButton"), TEXT("LIGHT"), FVector2D(-48.0f, -132.0f), FVector2D(112.0f, 64.0f));
     HeavyAttackButton = AddActionButton(TEXT("HeavyAttackButton"), TEXT("HEAVY"), FVector2D(-176.0f, -132.0f), FVector2D(112.0f, 64.0f));
     ParryButton = AddActionButton(TEXT("ParryButton"), TEXT("PARRY"), FVector2D(-176.0f, -209.0f), FVector2D(112.0f, 58.0f));
+    GuardButton = AddActionButton(TEXT("GuardButton"), TEXT("GUARD"), FVector2D(-304.0f, -132.0f), FVector2D(112.0f, 64.0f));
     FlaskButton = AddActionButton(TEXT("FlaskButton"), TEXT("FLASK"), FVector2D(-48.0f, -209.0f), FVector2D(112.0f, 58.0f));
 
     DodgeButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleDodge);
     LockOnButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleLockOn);
     AttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleAttack);
-    HeavyAttackButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleHeavyAttack);
+    HeavyAttackButton->OnPressed.AddDynamic(this, &UEclipseMobileHUD::HandleHeavyPressed);
+    HeavyAttackButton->OnReleased.AddDynamic(this, &UEclipseMobileHUD::HandleHeavyReleased);
     ParryButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleParry);
+    GuardButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleGuard);
     FlaskButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleUseFlask);
 
     MenuButton = AddActionButton(TEXT("MenuButton"), TEXT("MENU"), FVector2D(-24.0f, -24.0f), FVector2D(100.0f, 48.0f));
@@ -178,6 +181,10 @@ void UEclipseMobileHUD::HandleHeavyAttack()
 {
     if (AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) Character->RequestHeavyAttack();
 }
+
+void UEclipseMobileHUD::HandleHeavyPressed() { if (AEclipseCharacter* C = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) C->BeginHeavyCharge(); }
+void UEclipseMobileHUD::HandleHeavyReleased() { if (AEclipseCharacter* C = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) C->ReleaseHeavyCharge(); }
+void UEclipseMobileHUD::HandleGuard() { if (AEclipseCharacter* C = Cast<AEclipseCharacter>(GetOwningPlayerPawn())) C->ToggleGuard(); }
 
 void UEclipseMobileHUD::HandleParry()
 {
