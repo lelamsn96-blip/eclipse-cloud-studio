@@ -1,4 +1,5 @@
 #include "EclipseCharacter.h"
+#include "EclipseSaveGame.h"
 
 #include "Camera/CameraComponent.h"
 #include "EngineUtils.h"
@@ -80,6 +81,7 @@ void AEclipseCharacter::BeginPlay()
     EquipInventoryItem(TEXT("ashen_blade"));
     EquipInventoryItem(TEXT("wanderer_mail"));
     EquipInventoryItem(TEXT("ember_sigil"));
+    LoadProgress();
 }
 
 void AEclipseCharacter::Tick(float DeltaSeconds)
@@ -111,6 +113,7 @@ float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Dama
             GetWorldTimerManager().SetTimer(RespawnTimerHandle, this, &AEclipseCharacter::RespawnAtCheckpoint, 2.5f, false);
         }
     }
+    if (AppliedDamage > 0.0f) SaveProgress();
     return AppliedDamage;
 }
 
@@ -231,6 +234,7 @@ void AEclipseCharacter::SetCheckpointTransform(const FTransform& NewCheckpoint)
 {
     CheckpointTransform = NewCheckpoint;
     bHasCheckpoint = true;
+    SaveProgress();
 }
 
 void AEclipseCharacter::RespawnAtCheckpoint()
@@ -246,6 +250,7 @@ void AEclipseCharacter::RespawnAtCheckpoint()
     GetCharacterMovement()->StopMovementImmediately();
     bIsDead = false;
     EnableInput(Cast<APlayerController>(GetController()));
+    SaveProgress();
 }
 
 
@@ -260,9 +265,11 @@ bool AEclipseCharacter::AddInventoryItem(const FEclipseItem& Item)
     if (FEclipseItem* Existing = Inventory.FindByPredicate([&Item](const FEclipseItem& Entry) { return Entry.ItemId == Item.ItemId; }))
     {
         Existing->Quantity += Item.Quantity;
+        SaveProgress();
         return true;
     }
     Inventory.Add(Item);
+    SaveProgress();
     return true;
 }
 
@@ -274,6 +281,7 @@ bool AEclipseCharacter::EquipInventoryItem(FName ItemId)
     else if (Item->Category == TEXT("Armor")) EquippedArmorId = ItemId;
     else if (Item->Category == TEXT("Relic")) EquippedRelicId = ItemId;
     else return false;
+    SaveProgress();
     return true;
 }
 
@@ -328,6 +336,7 @@ bool AEclipseCharacter::UseInventoryItem(FName ItemId)
     CurrentHealth = FMath::Min(MaxHealth, CurrentHealth + Item->HealAmount);
     --Item->Quantity;
     if (Item->Quantity <= 0) Inventory.RemoveAll([ItemId](const FEclipseItem& Entry) { return Entry.ItemId == ItemId; });
+    SaveProgress();
     return true;
 }
 
@@ -346,9 +355,50 @@ void AEclipseCharacter::AddExperience(int32 Amount)
         CurrentHealth = MaxHealth;
         CurrentStamina = MaxStamina;
     }
+    SaveProgress();
 }
 
 FString AEclipseCharacter::GetStatusDescription() const
 {
     return FString::Printf(TEXT("LEVEL: %d\\nEXPERIENCE: %d / %d\\nECHOES: %d\\nVITALITY: %.0f / %.0f\\nENDURANCE: %.0f / %.0f\\nATTACK: %d\\nDEFENSE: %d"), CharacterLevel, CurrentExperience, ExperienceToNextLevel, Echoes, CurrentHealth, MaxHealth, CurrentStamina, MaxStamina, static_cast<int32>(AttackDamage) + GetEquippedAttackBonus(), GetEquippedDefenseBonus());
+}
+
+
+void AEclipseCharacter::SaveProgress()
+{
+    UEclipseSaveGame* Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
+    if (!Save) return;
+    Save->SavedInventory = Inventory;
+    Save->SavedWeaponId = EquippedWeaponId;
+    Save->SavedArmorId = EquippedArmorId;
+    Save->SavedRelicId = EquippedRelicId;
+    Save->SavedLevel = CharacterLevel;
+    Save->SavedExperience = CurrentExperience;
+    Save->SavedExperienceToNextLevel = ExperienceToNextLevel;
+    Save->SavedEchoes = Echoes;
+    Save->SavedMaxHealth = MaxHealth;
+    Save->SavedMaxStamina = MaxStamina;
+    Save->SavedCheckpoint = CheckpointTransform;
+    UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+}
+
+void AEclipseCharacter::LoadProgress()
+{
+    if (!UGameplayStatics::DoesSaveGameExist(TEXT("EclipseSaveSlot"), 0)) return;
+    UEclipseSaveGame* Save = Cast<UEclipseSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("EclipseSaveSlot"), 0));
+    if (!Save) return;
+    Inventory = Save->SavedInventory;
+    EquippedWeaponId = Save->SavedWeaponId;
+    EquippedArmorId = Save->SavedArmorId;
+    EquippedRelicId = Save->SavedRelicId;
+    CharacterLevel = FMath::Max(1, Save->SavedLevel);
+    CurrentExperience = FMath::Max(0, Save->SavedExperience);
+    ExperienceToNextLevel = FMath::Max(1, Save->SavedExperienceToNextLevel);
+    Echoes = FMath::Max(0, Save->SavedEchoes);
+    MaxHealth = FMath::Max(1.0f, Save->SavedMaxHealth);
+    MaxStamina = FMath::Max(1.0f, Save->SavedMaxStamina);
+    CheckpointTransform = Save->SavedCheckpoint;
+    bHasCheckpoint = true;
+    CurrentHealth = MaxHealth;
+    CurrentStamina = MaxStamina;
 }
