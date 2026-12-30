@@ -49,6 +49,9 @@ struct FEclipseItem
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     float Weight = 1.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    float HealAmount = 0.0f;
 };
 
 UCLASS()
@@ -95,6 +98,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     float GetInventoryWeight() const;
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
+    bool UseInventoryItem(FName ItemId);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Progression")
+    void AddExperience(int32 Amount);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Progression")
+    FString GetStatusDescription() const;
+
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
     void SetCheckpointTransform(const FTransform& NewCheckpoint);
 
@@ -122,6 +134,18 @@ private:
 
     UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Stamina")
     float CurrentStamina = 100.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Progression")
+    int32 CharacterLevel = 1;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Progression")
+    int32 CurrentExperience = 0;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Progression")
+    int32 ExperienceToNextLevel = 100;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Progression")
+    int32 Echoes = 0;
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Stamina")
     float StaminaRegenerationPerSecond = 18.0f;
