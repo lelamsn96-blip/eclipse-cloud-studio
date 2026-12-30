@@ -53,6 +53,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Enemy")
     void ApplyPoiseDamage(float Amount);
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Enemy|Checkpoint")
+    void ResetForCheckpoint();
+
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy")
     float GetPoisePercent() const { return MaxPoise > 0.0f ? CurrentPoise / MaxPoise : 0.0f; }
 
@@ -166,6 +169,7 @@ private:
     float PerceptionMemoryRemaining = 0.0f;
     float AttackTimer = 0.0f;
     float EvasionCooldownRemaining = 0.0f;
+    FTransform InitialSpawnTransform = FTransform::Identity;
     FVector PatrolHomeLocation = FVector::ZeroVector;
     FVector PatrolTargetLocation = FVector::ZeroVector;
     float PatrolPauseRemaining = 0.0f;
