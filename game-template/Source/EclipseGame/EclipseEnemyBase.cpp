@@ -35,6 +35,7 @@ void AEclipseEnemyBase::BeginPlay()
     InitialSpawnTransform = GetActorTransform();
     PatrolHomeLocation = GetActorLocation();
     PatrolPauseRemaining = FMath::FRandRange(PatrolPauseMin, FMath::Max(PatrolPauseMin, PatrolPauseMax));
+    GroupDecisionRefreshRemaining = static_cast<float>(GetUniqueID() % 7) * 0.035f;
     if (PerceptionComponent) PerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &AEclipseEnemyBase::HandleTargetPerceptionUpdated);
     if (EnemyRank == EEclipseEnemyRank::Elite)
     {
@@ -107,6 +108,8 @@ void AEclipseEnemyBase::ResetForCheckpoint()
     PoiseRecoveryDelay = 0.0f;
     AttackTimer = 0.0f;
     EvasionCooldownRemaining = 0.0f;
+    GroupDecisionRefreshRemaining = 0.0f;
+    bCachedGroupAttacker = false;
     PerceptionMemoryRemaining = 0.0f;
     bHasVisualContact = false;
     bHasHeardPlayer = false;
@@ -176,7 +179,14 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     const FVector SideDirection = FVector::CrossProduct(FVector::UpVector, TowardPlayer).GetSafeNormal();
     const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
     if (bCanSeePlayer && TryEvadePlayerAttack(Player, ToPlayer, Distance)) return;
-    const bool bGroupAttacker = ShouldCommitGroupAttack(Player);
+    GroupDecisionRefreshRemaining -= DeltaSeconds;
+    if (GroupDecisionRefreshRemaining <= 0.0f)
+    {
+        bCachedGroupAttacker = ShouldCommitGroupAttack(Player);
+        // Stagger decisions across actors to avoid every enemy scanning the full group on the same frame.
+        GroupDecisionRefreshRemaining = 0.28f + static_cast<float>(GetUniqueID() % 5) * 0.035f;
+    }
+    const bool bGroupAttacker = bCachedGroupAttacker;
 
     SetActorRotation(FRotator(0.0f, ToPlayer.Rotation().Yaw, 0.0f));
 
@@ -473,8 +483,16 @@ void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
     else
         CurrentAttackType = bHeavyBeat ? EEclipseEnemyAttackType::Heavy : EEclipseEnemyAttackType::Quick;
 
-    const float WarningSeconds = (EnemyRank == EEclipseEnemyRank::Elite ? 0.40f : 0.27f) *
-        (CurrentAttackType == EEclipseEnemyAttackType::Heavy ? 1.32f : 1.0f);
+    float WarningSeconds = EnemyRank == EEclipseEnemyRank::Elite ? 0.40f : 0.27f;
+    switch (CurrentAttackType)
+    {
+    case EEclipseEnemyAttackType::Quick: WarningSeconds *= 1.0f; break;
+    case EEclipseEnemyAttackType::Heavy: WarningSeconds *= 1.32f; break;
+    case EEclipseEnemyAttackType::Lunge: WarningSeconds *= 1.18f; break;
+    case EEclipseEnemyAttackType::RangedBurst: WarningSeconds *= 1.62f; break;
+    default: break;
+    }
+    WarningSeconds = FMath::Clamp(WarningSeconds, 0.24f, 0.78f);
     ++AttackSequenceIndex;
     bAmbushAttackPending = bAmbushReady;
     bAmbushReady = false;
