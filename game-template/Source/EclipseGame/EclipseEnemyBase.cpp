@@ -180,16 +180,31 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
 void AEclipseEnemyBase::UpdatePatrol(float DeltaSeconds)
 {
     if (!GetWorld() || bHasVisualContact || bIsInvestigating || bHasHeardPlayer || bRetreating) return;
-    PatrolPauseRemaining = FMath::Max(0.0f, PatrolPauseRemaining - DeltaSeconds);
     const float DistanceToTarget = bPatrolTargetValid ? FVector::Dist2D(GetActorLocation(), PatrolTargetLocation) : 0.0f;
-    if (!bPatrolTargetValid || DistanceToTarget < 110.0f)
+    if (bPatrolTargetValid && DistanceToTarget < 110.0f)
     {
+        if (!bPatrolWaiting)
+        {
+            bPatrolWaiting = true;
+            PatrolPauseRemaining = FMath::FRandRange(PatrolPauseMin, FMath::Max(PatrolPauseMin, PatrolPauseMax));
+            if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
+        }
+        PatrolPauseRemaining = FMath::Max(0.0f, PatrolPauseRemaining - DeltaSeconds);
         if (PatrolPauseRemaining > 0.0f) return;
+        bPatrolWaiting = false;
+        bPatrolTargetValid = false;
+    }
+    if (!bPatrolTargetValid)
+    {
+        if (PatrolPauseRemaining > 0.0f)
+        {
+            PatrolPauseRemaining = FMath::Max(0.0f, PatrolPauseRemaining - DeltaSeconds);
+            return;
+        }
         const float Angle = FMath::FRandRange(0.0f, 2.0f * PI);
         const float Radius = FMath::Sqrt(FMath::FRand()) * PatrolRadius;
         PatrolTargetLocation = PatrolHomeLocation + FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, 0.0f);
         bPatrolTargetValid = true;
-        PatrolPauseRemaining = FMath::FRandRange(PatrolPauseMin, FMath::Max(PatrolPauseMin, PatrolPauseMax));
     }
     if (AAIController* AI = Cast<AAIController>(GetController()))
         AI->MoveToLocation(PatrolTargetLocation, 90.0f, true, true, false, false, nullptr, true);
