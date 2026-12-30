@@ -36,6 +36,7 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+    virtual bool ShouldRespawnAfterDefeatAtCheckpoint() const override { return false; }
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
