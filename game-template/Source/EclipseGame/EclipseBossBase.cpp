@@ -77,6 +77,8 @@ void AEclipseBossBase::SetBossEncounterActive(bool bActive)
     bEncounterActive = bActive;
     if (!bActive)
     {
+        GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+        ThreefoldHitsRemaining = 0;
         CancelAttackTelegraph();
         if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
     }
