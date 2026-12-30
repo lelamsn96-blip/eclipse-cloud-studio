@@ -74,14 +74,6 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Boss|Animation")
     void NotifyBossAttackImpact();
 
-    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Boss|Weapon Trace")
-    void BeginBossWeaponTrace(FName InnerSocket, FName OuterSocket, float DamageMultiplier, float TraceRadius);
-
-    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Boss|Weapon Trace")
-    void TickBossWeaponTrace(FName InnerSocket, FName OuterSocket);
-
-    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Boss|Weapon Trace")
-    void EndBossWeaponTrace();
 
 protected:
     virtual bool CanRunEnemyBrain() const override { return bEncounterActive; }
@@ -147,14 +139,6 @@ private:
     int32 LastObservedCombatActionSerial = 0;
     int32 RecentPlayerAttackCount = 0;
     float AttackPressureMemorySeconds = 0.0f;
-    bool bBossWeaponTraceActive = false;
-    bool bBossWeaponTraceHitPlayer = false;
-    FName BossTraceInnerSocket = NAME_None;
-    FName BossTraceOuterSocket = NAME_None;
-    FVector PreviousInnerSocketLocation = FVector::ZeroVector;
-    FVector PreviousOuterSocketLocation = FVector::ZeroVector;
-    float BossWeaponTraceDamageMultiplier = 1.0f;
-    float BossWeaponTraceRadius = 12.0f;
 
     void UpdateBossPhase();
     void BeginAttackTelegraph(AEclipseCharacter* Player);
