@@ -10,7 +10,7 @@ first-pass shortcut blocker using the native ECLIPSE classes. This is still a
 greybox setup: no final art, authored boss encounter, boss arena, level streaming,
 or tested navigation is created.
 
-Safe to rerun: only actors carrying this script's private ownership tag are removed.
+Safe to rerun: this script removes its own previous output and the exact TargetPoint placeholders created by SetupAshenMarchNavigation.py.
 """
 
 import unreal
@@ -50,8 +50,15 @@ def load_native_class(path):
 
 
 def remove_previous():
+    placeholder_labels = {
+        "AM CP01 - Ashfall Verge Anchor",
+        "AM CP02 - Cinderwatch Approach Anchor",
+        "AM March Crossroads Landmark Anchor",
+        "AM Broken Aqueduct Landmark Anchor",
+        "AM Watchers Ridge Landmark Anchor",
+    }
     for actor in list(unreal.EditorLevelLibrary.get_all_level_actors()):
-        if OWN_TAG in actor.tags:
+        if OWN_TAG in actor.tags or actor.get_actor_label() in placeholder_labels:
             actor.destroy_actor()
 
 
