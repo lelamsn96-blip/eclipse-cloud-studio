@@ -149,6 +149,12 @@ TArray<FEclipseWorldMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMa
         case EEclipseWorldStateActorType::Region:
             if (!IsRegionDiscovered(Key)) continue;
             Marker.Type = EEclipseWorldMapMarkerType::Region;
+            {
+                const FVector Extent = StateActor->GetActivationExtent();
+                Marker.NormalizedHalfExtent = FVector2D(
+                    FMath::Clamp(Extent.X / FMath::Max(1.0f, MapSizeXY.X), 0.0f, 0.5f),
+                    FMath::Clamp(Extent.Y / FMath::Max(1.0f, MapSizeXY.Y), 0.0f, 0.5f));
+            }
             break;
         case EEclipseWorldStateActorType::Landmark:
             if (!IsLandmarkDiscovered(Key)) continue;
