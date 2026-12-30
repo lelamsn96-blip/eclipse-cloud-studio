@@ -15,7 +15,7 @@ public:
     void RefreshMapData();
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
-    const TArray<FEclipseMapMarkerData>& GetCachedMapMarkers() const { return CachedMapMarkers; }
+    TArray<FEclipseMapMarkerData> GetCachedMapMarkers() const { return CachedMapMarkers; }
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
     FVector2D GetPlayerNormalizedMapPosition() const { return PlayerNormalizedMapPosition; }
