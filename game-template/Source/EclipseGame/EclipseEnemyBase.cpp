@@ -3,6 +3,11 @@
 #include "EclipseCharacter.h"
 #include "EclipseItemPickup.h"
 #include "AIController.h"
+#include "Perception/AIPerceptionComponent.h"
+#include "Perception/AISenseConfig_Sight.h"
+#include "Perception/AISenseConfig_Hearing.h"
+#include "Perception/AISense_Sight.h"
+#include "Perception/AISense_Hearing.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
@@ -16,11 +21,16 @@ AEclipseEnemyBase::AEclipseEnemyBase()
     GetCharacterMovement()->MaxWalkSpeed = 265.0f;
     GetCharacterMovement()->bOrientRotationToMovement = true;
     CurrentPoise = MaxPoise;
+    PerceptionComponent = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("EnemyPerception"));
+    SightConfig = CreateDefaultSubobject<UAISenseConfig_Sight>(TEXT("EnemySightConfig"));
+    HearingConfig = CreateDefaultSubobject<UAISenseConfig_Hearing>(TEXT("EnemyHearingConfig"));
+    ConfigurePerception();
 }
 
 void AEclipseEnemyBase::BeginPlay()
 {
     Super::BeginPlay();
+    if (PerceptionComponent) PerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &AEclipseEnemyBase::HandleTargetPerceptionUpdated);
     if (EnemyRank == EEclipseEnemyRank::Elite)
     {
         MaxHealth *= EliteHealthMultiplier;
@@ -68,6 +78,9 @@ void AEclipseEnemyBase::BeginPlay()
     }
 }
 
+    ConfigurePerception();
+}
+
 void AEclipseEnemyBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     CancelEnemyAttackTelegraph();
@@ -82,12 +95,16 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     if (PoiseRecoveryDelay > 0.0f) PoiseRecoveryDelay = FMath::Max(0.0f, PoiseRecoveryDelay - DeltaSeconds);
     else if (!bIsStaggered && CurrentPoise < MaxPoise) CurrentPoise = FMath::Min(MaxPoise, CurrentPoise + PoiseRecoveryPerSecond * DeltaSeconds);
     if (bIsStaggered || bEnemyAttackTelegraphActive) return;
+    if (PerceptionMemoryRemaining > 0.0f) PerceptionMemoryRemaining = FMath::Max(0.0f, PerceptionMemoryRemaining - DeltaSeconds);
+    if (PerceptionMemoryRemaining <= 0.0f && !bHasVisualContact) { bHasHeardPlayer = false; bIsInvestigating = false; }
     AttackTimer = FMath::Max(0.0f, AttackTimer - DeltaSeconds);
     AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player || Player->GetHealthPercent() <= 0.0f) return;
-    const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
+    const bool bCanSeePlayer = bHasVisualContact && HasLineOfSightTo(Player);
+    const FVector ToPlayer = (bCanSeePlayer ? Player->GetActorLocation() : LastKnownPlayerLocation) - GetActorLocation();
     const float Distance = ToPlayer.Size();
-    if (Distance > DetectionRange) return;
+    if (!bCanSeePlayer && !bIsInvestigating && !bHasHeardPlayer) return;
+    if (!bCanSeePlayer && Distance < 125.0f) { bIsInvestigating = false; return; }
     const FVector TowardPlayer = ToPlayer.GetSafeNormal();
     const FVector SideDirection = FVector::CrossProduct(FVector::UpVector, TowardPlayer).GetSafeNormal();
     const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
@@ -127,11 +144,80 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
         break;
     }
 
-    if (Distance <= AttackRange && AttackTimer <= 0.0f)
+    if (bCanSeePlayer && Distance <= AttackRange && AttackTimer <= 0.0f)
     {
         AttackTimer = AttackInterval;
         PerformEnemyAttack(Player);
     }
+}
+
+
+void AEclipseEnemyBase::ConfigurePerception()
+{
+    if (!PerceptionComponent || !SightConfig || !HearingConfig) return;
+    float SightRange = 3600.0f, LoseSightRange = 4700.0f, HearingRange = 2100.0f, PeripheralDegrees = 100.0f;
+    if (EnemyRank == EEclipseEnemyRank::Elite) { SightRange *= 1.22f; LoseSightRange *= 1.22f; HearingRange *= 1.25f; }
+    switch (EnemyBehavior)
+    {
+    case EEclipseEnemyBehavior::Hunter: SightRange *= 1.45f; LoseSightRange *= 1.50f; PeripheralDegrees = 125.0f; HearingRange *= 1.35f; break;
+    case EEclipseEnemyBehavior::Guardian: SightRange *= 0.82f; PeripheralDegrees = 82.0f; HearingRange *= 0.85f; break;
+    case EEclipseEnemyBehavior::Flanker: PeripheralDegrees = 115.0f; break;
+    case EEclipseEnemyBehavior::Ranged: SightRange *= 1.18f; PeripheralDegrees = 115.0f; break;
+    default: break;
+    }
+    SightConfig->SightRadius = SightRange;
+    SightConfig->LoseSightRadius = FMath::Max(SightRange + 100.0f, LoseSightRange);
+    SightConfig->PeripheralVisionAngleDegrees = PeripheralDegrees;
+    SightConfig->SetMaxAge(2.0f);
+    SightConfig->DetectionByAffiliation.bDetectEnemies = true;
+    SightConfig->DetectionByAffiliation.bDetectFriendlies = true;
+    SightConfig->DetectionByAffiliation.bDetectNeutrals = true;
+    HearingConfig->HearingRange = HearingRange;
+    HearingConfig->SetMaxAge(5.0f);
+    HearingConfig->DetectionByAffiliation.bDetectEnemies = true;
+    HearingConfig->DetectionByAffiliation.bDetectFriendlies = true;
+    HearingConfig->DetectionByAffiliation.bDetectNeutrals = true;
+    PerceptionComponent->ConfigureSense(*SightConfig);
+    PerceptionComponent->ConfigureSense(*HearingConfig);
+    PerceptionComponent->SetDominantSense(SightConfig->GetSenseImplementation());
+}
+
+bool AEclipseEnemyBase::HasLineOfSightTo(const AActor* Target) const
+{
+    if (!Target || !GetWorld()) return false;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(EclipseEnemySight), false, this);
+    FHitResult Hit;
+    const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 65.0f);
+    const FVector End = Target->GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
+    return !GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) || Hit.GetActor() == Target;
+}
+
+void AEclipseEnemyBase::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
+{
+    AEclipseCharacter* Player = Cast<AEclipseCharacter>(Actor);
+    if (!Player || Player->GetHealthPercent() <= 0.0f) return;
+    const FAISenseID SightId = UAISense::GetSenseID<UAISense_Sight>();
+    const FAISenseID HearingId = UAISense::GetSenseID<UAISense_Hearing>();
+    if (Stimulus.Type == SightId)
+    {
+        bHasVisualContact = Stimulus.WasSuccessfullySensed();
+        if (bHasVisualContact)
+        {
+            LastKnownPlayerLocation = Player->GetActorLocation();
+            bIsInvestigating = false;
+            bHasHeardPlayer = false;
+            PerceptionMemoryRemaining = 10.0f;
+        }
+        else { bIsInvestigating = true; PerceptionMemoryRemaining = 8.0f; }
+    }
+    else if (Stimulus.Type == HearingId && Stimulus.WasSuccessfullySensed())
+    {
+        LastKnownPlayerLocation = Stimulus.StimulusLocation;
+        bHasHeardPlayer = true;
+        bIsInvestigating = true;
+        PerceptionMemoryRemaining = 7.0f;
+    }
+    OnPlayerPerceptionChanged(bHasVisualContact, bHasHeardPlayer, LastKnownPlayerLocation);
 }
 
 void AEclipseEnemyBase::PerformEnemyAttack(AEclipseCharacter* Player)
@@ -183,7 +269,7 @@ void AEclipseEnemyBase::ResolveEnemyAttackTelegraph()
         default: break;
         }
         const float DamageMultiplier = (EnemyRank == EEclipseEnemyRank::Elite ? 1.15f : 1.0f) * PatternMultiplier;
-        if (Distance <= EffectiveRange + PatternRangeBonus && Facing > 0.1f)
+        if (Distance <= EffectiveRange + PatternRangeBonus && Facing > 0.1f && HasLineOfSightTo(Player))
         {
             UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
             bHitTarget = true;
