@@ -32,6 +32,7 @@ AEclipseEnemyBase::AEclipseEnemyBase()
 void AEclipseEnemyBase::BeginPlay()
 {
     Super::BeginPlay();
+    InitialSpawnTransform = GetActorTransform();
     PatrolHomeLocation = GetActorLocation();
     PatrolPauseRemaining = FMath::FRandRange(PatrolPauseMin, FMath::Max(PatrolPauseMin, PatrolPauseMax));
     if (PerceptionComponent) PerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &AEclipseEnemyBase::HandleTargetPerceptionUpdated);
@@ -88,6 +89,42 @@ void AEclipseEnemyBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
     CancelEnemyAttackTelegraph();
     GetWorldTimerManager().ClearTimer(StaggerTimerHandle);
     Super::EndPlay(EndPlayReason);
+}
+
+void AEclipseEnemyBase::ResetForCheckpoint()
+{
+    // Defeated enemies remain defeated. Their respawn requires a persistent spawn manager.
+    if (CurrentHealth <= 0.0f || !GetWorld()) return;
+
+    CancelEnemyAttackTelegraph();
+    GetWorldTimerManager().ClearTimer(StaggerTimerHandle);
+    if (AAIController* AI = Cast<AAIController>(GetController()))
+        AI->StopMovement();
+
+    SetActorTransform(InitialSpawnTransform, false, nullptr, ETeleportType::TeleportPhysics);
+    CurrentHealth = MaxHealth;
+    CurrentPoise = MaxPoise;
+    PoiseRecoveryDelay = 0.0f;
+    AttackTimer = 0.0f;
+    EvasionCooldownRemaining = 0.0f;
+    PerceptionMemoryRemaining = 0.0f;
+    bHasVisualContact = false;
+    bHasHeardPlayer = false;
+    bIsInvestigating = false;
+    bIsStaggered = false;
+    bIsBracing = false;
+    bRetreating = false;
+    bRetreatSpent = false;
+    bAmbushReady = false;
+    bAmbushAttackPending = false;
+    bPatrolTargetValid = false;
+    bPatrolWaiting = false;
+    bPatrolMoveIssued = false;
+    bRetreatMoveIssued = false;
+    PatrolHomeLocation = InitialSpawnTransform.GetLocation();
+    PatrolPauseRemaining = FMath::FRandRange(PatrolPauseMin, FMath::Max(PatrolPauseMin, PatrolPauseMax));
+    if (AAIController* AI = Cast<AAIController>(GetController()))
+        AI->ClearFocus(EAIFocusPriority::Gameplay);
 }
 
 void AEclipseEnemyBase::Tick(float DeltaSeconds)
