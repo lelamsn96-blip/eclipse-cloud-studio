@@ -106,3 +106,8 @@ This is a data/API integration stage, not a finished map screen. The repository 
 The world-state actor now reapplies its editable `ActivationExtent` to the attached box in `OnConstruction`, so the extents configured by the Ashen March placement script affect the actual overlap volume in the editor instead of only changing a stored property. The HUD survey map draws a translucent rectangular survey patch for each persistently discovered region using that actor's configured X/Y extents. Unvisited regions remain absent, discovered region labels are prioritised, and the player marker is placed above the revealed patches.
 
 These patches are approximate discovery coverage rectangles derived from region trigger bounds, not surveyed terrain geometry. They do not reproduce roads, elevation, cliffs, coastlines, or dungeon interiors. Verify the box extents and map projection in Unreal after compiling and running the placement script.
+
+
+## Region-first map marker ordering
+
+The map refresh now places every discovered Ashen March region label before secondary checkpoints, landmarks, or boss-gate pins. This prevents the twelve-marker cap from hiding a discovered region simply because a checkpoint is closer to the player. Secondary markers fill the remaining display slots.
