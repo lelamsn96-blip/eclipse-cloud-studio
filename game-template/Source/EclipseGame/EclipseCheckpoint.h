@@ -37,5 +37,9 @@ private:
         UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex, bool bFromSweep,
         const FHitResult& SweepResult);
 
-    bool bActivated = false;
+    UFUNCTION()
+    void HandlePlayerLeft(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+        UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex);
+
+    bool bActivatedDuringVisit = false;
 };
