@@ -111,3 +111,10 @@ These patches are approximate discovery coverage rectangles derived from region 
 ## Region-first map marker ordering
 
 The map refresh now places every discovered Ashen March region label before secondary checkpoints, landmarks, or boss-gate pins. This prevents the twelve-marker cap from hiding a discovered region simply because a checkpoint is closer to the player. Secondary markers fill the remaining display slots.
+
+
+## Region reveal patches on the mobile survey map
+
+Each discovered region now contributes a translucent survey patch to the mobile map. Patch size is derived from the placed region actor's configured activation extent, so unvisited regions remain blank while visited areas become visible. The player marker and region labels are drawn above the reveal layer.
+
+The patch is only a rough surveyed-area footprint. It is not the final hand-drawn map and does not reveal exact road geometry, elevation, cliffs, coastlines, or dungeon interiors. It should be layered with authored cartography once the Ashen March terrain is built in Unreal.
