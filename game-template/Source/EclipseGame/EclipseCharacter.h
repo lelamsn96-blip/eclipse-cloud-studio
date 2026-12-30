@@ -194,6 +194,9 @@ public:
     void SetCheckpointTransform(const FTransform& NewCheckpoint);
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
+    void RestAtCheckpoint(const FTransform& NewCheckpoint);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
     void RespawnAtCheckpoint();
 
 protected:
