@@ -102,9 +102,11 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
     else GuardHoldSeconds = 0.0f;
     if (!bIsGuarding && !bIsHeavyCharging && DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
+    MovementSlowRemaining = FMath::Max(0.0f, MovementSlowRemaining - DeltaSeconds);
+    if (MovementSlowRemaining <= 0.0f) MovementSlowMultiplier = 1.0f;
     const float CarryRatio = GetInventoryWeight() / 30.0f;
     const float MovementScale = CarryRatio > 1.0f ? 0.65f : (CarryRatio > 0.70f ? 0.85f : 1.0f);
-    GetCharacterMovement()->MaxWalkSpeed = 420.0f * MovementScale;
+    GetCharacterMovement()->MaxWalkSpeed = 420.0f * MovementScale * MovementSlowMultiplier;
     UpdateLockOn(DeltaSeconds);
 }
 
@@ -270,6 +272,19 @@ void AEclipseCharacter::EndParryWindow()
     bParryWindowActive = false;
 }
 
+void AEclipseCharacter::ApplyMovementSlow(float SpeedMultiplier, float DurationSeconds)
+{
+    if (CurrentHealth <= 0.0f || bIsDead || DurationSeconds <= 0.0f) return;
+    MovementSlowMultiplier = FMath::Min(MovementSlowMultiplier, FMath::Clamp(SpeedMultiplier, 0.35f, 1.0f));
+    MovementSlowRemaining = FMath::Max(MovementSlowRemaining, FMath::Clamp(DurationSeconds, 0.1f, 6.0f));
+}
+
+void AEclipseCharacter::ClearMovementSlow()
+{
+    MovementSlowMultiplier = 1.0f;
+    MovementSlowRemaining = 0.0f;
+}
+
 void AEclipseCharacter::RequestAttack()
 {
     if (bAttackInProgress)
@@ -417,6 +432,7 @@ void AEclipseCharacter::RestAtCheckpoint(const FTransform& NewCheckpoint)
 
 void AEclipseCharacter::RespawnAtCheckpoint()
 {
+    ClearMovementSlow();
     const FTransform Destination = bHasCheckpoint ? CheckpointTransform : GetActorTransform();
     SetActorLocationAndRotation(Destination.GetLocation(), Destination.Rotator(), false, nullptr, ETeleportType::TeleportPhysics);
     if (GetWorld())
