@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "EclipseCharacter.h"
 #include "EclipseEnemyBase.generated.h"
 
 UCLASS()
