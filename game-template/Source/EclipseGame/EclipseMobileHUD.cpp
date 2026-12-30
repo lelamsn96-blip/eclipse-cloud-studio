@@ -258,16 +258,6 @@ void UEclipseMobileHUD::NativeConstruct()
         SurfaceSlot->SetOffsets(FMargin(0.0f));
     }
 
-    const auto AddMapLabel = [this, MapCanvas](const FName Name, const FString& Caption, const FVector2D Position, const FVector2D Size)
-    {
-        UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
-        Label->SetText(FText::FromString(Caption));
-        if (UCanvasPanelSlot* Slot = MapCanvas->AddChildToCanvas(Label))
-        {
-            Slot->SetPosition(Position);
-            Slot->SetSize(Size);
-        }
-    };
     // Region labels are generated only from placed, discovered region actors.
     // No fictional/unvisited regions are pre-revealed on the prototype map.
 
