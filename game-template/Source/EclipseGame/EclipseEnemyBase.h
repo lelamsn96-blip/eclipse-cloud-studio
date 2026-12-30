@@ -144,12 +144,14 @@ private:
     void ConfigurePerception();
     bool HasLineOfSightTo(const AActor* Target) const;
     bool ShouldCommitGroupAttack(const AEclipseCharacter* Player) const;
+    bool TryEvadePlayerAttack(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance);
     bool bHasVisualContact = false;
     bool bHasHeardPlayer = false;
     bool bIsInvestigating = false;
     FVector LastKnownPlayerLocation = FVector::ZeroVector;
     float PerceptionMemoryRemaining = 0.0f;
     float AttackTimer = 0.0f;
+    float EvasionCooldownRemaining = 0.0f;
     bool bEnemyAttackTelegraphActive = false;
     EEclipseEnemyAttackType CurrentAttackType = EEclipseEnemyAttackType::Quick;
     int32 AttackSequenceIndex = 0;
