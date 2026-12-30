@@ -189,8 +189,25 @@ float AEclipseBossBase::GetAttackWarningDuration() const
     case EEclipseBossArchetype::EclipseSovereign: Warning = CurrentPhase >= 3 ? 0.46f : 0.58f; break;
     default: break;
     }
-    if (CurrentPhase >= 3) Warning *= 0.88f;
-    return FMath::Clamp(Warning, 0.28f, 0.8f);
+    if (BossArchetype == EEclipseBossArchetype::DreadKnight)
+    {
+        switch (CurrentAttackPattern)
+        {
+        case EEclipseBossAttackPattern::QuickStrike: Warning = 0.48f; break;
+        case EEclipseBossAttackPattern::HeavyImpact: Warning = 0.72f; break;
+        case EEclipseBossAttackPattern::Lunge: Warning = 0.60f; break;
+        case EEclipseBossAttackPattern::PommelCheck: Warning = 0.42f; break;
+        case EEclipseBossAttackPattern::ShieldFeint: Warning = 0.68f; break;
+        case EEclipseBossAttackPattern::CrossingStep: Warning = 0.58f; break;
+        case EEclipseBossAttackPattern::StandardBreaker: Warning = 0.76f; break;
+        case EEclipseBossAttackPattern::FallingStandard: Warning = 0.82f; break;
+        case EEclipseBossAttackPattern::ThreefoldOath: Warning = 0.70f; break;
+        case EEclipseBossAttackPattern::LastCommand: Warning = 0.88f; break;
+        default: break;
+        }
+    }
+    if (CurrentPhase >= 3) Warning *= 0.94f;
+    return FMath::Clamp(Warning, 0.32f, 0.95f);
 }
 
 void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
