@@ -206,7 +206,7 @@ void UEclipseMobileHUD::NativeConstruct()
     if (UVerticalBoxSlot* CanvasSlot = MapContent->AddChildToVerticalBox(MapCanvas))
     {
         CanvasSlot->SetPadding(FMargin(0.0f, 12.0f, 0.0f, 12.0f));
-        CanvasSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+        CanvasSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     }
 
     UBorder* MapSurface = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("WorldMapSurface"));
