@@ -10,6 +10,7 @@ enum class EEclipseMapMarkerType : uint8
     Region,
     Landmark,
     Checkpoint,
+    Boss,
     Gate,
     Shortcut
 };
@@ -55,6 +56,12 @@ public:
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
     static bool IsCheckpointDiscovered(FName Key);
+
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|Map")
+    static bool IsBossDiscovered(FName Key);
+
+    UFUNCTION(BlueprintCallable, Category="ECLIPSE|Map")
+    static bool SetBossDiscovered(FName Key);
 
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|Map")
     static bool SetCheckpointDiscovered(FName Key);
