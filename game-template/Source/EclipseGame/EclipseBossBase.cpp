@@ -80,6 +80,8 @@ void AEclipseBossBase::SetBossEncounterActive(bool bActive)
     {
         GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
         GetWorldTimerManager().ClearTimer(BossAttackRecoveryTimer);
+        GetWorldTimerManager().ClearTimer(BossPhaseTransitionTimer);
+        bPhaseTransitionActive = false;
         ThreefoldHitsRemaining = 0;
         bAttackRecoveryActive = false;
         CancelAttackTelegraph();
@@ -126,6 +128,8 @@ void AEclipseBossBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
     GetWorldTimerManager().ClearTimer(BossAttackRecoveryTimer);
+    GetWorldTimerManager().ClearTimer(BossPhaseTransitionTimer);
+    bPhaseTransitionActive = false;
     ThreefoldHitsRemaining = 0;
     bAttackRecoveryActive = false;
     CancelAttackTelegraph();
@@ -143,6 +147,13 @@ void AEclipseBossBase::UpdateBossPhase()
     if (NewPhase > CurrentPhase)
     {
         CurrentPhase = NewPhase;
+        GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+        GetWorldTimerManager().ClearTimer(BossAttackRecoveryTimer);
+        ThreefoldHitsRemaining = 0;
+        bAttackRecoveryActive = false;
+        CancelAttackTelegraph();
+        bPhaseTransitionActive = true;
+        if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
         if (CurrentPhase == 2)
         {
             AttackDamage *= PhaseTwoDamageMultiplier;
@@ -155,13 +166,22 @@ void AEclipseBossBase::UpdateBossPhase()
             AttackInterval *= 0.78f;
             GetCharacterMovement()->MaxWalkSpeed *= 1.15f;
         }
+        OnBossPhaseTransitionStarted(CurrentPhase, PhaseTransitionDuration);
         OnBossPhaseChanged(CurrentPhase);
+        GetWorldTimerManager().SetTimer(BossPhaseTransitionTimer, this, &AEclipseBossBase::FinishBossPhaseTransition, PhaseTransitionDuration, false);
     }
+}
+
+void AEclipseBossBase::FinishBossPhaseTransition()
+{
+    bPhaseTransitionActive = false;
+    if (CurrentHealth > 0.0f)
+        OnBossPhaseTransitionFinished(CurrentPhase);
 }
 
 void AEclipseBossBase::PerformEnemyAttack(AEclipseCharacter* Player)
 {
-    if (!Player || bAttackTelegraphActive || bAttackRecoveryActive || CurrentHealth <= 0.0f) return;
+    if (!Player || bPhaseTransitionActive || bAttackTelegraphActive || bAttackRecoveryActive || CurrentHealth <= 0.0f) return;
     BeginAttackTelegraph(Player);
 }
 
