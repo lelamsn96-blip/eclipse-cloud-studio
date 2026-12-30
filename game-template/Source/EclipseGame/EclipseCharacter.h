@@ -16,6 +16,18 @@ public:
     AEclipseCharacter();
     virtual void Tick(float DeltaSeconds) override;
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Stamina")
+    float GetStaminaPercent() const { return MaxStamina > 0.0f ? CurrentStamina / MaxStamina : 0.0f; }
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Actions")
+    void PerformDodge() { Dodge(); }
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Actions")
+    void ToggleTargetLock() { ToggleLockOn(); }
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
+    void RequestAttack();
+
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
