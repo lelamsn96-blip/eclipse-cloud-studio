@@ -32,6 +32,13 @@ AEclipseWorldStateActor::AEclipseWorldStateActor()
     ActivationVolume->SetGenerateOverlapEvents(true);
 }
 
+void AEclipseWorldStateActor::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    if (ActivationVolume)
+        ActivationVolume->SetBoxExtent(ActivationExtent);
+}
+
 void AEclipseWorldStateActor::BeginPlay()
 {
     Super::BeginPlay();
