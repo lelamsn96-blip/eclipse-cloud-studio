@@ -211,20 +211,39 @@ EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern()
         }
         break;
     case EEclipseBossArchetype::AshenBeast:
-        Candidates = { EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::Lunge };
+        Candidates = CurrentPhase == 1
+            ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::Lunge, EEclipseBossAttackPattern::BurrowRush }
+            : (CurrentPhase == 2
+                ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::BogSlam, EEclipseBossAttackPattern::RootSnare, EEclipseBossAttackPattern::BurrowRush }
+                : TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::BogSlam, EEclipseBossAttackPattern::RootSnare, EEclipseBossAttackPattern::Lunge });
         break;
     case EEclipseBossArchetype::GraveColossus:
-        Candidates = { EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::HeavyImpact };
+        Candidates = CurrentPhase == 1
+            ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::HeavyImpact, EEclipseBossAttackPattern::ChainDrag }
+            : (CurrentPhase == 2
+                ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::BellQuake, EEclipseBossAttackPattern::ChainDrag, EEclipseBossAttackPattern::HeavyImpact }
+                : TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::BellQuake, EEclipseBossAttackPattern::ChainDrag, EEclipseBossAttackPattern::FallingStandard });
         break;
     case EEclipseBossArchetype::RiftOracle:
-        Candidates = { EEclipseBossAttackPattern::ArcaneBurst, EEclipseBossAttackPattern::EclipseWave };
+        Candidates = CurrentPhase == 1
+            ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::ArcaneBurst, EEclipseBossAttackPattern::RiftStep }
+            : (CurrentPhase == 2
+                ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::ArcaneBurst, EEclipseBossAttackPattern::RiftStep, EEclipseBossAttackPattern::Starfall }
+                : TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::RiftStep, EEclipseBossAttackPattern::Starfall, EEclipseBossAttackPattern::EclipseWave });
         break;
     case EEclipseBossArchetype::StormWyvern:
-        Candidates = { EEclipseBossAttackPattern::WingSweep, EEclipseBossAttackPattern::Lunge };
+        Candidates = CurrentPhase == 1
+            ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::WingSweep, EEclipseBossAttackPattern::Lunge, EEclipseBossAttackPattern::TempestBreath }
+            : (CurrentPhase == 2
+                ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::WingSweep, EEclipseBossAttackPattern::StormDive, EEclipseBossAttackPattern::TempestBreath }
+                : TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::StormDive, EEclipseBossAttackPattern::TempestBreath, EEclipseBossAttackPattern::EclipseWave });
         break;
     case EEclipseBossArchetype::EclipseSovereign:
-        Candidates = { EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::HeavyImpact };
-        if (CurrentPhase >= 2) Candidates.Add(EEclipseBossAttackPattern::EclipseWave);
+        Candidates = CurrentPhase == 1
+            ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::QuickStrike, EEclipseBossAttackPattern::HeavyImpact, EEclipseBossAttackPattern::SovereignRend }
+            : (CurrentPhase == 2
+                ? TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::SovereignRend, EEclipseBossAttackPattern::EclipseWave, EEclipseBossAttackPattern::RiftStep }
+                : TArray<EEclipseBossAttackPattern>{ EEclipseBossAttackPattern::SovereignRend, EEclipseBossAttackPattern::EclipseWave, EEclipseBossAttackPattern::EclipseNova });
         break;
     default:
         Candidates.Add(EEclipseBossAttackPattern::QuickStrike);
@@ -410,6 +429,28 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
             HalfWidth = 235.0f;
             bGroundArea = true;
             break;
+        case EEclipseBossAttackPattern::BurrowRush:
+            Range = AttackRange + 250.0f; DamageMultiplier = 1.22f; HalfWidth = 105.0f; break;
+        case EEclipseBossAttackPattern::BogSlam:
+            Range = 360.0f; DamageMultiplier = 1.48f; HalfWidth = 210.0f; bGroundArea = true; break;
+        case EEclipseBossAttackPattern::RootSnare:
+            Range = 470.0f; DamageMultiplier = 0.92f; HalfWidth = 165.0f; break;
+        case EEclipseBossAttackPattern::BellQuake:
+            Range = 440.0f; DamageMultiplier = 1.58f; HalfWidth = 255.0f; bGroundArea = true; break;
+        case EEclipseBossAttackPattern::ChainDrag:
+            Range = AttackRange + 180.0f; DamageMultiplier = 1.30f; HalfWidth = 115.0f; break;
+        case EEclipseBossAttackPattern::Starfall:
+            Range = 760.0f; DamageMultiplier = 1.32f; HalfWidth = 235.0f; bGroundArea = true; break;
+        case EEclipseBossAttackPattern::RiftStep:
+            Range = 300.0f; DamageMultiplier = 1.18f; HalfWidth = 145.0f; break;
+        case EEclipseBossAttackPattern::StormDive:
+            Range = 560.0f; DamageMultiplier = 1.68f; HalfWidth = 225.0f; bGroundArea = true; break;
+        case EEclipseBossAttackPattern::TempestBreath:
+            Range = 760.0f; DamageMultiplier = 1.24f; HalfWidth = 190.0f; break;
+        case EEclipseBossAttackPattern::SovereignRend:
+            Range = AttackRange + 150.0f; DamageMultiplier = 1.52f; HalfWidth = 175.0f; break;
+        case EEclipseBossAttackPattern::EclipseNova:
+            Range = 520.0f; DamageMultiplier = 1.82f; HalfWidth = 310.0f; bGroundArea = true; break;
         case EEclipseBossAttackPattern::ArcaneBurst:
             Range = 900.0f;
             DamageMultiplier = 1.0f;
@@ -486,6 +527,17 @@ float AEclipseBossBase::GetAttackRecoveryDuration() const
     case EEclipseBossAttackPattern::ArcaneBurst: Recovery = 1.00f; break;
     case EEclipseBossAttackPattern::WingSweep: Recovery = 1.15f; break;
     case EEclipseBossAttackPattern::EclipseWave: Recovery = 1.35f; break;
+    case EEclipseBossAttackPattern::BurrowRush: Recovery = 1.12f; break;
+    case EEclipseBossAttackPattern::BogSlam: Recovery = 1.38f; break;
+    case EEclipseBossAttackPattern::RootSnare: Recovery = 1.05f; break;
+    case EEclipseBossAttackPattern::BellQuake: Recovery = 1.62f; break;
+    case EEclipseBossAttackPattern::ChainDrag: Recovery = 1.34f; break;
+    case EEclipseBossAttackPattern::Starfall: Recovery = 1.42f; break;
+    case EEclipseBossAttackPattern::RiftStep: Recovery = 0.82f; break;
+    case EEclipseBossAttackPattern::StormDive: Recovery = 1.55f; break;
+    case EEclipseBossAttackPattern::TempestBreath: Recovery = 1.30f; break;
+    case EEclipseBossAttackPattern::SovereignRend: Recovery = 1.48f; break;
+    case EEclipseBossAttackPattern::EclipseNova: Recovery = 1.82f; break;
     default: break;
     }
     if (CurrentPhase == 1) Recovery *= 1.08f;
@@ -610,6 +662,17 @@ FText AEclipseBossBase::GetAttackTelegraphLabel() const
     case EEclipseBossAttackPattern::FallingStandard: return FText::FromString(TEXT("FALLING STANDARD"));
     case EEclipseBossAttackPattern::ThreefoldOath: return FText::FromString(TEXT("THREEFOLD OATH"));
     case EEclipseBossAttackPattern::LastCommand: return FText::FromString(TEXT("LAST COMMAND"));
+    case EEclipseBossAttackPattern::BurrowRush: return FText::FromString(TEXT("BURROW RUSH"));
+    case EEclipseBossAttackPattern::BogSlam: return FText::FromString(TEXT("BOG SLAM"));
+    case EEclipseBossAttackPattern::RootSnare: return FText::FromString(TEXT("ROOT SNARE"));
+    case EEclipseBossAttackPattern::BellQuake: return FText::FromString(TEXT("BELL QUAKE"));
+    case EEclipseBossAttackPattern::ChainDrag: return FText::FromString(TEXT("CHAIN DRAG"));
+    case EEclipseBossAttackPattern::Starfall: return FText::FromString(TEXT("STARFALL"));
+    case EEclipseBossAttackPattern::RiftStep: return FText::FromString(TEXT("RIFT STEP"));
+    case EEclipseBossAttackPattern::StormDive: return FText::FromString(TEXT("STORM DIVE"));
+    case EEclipseBossAttackPattern::TempestBreath: return FText::FromString(TEXT("TEMPEST BREATH"));
+    case EEclipseBossAttackPattern::SovereignRend: return FText::FromString(TEXT("SOVEREIGN REND"));
+    case EEclipseBossAttackPattern::EclipseNova: return FText::FromString(TEXT("ECLIPSE NOVA"));
     default: return FText::FromString(TEXT("INCOMING"));
     }
 }
