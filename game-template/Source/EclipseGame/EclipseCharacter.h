@@ -131,6 +131,10 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
     void TriggerParry();
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat") void ToggleGuard();
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat") void BeginHeavyCharge();
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat") void ReleaseHeavyCharge();
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Combat") bool IsGuarding() const { return bIsGuarding; }
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     bool AddInventoryItem(const FEclipseItem& Item);
@@ -278,7 +282,8 @@ private:
     void ToggleLockOn();
     void UpdateLockOn(float DeltaSeconds);
     void ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius);
-    void StartWeaponAttack(bool bHeavyAttack, int32 ComboStep);
+    void StartWeaponAttack(bool bHeavyAttack, int32 ComboStep, float ChargeRatio = 0.0f);
+    void EndDodgeIFrames();
     void ResolveWeaponAttack();
     void FinishWeaponAttack();
     void OpenComboInputWindow();
@@ -288,10 +293,17 @@ private:
     FTimerHandle AttackRecoveryTimerHandle;
     FTimerHandle ComboWindowTimerHandle;
     FTimerHandle ParryWindowTimerHandle;
+    FTimerHandle DodgeIFrameTimerHandle;
     bool bAttackInProgress = false;
     bool bComboInputOpen = false;
     bool bBufferedComboInput = false;
     bool bParryWindowActive = false;
+    bool bDodgeIFramesActive = false;
+    bool bIsGuarding = false;
+    bool bIsHeavyCharging = false;
+    float HeavyChargeStartTime = 0.0f;
+    float GuardStaminaPerSecond = 16.0f;
+    float GuardDamageReduction = 0.68f;
     float ParryCooldownRemaining = 0.0f;
     bool bCurrentAttackHeavy = false;
     int32 CurrentComboStep = 0;
