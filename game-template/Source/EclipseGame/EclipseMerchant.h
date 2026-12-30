@@ -39,7 +39,7 @@ public:
     FString GetOfferList() const;
 
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|Blacksmith")
-    bool UpgradeWeapon(AEclipseCharacter* Buyer, FName WeaponItemId);
+    bool UpgradeWeapon(AEclipseCharacter* Buyer, FName WeaponItemId, EEclipseWeaponPath Path);
 
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Blacksmith")
     FString GetUpgradeCostDescription(const AEclipseCharacter* Buyer, FName WeaponItemId) const;
