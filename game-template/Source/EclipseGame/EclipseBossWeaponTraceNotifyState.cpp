@@ -14,9 +14,9 @@ void UEclipseBossWeaponTraceNotifyState::NotifyBegin(USkeletalMeshComponent* Mes
     }
 }
 
-void UEclipseBossWeaponTraceNotifyState::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float FrameDeltaTime)
+void UEclipseBossWeaponTraceNotifyState::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float FrameDeltaTime, const FAnimNotifyEventReference& EventReference)
 {
-    Super::NotifyTick(MeshComp, Animation, FrameDeltaTime);
+    Super::NotifyTick(MeshComp, Animation, FrameDeltaTime, EventReference);
     if (!MeshComp) return;
 
     if (AEclipseBossBase* Boss = Cast<AEclipseBossBase>(MeshComp->GetOwner()))
