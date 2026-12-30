@@ -90,6 +90,8 @@ void AEclipseBossBase::Tick(float DeltaSeconds)
 
 void AEclipseBossBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+    ThreefoldHitsRemaining = 0;
     CancelAttackTelegraph();
     Super::EndPlay(EndPlayReason);
 }
@@ -219,7 +221,15 @@ void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
     TelegraphTarget = Player;
     bAttackTelegraphActive = true;
     OnBossAttackTelegraphStarted(CurrentAttackPattern, Warning, CurrentPhase);
-    GetWorldTimerManager().SetTimer(BossAttackTelegraphTimer, this, &AEclipseBossBase::ResolveTelegraphedAttack, Warning, false);
+    if (!bUseAnimationNotifiesForAttacks)
+        GetWorldTimerManager().SetTimer(BossAttackTelegraphTimer, this, &AEclipseBossBase::ResolveTelegraphedAttack, Warning, false);
+}
+
+void AEclipseBossBase::NotifyBossAttackImpact()
+{
+    if (!bAttackTelegraphActive || !bUseAnimationNotifiesForAttacks) return;
+    GetWorldTimerManager().ClearTimer(BossAttackTelegraphTimer);
+    ResolveTelegraphedAttack();
 }
 
 void AEclipseBossBase::ResolveTelegraphedAttack()
@@ -309,9 +319,38 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
             break;
         }
 
+            if (CurrentAttackPattern == EEclipseBossAttackPattern::Lunge)
+        {
+            // A short, bounded forward burst gives the lunge real movement without teleporting through walls.
+            const FVector LungeDirection = GetActorForwardVector();
+            LaunchCharacter(LungeDirection * 520.0f + FVector(0.0f, 0.0f, 35.0f), true, false);
+        }
+
         bHitTarget = TraceBossAttack(Player, Range, HalfWidth, DamageMultiplier, bGroundArea);
+        if (CurrentAttackPattern == EEclipseBossAttackPattern::ThreefoldOath)
+        {
+            ThreefoldHitsRemaining = 2;
+            GetWorldTimerManager().SetTimer(ThreefoldFollowupTimer, this, &AEclipseBossBase::ResolveThreefoldFollowup, 0.30f, true);
+        }
     }
     OnBossAttackResolved(CurrentAttackPattern, bHitTarget);
+}
+
+void AEclipseBossBase::ResolveThreefoldFollowup()
+{
+    AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+    if (CurrentHealth <= 0.0f || !IsValid(Player) || Player->GetHealthPercent() <= 0.0f || ThreefoldHitsRemaining <= 0)
+    {
+        GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+        ThreefoldHitsRemaining = 0;
+        return;
+    }
+
+    const bool bHit = TraceBossAttack(Player, AttackRange + 80.0f, 115.0f, 0.58f, false);
+    --ThreefoldHitsRemaining;
+    OnBossAttackResolved(EEclipseBossAttackPattern::ThreefoldOath, bHit);
+    if (ThreefoldHitsRemaining <= 0)
+        GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
 }
 
 bool AEclipseBossBase::TraceBossAttack(AEclipseCharacter* Player, float Range, float HalfWidth, float DamageMultiplier, bool bGroundArea) const
@@ -380,6 +419,8 @@ bool AEclipseBossBase::HasBossLineOfSight(const AActor* Target) const
 
 void AEclipseBossBase::CancelEnemyAttackTelegraph()
 {
+    GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+    ThreefoldHitsRemaining = 0;
     CancelAttackTelegraph();
     AEclipseEnemyBase::CancelEnemyAttackTelegraph();
 }
