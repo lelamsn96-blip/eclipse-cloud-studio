@@ -53,3 +53,10 @@ The widget class defaults to these bounds. A different region/level must overrid
 - Boss discovery currently happens on its first attack telegraph, not when the player sees it from a distance. A dedicated boss discovery volume can move this event earlier later.
 
 This document and native class provide the data/UMG contract; they do not claim that a finished in-game map screen already exists.
+
+
+## Existing mobile HUD integration
+
+The discovered-marker data is consumed by the existing `UEclipseMobileHUD::RefreshWorldMapMarkers` implementation. The in-game World Map menu now requests the unified marker list and displays discovered regions, landmarks, activated rest points, discovered bosses, unlocked gates, and shortcuts, sorted by distance from the player. Marker positions use the Ashen March world bounds already configured on the HUD. The player marker and coordinate readout continue to update while the map is open.
+
+The separate experimental `UEclipseMapWidgetBase` scaffold is not required; the existing native mobile HUD is the map surface. The map remains a stylized placeholder canvas until proper terrain artwork, roads, fog-of-war rendering, zoom/pan, and touch-tested layout are authored.
