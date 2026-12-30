@@ -32,6 +32,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|Merchant")
     bool PurchaseItem(AEclipseCharacter* Buyer, FName ItemId);
 
+    UFUNCTION(BlueprintCallable, Category="ECLIPSE|Merchant")
+    bool SellItem(AEclipseCharacter* Seller, FName ItemId, int32 Quantity, int32 UnitPrice);
+
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Merchant")
     FString GetOfferList() const;
 
