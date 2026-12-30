@@ -302,31 +302,40 @@ bool AEclipseBossBase::TraceBossAttack(AEclipseCharacter* Player, float Range, f
 
     FCollisionQueryParams Params(SCENE_QUERY_STAT(EclipseBossAttackTrace), false, this);
     Params.AddIgnoredActor(this);
-    FHitResult Hit;
-    bool bHit = false;
+
+    const FVector Forward = GetActorForwardVector();
+    FVector Center;
+    FQuat Rotation = FRotationMatrix::MakeFromX(Forward).ToQuat();
+    FCollisionShape Shape;
 
     if (bGroundArea)
     {
-        const FVector Center = GetActorLocation() + GetActorForwardVector() * (Range * 0.48f) + FVector(0.0f, 0.0f, 55.0f);
-        const FCollisionShape Shape = FCollisionShape::MakeSphere(HalfWidth);
-        if (GetWorld()->SweepSingleByChannel(Hit, Center, Center, FQuat::Identity, ECC_Pawn, Shape, Params) &&
-            Hit.GetActor() == Player)
-        {
-            bHit = true;
-        }
+        Center = GetActorLocation() + Forward * (Range * 0.48f) + FVector(0.0f, 0.0f, 55.0f);
+        Rotation = FQuat::Identity;
+        Shape = FCollisionShape::MakeSphere(HalfWidth);
     }
     else
     {
-        const FVector Forward = GetActorForwardVector();
         const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 65.0f) + Forward * 65.0f;
         const FVector End = Start + Forward * Range;
-        const FCollisionShape Shape = FCollisionShape::MakeBox(FVector(Range * 0.5f, HalfWidth, 85.0f));
-        const FVector Center = (Start + End) * 0.5f;
-        const FQuat Rotation = FRotationMatrix::MakeFromX(Forward).ToQuat();
-        if (GetWorld()->SweepSingleByChannel(Hit, Center, Center, Rotation, ECC_Pawn, Shape, Params) &&
-            Hit.GetActor() == Player)
+        Center = (Start + End) * 0.5f;
+        Shape = FCollisionShape::MakeBox(FVector(Range * 0.5f, HalfWidth, 85.0f));
+    }
+
+    TArray<FOverlapResult> Overlaps;
+    const bool bOverlapping = GetWorld()->OverlapMultiByChannel(
+        Overlaps, Center, Rotation, ECC_Pawn, Shape, Params);
+
+    bool bHit = false;
+    if (bOverlapping)
+    {
+        for (const FOverlapResult& Result : Overlaps)
         {
-            bHit = true;
+            if (Result.GetActor() == Player)
+            {
+                bHit = true;
+                break;
+            }
         }
     }
 
