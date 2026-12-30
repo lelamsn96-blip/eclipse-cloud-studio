@@ -18,6 +18,18 @@ enum class EEclipseItemRarity : uint8
     Mythic
 };
 
+UENUM(BlueprintType)
+enum class EEclipseWeaponPath : uint8
+{
+    Unset,
+    Standard,
+    Heavy,
+    Keen,
+    Fire,
+    Arcane,
+    Lightning
+};
+
 USTRUCT(BlueprintType)
 struct FEclipseItem
 {
@@ -43,6 +55,21 @@ struct FEclipseItem
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Upgrade")
     int32 UpgradeLevel = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Weapon")
+    EEclipseWeaponPath WeaponPath = EEclipseWeaponPath::Unset;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Weapon")
+    int32 FireDamageBonus = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Weapon")
+    int32 ArcaneDamageBonus = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Weapon")
+    int32 LightningDamageBonus = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Weapon")
+    float StaminaCostMultiplier = 1.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     int32 Quantity = 1;
@@ -99,7 +126,7 @@ public:
     int32 GetWeaponUpgradeLevel(FName ItemId) const;
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Upgrade")
-    bool UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, int32 AttackPerLevel);
+    bool UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, EEclipseWeaponPath Path);
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     FString GetInventoryDescription() const;
