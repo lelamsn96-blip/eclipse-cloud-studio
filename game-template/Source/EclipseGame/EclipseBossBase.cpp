@@ -98,6 +98,10 @@ void AEclipseBossBase::PerformEnemyAttack(AEclipseCharacter* Player)
 
 EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern() const
 {
+    const AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+    // Bosses pressure a sustained guard, but do not receive hidden player-state information.
+    if (Player && Player->IsGuarding())
+        return EEclipseBossAttackPattern::HeavyImpact;
     switch (BossArchetype)
     {
     case EEclipseBossArchetype::DreadKnight:
