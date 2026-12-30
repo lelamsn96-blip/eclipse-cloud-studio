@@ -206,3 +206,8 @@ The new patterns have separate warning labels, damage/range/area tuning, and rec
 ## Root Snare status effect
 
 The Mire-Crowned Matriarch's Root Snare now applies a temporary movement slow when its attack collision check hits the player: movement speed is multiplied by 0.58 for 2.4 seconds. The slow is integrated into the existing carry-weight movement calculation, so it does not get overwritten on the next player Tick. Reapplying the slow refreshes its remaining duration without stacking the multiplier indefinitely, and checkpoint respawn clears it. This is a movement debuff, not a full root/immobilize; dodge remains available. Tune the duration and multiplier in playtests.
+
+
+## Distinct telegraph timing for expanded boss attacks
+
+The expanded archetype attacks now have individual warning durations rather than inheriting only a broad archetype default. Heavy area attacks such as Bell Quake, Starfall, Tempest Breath, and Eclipse Nova receive longer warning windows; movement attacks such as Rift Step have shorter but still bounded warnings. Phase III retains its modest warning-time reduction. These timings are initial tuning values and need testing against animation length, camera readability, and player dodge timing.
