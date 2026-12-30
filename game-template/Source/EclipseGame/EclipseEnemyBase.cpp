@@ -1,13 +1,17 @@
 #include "EclipseEnemyBase.h"
 
-#include "EclipseCharacter.h"\n#include "AIController.h"
+#include "EclipseCharacter.h"
+#include "EclipseItemPickup.h"
+#include "AIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 AEclipseEnemyBase::AEclipseEnemyBase()
 {
     PrimaryActorTick.bCanEverTick = true;
-    Tags.AddUnique(FName("Enemy"));\n    AIControllerClass = AAIController::StaticClass();\n    AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+    Tags.AddUnique(FName("Enemy"));
+    AIControllerClass = AAIController::StaticClass();
+    AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
     GetCharacterMovement()->MaxWalkSpeed = 265.0f;
     GetCharacterMovement()->bOrientRotationToMovement = true;
 }
@@ -16,21 +20,17 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (CurrentHealth <= 0.0f) return;
-
     AttackTimer = FMath::Max(0.0f, AttackTimer - DeltaSeconds);
     AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player || Player->GetHealthPercent() <= 0.0f) return;
-
     const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
     const float Distance = ToPlayer.Size();
     if (Distance > DetectionRange) return;
-
     if (Distance > AttackRange)
     {
         AddMovementInput(ToPlayer.GetSafeNormal(), 1.0f);
         return;
     }
-
     SetActorRotation(FRotator(0.0f, ToPlayer.Rotation().Yaw, 0.0f));
     if (AttackTimer <= 0.0f)
     {
