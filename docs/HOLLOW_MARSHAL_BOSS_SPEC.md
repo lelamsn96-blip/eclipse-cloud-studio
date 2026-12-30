@@ -139,14 +139,14 @@ The DreadKnight branch now has phase-specific attack selection:
 
 Each pattern has its own warning duration and a distinct forward box or ground-area overlap volume. At resolution, the code queries the Pawn collision channel, confirms the player is inside the attack volume, checks visibility, and applies damage once. The mobile boss HUD can display the pattern label through the existing telegraph interface.
 
-**This is an intermediate collision-based prototype, not the final animation-driven combat system.** The overlap volume is evaluated at the telegraph timer's resolution moment; it is not yet activated/deactivated by animation notifies. Lunge does not yet move the boss, Threefold Oath is currently one resolution rather than three timed strikes, Falling Standard and Last Command are simple spherical ground-area checks, and ShieldFeint has no branching animation follow-up. The boss still needs authored montages, weapon socket traces, multi-hit sequencing, bounded movement, per-attack recovery, and in-engine collision tuning.
+**This remains an intermediate collision-based prototype, not the final animation-driven combat system.** A reusable native AnimNotify class now calls the boss impact hook when placed on a montage, while the timer fallback remains available when notify mode is disabled. Lunge uses a bounded forward CharacterMovement launch; Crossing Step uses a bounded diagonal launch before its overlap check. Threefold Oath has an initial hit and two timed follow-up checks. Falling Standard and Last Command still use simple spherical ground-area checks, and Shield Feint still has no authored branching animation follow-up. Weapon socket traces, montage assets, and in-engine collision tuning remain outstanding.
 
 
 ## Animation impact integration and current code status
 
-The boss base now exposes `NotifyBossAttackImpact()` as a Blueprint-callable impact hook. To use animation-timed impacts, enable `bUseAnimationNotifiesForAttacks` on the boss Blueprint and call this function from an AnimNotify placed on the attack montage's impact frame. With the option disabled, the existing warning timer remains the fallback, so a boss can still be exercised before authored montages exist.
+The boss base exposes `NotifyBossAttackImpact()` and the module now includes `UEclipseBossAttackImpactNotify`, a reusable native AnimNotify. To use animation-timed impacts, enable `bUseAnimationNotifiesForAttacks` on the boss Blueprint and add the **ECLIPSE Boss Attack Impact** notify to the attack montage at its actual impact frame. The notify calls the boss impact hook through the owning skeletal mesh. With the option disabled, the existing warning timer remains the fallback. This source class does not create or assign montage assets automatically.
 
-The Dread Knight's Lunge now applies a short forward character launch at impact rather than relying only on extended hit range. Threefold Oath now has an initial impact followed by two timed follow-up checks, with the follow-ups cancelled if the encounter is deactivated or the boss ends play.
+The Dread Knight's Lunge applies a short forward character launch at impact. Crossing Step now applies a bounded diagonal launch across the player's current relative direction before resolving its cut. Threefold Oath has an initial impact followed by two timed follow-up checks, with the follow-ups cancelled if the encounter is deactivated or the boss ends play.
 
 These are still capsule/box overlap checks at the impact moment, not continuous weapon-socket traces. The animation hook is a timing bridge; no boss montage assets or AnimNotify Blueprint assets have been authored or tested in Unreal. Lunge collision response, navmesh interaction, multi-hit spacing, and player dodge fairness still require in-engine tuning.
 
@@ -168,3 +168,15 @@ This is a first-step adaptation system, not a learned combat model. It currently
 ## Behaviour observation and response pass
 
 The player combat class now exposes two limited, visible-behaviour signals to boss logic: continuous guard-hold duration and a monotonically increasing count of committed weapon attacks, with a short five-second observation window for repeated attacks. The boss base samples the player's relative direction around the boss to estimate sustained circling. The Dread Knight and selected heavy archetypes can favour a heavy pressure pattern after sustained guarding, subject to a four-second response cooldown; the Dread Knight and final boss can favour Crossing Step after a sustained orbit. Orbit observation is bounded by distance and decays when the player leaves useful combat range. This is deterministic telemetry, not machine learning, and it does not read private dodge invulnerability or button inputs. Crossing Step still resolves through the existing overlap prototype: no authored diagonal movement or animation exists yet. These changes have only received source-level review; Unreal compilation and gameplay tuning remain outstanding.
+
+
+## Native animation notify setup
+
+1. Compile the project in a supported Unreal Engine environment.
+2. Open the boss attack montage and add a notify track at the intended impact frame.
+3. Add **ECLIPSE Boss Attack Impact** at that frame.
+4. Enable `bUseAnimationNotifiesForAttacks` on the placed boss Blueprint only after its montage and notify are assigned.
+5. Keep the flag disabled for any attack that still relies on the fallback timer; do not enable it on a boss whose montage has no impact notify or its attack will remain telegraphed without resolving.
+6. Test each montage against player dodge, guard, walls, pillars, and uneven ground. The current impact is still a volume overlap, not a continuous weapon socket trace.
+
+Crossing Step movement uses CharacterMovement launch and therefore remains subject to capsule collision and movement settings. Its actual displacement, navmesh interaction, and attack fairness must be tuned in Unreal; no editor or packaged gameplay test has yet been run.
