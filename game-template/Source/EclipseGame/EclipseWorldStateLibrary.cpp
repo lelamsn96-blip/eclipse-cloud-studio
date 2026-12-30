@@ -191,7 +191,7 @@ TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers
         if (!IsCheckpointDiscovered(Key)) continue;
         FEclipseMapMarkerData Marker;
         Marker.Key = Key;
-        Marker.DisplayName = FText::FromName(Key);
+        Marker.DisplayName = Checkpoint->GetCheckpointDisplayName();
         Marker.Type = EEclipseMapMarkerType::Checkpoint;
         Marker.WorldLocation = Checkpoint->GetActorLocation();
         Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
