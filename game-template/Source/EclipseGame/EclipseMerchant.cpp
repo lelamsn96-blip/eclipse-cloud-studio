@@ -68,6 +68,43 @@ bool AEclipseMerchant::SellItem(AEclipseCharacter* Seller, FName ItemId, int32 Q
     return true;
 }
 
+
+bool AEclipseMerchant::UpgradeWeapon(AEclipseCharacter* Buyer, FName WeaponItemId)
+{
+    if (!IsValid(Buyer) || WeaponItemId.IsNone() || UpgradeMaterialItemId.IsNone()) return false;
+    if (FVector::DistSquared(Buyer->GetActorLocation(), GetActorLocation()) > FMath::Square(InteractionRange)) return false;
+
+    const int32 CurrentLevel = Buyer->GetWeaponUpgradeLevel(WeaponItemId);
+    if (CurrentLevel < 0 || CurrentLevel >= 10) return false;
+
+    const int64 EchoesCost64 = static_cast<int64>(BaseUpgradeEchoesCost) +
+        static_cast<int64>(CurrentLevel) * static_cast<int64>(EchoesCostPerLevel);
+    const int64 MaterialCost64 = static_cast<int64>(BaseUpgradeMaterialCost) +
+        static_cast<int64>(CurrentLevel / 3);
+    if (BaseUpgradeEchoesCost < 0 || EchoesCostPerLevel < 0 ||
+        BaseUpgradeMaterialCost <= 0 || AttackIncreasePerUpgrade <= 0 ||
+        EchoesCost64 > MAX_int32 || MaterialCost64 > MAX_int32)
+        return false;
+
+    return Buyer->UpgradeWeapon(WeaponItemId, static_cast<int32>(EchoesCost64),
+        UpgradeMaterialItemId, static_cast<int32>(MaterialCost64), AttackIncreasePerUpgrade);
+}
+
+FString AEclipseMerchant::GetUpgradeCostDescription(const AEclipseCharacter* Buyer, FName WeaponItemId) const
+{
+    if (!IsValid(Buyer)) return TEXT("BLACKSMITH UNAVAILABLE");
+    const int32 CurrentLevel = Buyer->GetWeaponUpgradeLevel(WeaponItemId);
+    if (CurrentLevel < 0) return TEXT("WEAPON NOT FOUND");
+    if (CurrentLevel >= 10) return TEXT("MAXIMUM UPGRADE REACHED");
+
+    const int64 EchoesCost = static_cast<int64>(BaseUpgradeEchoesCost) +
+        static_cast<int64>(CurrentLevel) * static_cast<int64>(EchoesCostPerLevel);
+    const int64 MaterialCost = static_cast<int64>(BaseUpgradeMaterialCost) +
+        static_cast<int64>(CurrentLevel / 3);
+    return FString::Printf(TEXT("NEXT LEVEL: +%d | COST: %lld ECHOES + %lld %s"),
+        CurrentLevel + 1, EchoesCost, MaterialCost, *UpgradeMaterialItemId.ToString());
+}
+
 FString AEclipseMerchant::GetOfferList() const
 {
     FString Result = TEXT("MERCHANT\n");
