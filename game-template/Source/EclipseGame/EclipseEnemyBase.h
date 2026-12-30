@@ -39,6 +39,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy|Telegraph")
     bool IsEnemyAttackTelegraphActive() const { return bEnemyAttackTelegraphActive; }
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy|Telegraph")
+    float GetEnemyAttackTelegraphRemaining() const;
+
 protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Enemy|Rank")
     EEclipseEnemyRank EnemyRank = EEclipseEnemyRank::Common;
