@@ -286,6 +286,12 @@ bool AEclipseCharacter::RemoveInventoryItem(FName ItemId, int32 Quantity)
     return true;
 }
 
+int32 AEclipseCharacter::GetWeaponUpgradeLevel(FName ItemId) const
+{
+    const FEclipseItem* Weapon = FindInventoryItem(ItemId);
+    return Weapon && Weapon->Category == TEXT("Weapon") ? Weapon->UpgradeLevel : INDEX_NONE;
+}
+
 bool AEclipseCharacter::UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, int32 AttackPerLevel)
 {
     if (ItemId.IsNone() || MaterialItemId.IsNone() || ItemId == MaterialItemId ||
