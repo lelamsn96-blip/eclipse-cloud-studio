@@ -78,7 +78,9 @@ void AEclipseBossBase::SetBossEncounterActive(bool bActive)
     if (!bActive)
     {
         GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+        GetWorldTimerManager().ClearTimer(BossAttackRecoveryTimer);
         ThreefoldHitsRemaining = 0;
+        bAttackRecoveryActive = false;
         CancelAttackTelegraph();
         if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
     }
@@ -93,7 +95,9 @@ void AEclipseBossBase::Tick(float DeltaSeconds)
 void AEclipseBossBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+    GetWorldTimerManager().ClearTimer(BossAttackRecoveryTimer);
     ThreefoldHitsRemaining = 0;
+    bAttackRecoveryActive = false;
     CancelAttackTelegraph();
     Super::EndPlay(EndPlayReason);
 }
@@ -127,7 +131,7 @@ void AEclipseBossBase::UpdateBossPhase()
 
 void AEclipseBossBase::PerformEnemyAttack(AEclipseCharacter* Player)
 {
-    if (!Player || bAttackTelegraphActive || CurrentHealth <= 0.0f) return;
+    if (!Player || bAttackTelegraphActive || bAttackRecoveryActive || CurrentHealth <= 0.0f) return;
     BeginAttackTelegraph(Player);
 }
 
@@ -336,6 +340,8 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
         }
     }
     OnBossAttackResolved(CurrentAttackPattern, bHitTarget);
+    if (CurrentAttackPattern != EEclipseBossAttackPattern::ThreefoldOath)
+        BeginAttackRecovery(GetAttackRecoveryDuration());
 }
 
 void AEclipseBossBase::ResolveThreefoldFollowup()
@@ -352,7 +358,47 @@ void AEclipseBossBase::ResolveThreefoldFollowup()
     --ThreefoldHitsRemaining;
     OnBossAttackResolved(EEclipseBossAttackPattern::ThreefoldOath, bHit);
     if (ThreefoldHitsRemaining <= 0)
+    {
         GetWorldTimerManager().ClearTimer(ThreefoldFollowupTimer);
+        BeginAttackRecovery(GetAttackRecoveryDuration());
+    }
+}
+
+float AEclipseBossBase::GetAttackRecoveryDuration() const
+{
+    float Recovery = 0.72f;
+    switch (CurrentAttackPattern)
+    {
+    case EEclipseBossAttackPattern::QuickStrike: Recovery = 0.58f; break;
+    case EEclipseBossAttackPattern::HeavyImpact: Recovery = 1.05f; break;
+    case EEclipseBossAttackPattern::Lunge: Recovery = 1.18f; break;
+    case EEclipseBossAttackPattern::PommelCheck: Recovery = 0.82f; break;
+    case EEclipseBossAttackPattern::ShieldFeint: Recovery = 0.92f; break;
+    case EEclipseBossAttackPattern::CrossingStep: Recovery = 0.88f; break;
+    case EEclipseBossAttackPattern::StandardBreaker: Recovery = 1.22f; break;
+    case EEclipseBossAttackPattern::FallingStandard: Recovery = 1.30f; break;
+    case EEclipseBossAttackPattern::ThreefoldOath: Recovery = 1.42f; break;
+    case EEclipseBossAttackPattern::LastCommand: Recovery = 1.65f; break;
+    case EEclipseBossAttackPattern::ArcaneBurst: Recovery = 1.00f; break;
+    case EEclipseBossAttackPattern::WingSweep: Recovery = 1.15f; break;
+    case EEclipseBossAttackPattern::EclipseWave: Recovery = 1.35f; break;
+    default: break;
+    }
+    if (CurrentPhase == 1) Recovery *= 1.08f;
+    else if (CurrentPhase == 3) Recovery *= 0.92f;
+    return FMath::Clamp(Recovery, 0.45f, 1.85f);
+}
+
+void AEclipseBossBase::BeginAttackRecovery(float RecoverySeconds)
+{
+    if (!GetWorld() || !bEncounterActive) return;
+    bAttackRecoveryActive = true;
+    GetWorldTimerManager().SetTimer(BossAttackRecoveryTimer, this, &AEclipseBossBase::EndAttackRecovery, FMath::Max(0.1f, RecoverySeconds), false);
+}
+
+void AEclipseBossBase::EndAttackRecovery()
+{
+    bAttackRecoveryActive = false;
 }
 
 bool AEclipseBossBase::TraceBossAttack(AEclipseCharacter* Player, float Range, float HalfWidth, float DamageMultiplier, bool bGroundArea) const
