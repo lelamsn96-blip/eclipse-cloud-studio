@@ -4,6 +4,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
+#include "TimerManager.h"
 
 AEclipseBossBase::AEclipseBossBase()
 {
@@ -56,6 +57,12 @@ void AEclipseBossBase::Tick(float DeltaSeconds)
     UpdateBossPhase();
 }
 
+void AEclipseBossBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    CancelAttackTelegraph();
+    Super::EndPlay(EndPlayReason);
+}
+
 void AEclipseBossBase::UpdateBossPhase()
 {
     if (CurrentHealth <= 0.0f || MaxHealth <= 0.0f) return;
@@ -85,51 +92,145 @@ void AEclipseBossBase::UpdateBossPhase()
 
 void AEclipseBossBase::PerformEnemyAttack(AEclipseCharacter* Player)
 {
-    if (!Player) return;
-    const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
-    const float Distance = ToPlayer.Size();
-    const FVector Forward = GetActorForwardVector();
-    const float Facing = FVector::DotProduct(Forward, ToPlayer.GetSafeNormal());
+    if (!Player || bAttackTelegraphActive || CurrentHealth <= 0.0f) return;
+    BeginAttackTelegraph(Player);
+}
 
+EEclipseBossAttackPattern AEclipseBossBase::ChooseAttackPattern() const
+{
     switch (BossArchetype)
     {
     case EEclipseBossArchetype::DreadKnight:
-        UGameplayStatics::ApplyDamage(Player, AttackDamage * 0.72f, GetController(), this, UDamageType::StaticClass());
-        if (CurrentPhase >= 2) UGameplayStatics::ApplyDamage(Player, AttackDamage * 0.48f, GetController(), this, UDamageType::StaticClass());
-        break;
+        return CurrentPhase >= 3 ? EEclipseBossAttackPattern::HeavyImpact : EEclipseBossAttackPattern::QuickStrike;
     case EEclipseBossArchetype::AshenBeast:
-        if (Distance > 120.0f) LaunchCharacter(ToPlayer.GetSafeNormal() * 470.0f + FVector(0.0f, 0.0f, 110.0f), true, true);
-        UGameplayStatics::ApplyDamage(Player, AttackDamage, GetController(), this, UDamageType::StaticClass());
-        break;
+        return CurrentPhase >= 2 ? EEclipseBossAttackPattern::Lunge : EEclipseBossAttackPattern::QuickStrike;
     case EEclipseBossArchetype::GraveColossus:
-        UGameplayStatics::ApplyDamage(Player, AttackDamage * (CurrentPhase >= 2 ? 1.65f : 1.35f), GetController(), this, UDamageType::StaticClass());
-        break;
+        return EEclipseBossAttackPattern::HeavyImpact;
     case EEclipseBossArchetype::RiftOracle:
-        if (Distance <= 900.0f) UGameplayStatics::ApplyDamage(Player, AttackDamage * (CurrentPhase >= 2 ? 1.35f : 1.0f), GetController(), this, UDamageType::StaticClass());
-        break;
+        return CurrentPhase >= 3 ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::ArcaneBurst;
     case EEclipseBossArchetype::StormWyvern:
-        if (Facing > 0.15f && Distance <= 900.0f)
-            UGameplayStatics::ApplyDamage(Player, AttackDamage * (CurrentPhase >= 2 ? 1.45f : 1.0f), GetController(), this, UDamageType::StaticClass());
-        break;
+        return EEclipseBossAttackPattern::WingSweep;
     case EEclipseBossArchetype::EclipseSovereign:
-        if (CurrentPhase == 1)
-        {
-            UGameplayStatics::ApplyDamage(Player, AttackDamage * 0.85f, GetController(), this, UDamageType::StaticClass());
-            UGameplayStatics::ApplyDamage(Player, AttackDamage * 0.45f, GetController(), this, UDamageType::StaticClass());
-        }
-        else if (CurrentPhase == 2)
-        {
-            if (Distance <= 760.0f) UGameplayStatics::ApplyDamage(Player, AttackDamage * 1.35f, GetController(), this, UDamageType::StaticClass());
-        }
-        else
-        {
-            if (Distance <= 760.0f) UGameplayStatics::ApplyDamage(Player, AttackDamage * 1.65f, GetController(), this, UDamageType::StaticClass());
-            if (Facing > 0.35f && Distance <= 980.0f) UGameplayStatics::ApplyDamage(Player, AttackDamage * 0.55f, GetController(), this, UDamageType::StaticClass());
-        }
-        break;
+        return CurrentPhase == 1 ? EEclipseBossAttackPattern::QuickStrike :
+            (CurrentPhase == 2 ? EEclipseBossAttackPattern::EclipseWave : EEclipseBossAttackPattern::HeavyImpact);
     default:
-        UGameplayStatics::ApplyDamage(Player, AttackDamage, GetController(), this, UDamageType::StaticClass());
-        break;
+        return EEclipseBossAttackPattern::QuickStrike;
+    }
+}
+
+float AEclipseBossBase::GetAttackWarningDuration() const
+{
+    float Warning = 0.68f;
+    switch (BossArchetype)
+    {
+    case EEclipseBossArchetype::DreadKnight: Warning = 0.58f; break;
+    case EEclipseBossArchetype::AshenBeast: Warning = 0.52f; break;
+    case EEclipseBossArchetype::GraveColossus: Warning = 1.12f; break;
+    case EEclipseBossArchetype::RiftOracle: Warning = 0.82f; break;
+    case EEclipseBossArchetype::StormWyvern: Warning = 0.92f; break;
+    case EEclipseBossArchetype::EclipseSovereign: Warning = CurrentPhase >= 3 ? 0.62f : 0.78f; break;
+    default: break;
+    }
+    if (CurrentPhase >= 3) Warning *= 0.88f;
+    return FMath::Clamp(Warning, 0.35f, 1.2f);
+}
+
+void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
+{
+    if (!Player || !GetWorld()) return;
+    CurrentAttackPattern = ChooseAttackPattern();
+    const float Warning = GetAttackWarningDuration();
+    TelegraphTarget = Player;
+    bAttackTelegraphActive = true;
+    OnBossAttackTelegraphStarted(CurrentAttackPattern, Warning, CurrentPhase);
+    GetWorldTimerManager().SetTimer(BossAttackTelegraphTimer, this, &AEclipseBossBase::ResolveTelegraphedAttack, Warning, false);
+}
+
+void AEclipseBossBase::ResolveTelegraphedAttack()
+{
+    bAttackTelegraphActive = false;
+    AEclipseCharacter* Player = TelegraphTarget.Get();
+    TelegraphTarget.Reset();
+    bool bHitTarget = false;
+
+    if (CurrentHealth > 0.0f && IsValid(Player) && Player->GetHealthPercent() > 0.0f)
+    {
+        const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
+        const float Distance = ToPlayer.Size();
+        const float Facing = FVector::DotProduct(GetActorForwardVector(), ToPlayer.GetSafeNormal());
+        float RequiredRange = AttackRange;
+        float DamageMultiplier = 1.0f;
+
+        switch (CurrentAttackPattern)
+        {
+        case EEclipseBossAttackPattern::QuickStrike:
+            RequiredRange = AttackRange + 35.0f;
+            DamageMultiplier = BossArchetype == EEclipseBossArchetype::DreadKnight ? 0.85f : 1.0f;
+            break;
+        case EEclipseBossAttackPattern::HeavyImpact:
+            RequiredRange = AttackRange + 65.0f;
+            DamageMultiplier = BossArchetype == EEclipseBossArchetype::GraveColossus ? 1.45f : 1.3f;
+            break;
+        case EEclipseBossAttackPattern::Lunge:
+            RequiredRange = AttackRange + 110.0f;
+            DamageMultiplier = 1.15f;
+            break;
+        case EEclipseBossAttackPattern::ArcaneBurst:
+            RequiredRange = FMath::Max(AttackRange, 900.0f);
+            DamageMultiplier = 1.0f;
+            break;
+        case EEclipseBossAttackPattern::WingSweep:
+            RequiredRange = FMath::Max(AttackRange, 900.0f);
+            DamageMultiplier = 1.25f;
+            break;
+        case EEclipseBossAttackPattern::EclipseWave:
+            RequiredRange = FMath::Max(AttackRange, 980.0f);
+            DamageMultiplier = CurrentPhase >= 3 ? 1.65f : 1.4f;
+            break;
+        default:
+            break;
+        }
+
+        const bool bRequiresFacing = CurrentAttackPattern == EEclipseBossAttackPattern::QuickStrike ||
+            CurrentAttackPattern == EEclipseBossAttackPattern::HeavyImpact ||
+            CurrentAttackPattern == EEclipseBossAttackPattern::Lunge ||
+            CurrentAttackPattern == EEclipseBossAttackPattern::WingSweep;
+        if (Distance <= RequiredRange && (!bRequiresFacing || Facing > 0.05f))
+        {
+            UGameplayStatics::ApplyDamage(Player, AttackDamage * DamageMultiplier, GetController(), this, UDamageType::StaticClass());
+            bHitTarget = true;
+        }
+    }
+    OnBossAttackResolved(CurrentAttackPattern, bHitTarget);
+}
+
+void AEclipseBossBase::CancelAttackTelegraph()
+{
+    if (GetWorld()) GetWorldTimerManager().ClearTimer(BossAttackTelegraphTimer);
+    if (bAttackTelegraphActive)
+    {
+        bAttackTelegraphActive = false;
+        TelegraphTarget.Reset();
+        OnBossAttackTelegraphCancelled();
+    }
+}
+
+float AEclipseBossBase::GetAttackTelegraphRemaining() const
+{
+    return GetWorld() ? GetWorldTimerManager().GetTimerRemaining(BossAttackTelegraphTimer) : 0.0f;
+}
+
+FText AEclipseBossBase::GetAttackTelegraphLabel() const
+{
+    switch (CurrentAttackPattern)
+    {
+    case EEclipseBossAttackPattern::QuickStrike: return FText::FromString(TEXT("QUICK STRIKE"));
+    case EEclipseBossAttackPattern::HeavyImpact: return FText::FromString(TEXT("HEAVY IMPACT"));
+    case EEclipseBossAttackPattern::Lunge: return FText::FromString(TEXT("LUNGE"));
+    case EEclipseBossAttackPattern::ArcaneBurst: return FText::FromString(TEXT("ARCANE BURST"));
+    case EEclipseBossAttackPattern::WingSweep: return FText::FromString(TEXT("WING SWEEP"));
+    case EEclipseBossAttackPattern::EclipseWave: return FText::FromString(TEXT("ECLIPSE WAVE"));
+    default: return FText::FromString(TEXT("INCOMING"));
     }
 }
 
@@ -139,6 +240,7 @@ float AEclipseBossBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
     const float Applied = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
     if (PreviousHealth > 0.0f && CurrentHealth <= 0.0f)
     {
+        CancelAttackTelegraph();
         if (AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0)))
         {
             Player->AddExperience(bIsFinalBoss ? 2500 : 500);
