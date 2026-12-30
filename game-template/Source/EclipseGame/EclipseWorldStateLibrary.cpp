@@ -125,9 +125,9 @@ FVector2D UEclipseWorldStateLibrary::ProjectWorldPositionToMap(FVector WorldPosi
     );
 }
 
-TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers(const UObject* WorldContextObject, FVector2D MapMinXY, FVector2D MapSizeXY)
+TArray<FEclipseWorldMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers(const UObject* WorldContextObject, FVector2D MapMinXY, FVector2D MapSizeXY)
 {
-    TArray<FEclipseMapMarkerData> Markers;
+    TArray<FEclipseWorldMapMarkerData> Markers;
     if (!WorldContextObject) return Markers;
     UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
     if (!World) return Markers;
@@ -137,7 +137,7 @@ TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers
         const AEclipseWorldStateActor* StateActor = *It;
         if (!IsValid(StateActor)) continue;
         const FName Key = StateActor->GetPersistentKey();
-        FEclipseMapMarkerData Marker;
+        FEclipseWorldMapMarkerData Marker;
         Marker.Key = Key;
         Marker.DisplayName = StateActor->GetDiscoveryDisplayName().IsEmpty()
             ? FText::FromName(Key) : StateActor->GetDiscoveryDisplayName();
@@ -148,19 +148,19 @@ TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers
         {
         case EEclipseWorldStateActorType::Region:
             if (!IsRegionDiscovered(Key)) continue;
-            Marker.Type = EEclipseMapMarkerType::Region;
+            Marker.Type = EEclipseWorldMapMarkerType::Region;
             break;
         case EEclipseWorldStateActorType::Landmark:
             if (!IsLandmarkDiscovered(Key)) continue;
-            Marker.Type = EEclipseMapMarkerType::Landmark;
+            Marker.Type = EEclipseWorldMapMarkerType::Landmark;
             break;
         case EEclipseWorldStateActorType::Gate:
             if (!IsBossDefeated(Key) && !IsShortcutUnlocked(Key)) continue;
-            Marker.Type = EEclipseMapMarkerType::Gate;
+            Marker.Type = EEclipseWorldMapMarkerType::Gate;
             break;
         case EEclipseWorldStateActorType::Shortcut:
             if (!IsShortcutUnlocked(Key)) continue;
-            Marker.Type = EEclipseMapMarkerType::Shortcut;
+            Marker.Type = EEclipseWorldMapMarkerType::Shortcut;
             break;
         default:
             continue;
@@ -174,10 +174,10 @@ TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers
         if (!IsValid(Boss)) continue;
         const FName Key = Boss->GetPersistentBossKey();
         if (!IsBossDiscovered(Key)) continue;
-        FEclipseMapMarkerData Marker;
+        FEclipseWorldMapMarkerData Marker;
         Marker.Key = Key;
         Marker.DisplayName = Boss->GetBossTitle();
-        Marker.Type = EEclipseMapMarkerType::Boss;
+        Marker.Type = EEclipseWorldMapMarkerType::Boss;
         Marker.WorldLocation = Boss->GetActorLocation();
         Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
         Markers.Add(Marker);
@@ -189,10 +189,10 @@ TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers
         if (!IsValid(Checkpoint)) continue;
         const FName Key = Checkpoint->GetCheckpointId();
         if (!IsCheckpointDiscovered(Key)) continue;
-        FEclipseMapMarkerData Marker;
+        FEclipseWorldMapMarkerData Marker;
         Marker.Key = Key;
         Marker.DisplayName = Checkpoint->GetCheckpointDisplayName();
-        Marker.Type = EEclipseMapMarkerType::Checkpoint;
+        Marker.Type = EEclipseWorldMapMarkerType::Checkpoint;
         Marker.WorldLocation = Checkpoint->GetActorLocation();
         Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
         Markers.Add(Marker);
