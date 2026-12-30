@@ -5,6 +5,13 @@
 #include "EclipseCharacter.h"
 #include "EclipseEnemyBase.generated.h"
 
+UENUM(BlueprintType)
+enum class EEclipseEnemyRank : uint8
+{
+    Common,
+    Elite
+};
+
 UCLASS()
 class ECLIPSEGAME_API AEclipseEnemyBase : public ACharacter
 {
@@ -12,6 +19,8 @@ class ECLIPSEGAME_API AEclipseEnemyBase : public ACharacter
 
 public:
     AEclipseEnemyBase();
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void Tick(float DeltaSeconds) override;
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
@@ -24,7 +33,31 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy")
     float GetPoisePercent() const { return MaxPoise > 0.0f ? CurrentPoise / MaxPoise : 0.0f; }
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy")
+    EEclipseEnemyRank GetEnemyRank() const { return EnemyRank; }
+
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy|Telegraph")
+    bool IsEnemyAttackTelegraphActive() const { return bEnemyAttackTelegraphActive; }
+
 protected:
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECLIPSE|Enemy|Rank")
+    EEclipseEnemyRank EnemyRank = EEclipseEnemyRank::Common;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Rank", meta = (ClampMin = "1.0"))
+    float EliteHealthMultiplier = 1.45f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Rank", meta = (ClampMin = "1.0"))
+    float EliteDamageMultiplier = 1.3f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Rank", meta = (ClampMin = "1.0"))
+    float ElitePoiseMultiplier = 1.5f;
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Telegraph")
+    void OnEnemyAttackTelegraphStarted(float WarningSeconds, bool bIsElite);
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Telegraph")
+    void OnEnemyAttackResolved(bool bHitTarget);
+
     virtual void PerformEnemyAttack(class AEclipseCharacter* Player);
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy")
@@ -68,8 +101,13 @@ protected:
 
 private:
     float AttackTimer = 0.0f;
+    bool bEnemyAttackTelegraphActive = false;
+    TWeakObjectPtr<AEclipseCharacter> TelegraphTarget;
+    FTimerHandle EnemyAttackTelegraphTimer;
     float PoiseRecoveryDelay = 0.0f;
     bool bIsStaggered = false;
     FTimerHandle StaggerTimerHandle;
     void EndStagger();
+    void ResolveEnemyAttackTelegraph();
+    void CancelEnemyAttackTelegraph();
 };
