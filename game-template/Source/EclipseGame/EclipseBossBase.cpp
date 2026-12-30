@@ -330,6 +330,21 @@ float AEclipseBossBase::GetAttackWarningDuration() const
         default: break;
         }
     }
+    switch (CurrentAttackPattern)
+    {
+    case EEclipseBossAttackPattern::BurrowRush: Warning = 0.82f; break;
+    case EEclipseBossAttackPattern::BogSlam: Warning = 0.90f; break;
+    case EEclipseBossAttackPattern::RootSnare: Warning = 0.78f; break;
+    case EEclipseBossAttackPattern::BellQuake: Warning = 0.94f; break;
+    case EEclipseBossAttackPattern::ChainDrag: Warning = 0.76f; break;
+    case EEclipseBossAttackPattern::Starfall: Warning = 0.92f; break;
+    case EEclipseBossAttackPattern::RiftStep: Warning = 0.60f; break;
+    case EEclipseBossAttackPattern::StormDive: Warning = 0.88f; break;
+    case EEclipseBossAttackPattern::TempestBreath: Warning = 0.95f; break;
+    case EEclipseBossAttackPattern::SovereignRend: Warning = 0.84f; break;
+    case EEclipseBossAttackPattern::EclipseNova: Warning = 0.95f; break;
+    default: break;
+    }
     if (CurrentPhase >= 3) Warning *= 0.94f;
     return FMath::Clamp(Warning, 0.32f, 0.95f);
 }
