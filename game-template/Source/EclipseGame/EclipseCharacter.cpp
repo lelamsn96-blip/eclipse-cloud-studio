@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "TimerManager.h"
 
+
 AEclipseCharacter::AEclipseCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
@@ -36,6 +37,33 @@ void AEclipseCharacter::BeginPlay()
     Super::BeginPlay();
     CheckpointTransform = GetActorTransform();
     bHasCheckpoint = true;
+
+    FEclipseItem StarterBlade;
+    StarterBlade.ItemId = TEXT("ashen_blade");
+    StarterBlade.DisplayName = FText::FromString(TEXT("Ashen Straightblade"));
+    StarterBlade.Description = FText::FromString(TEXT("A balanced blade recovered from a forgotten watch post."));
+    StarterBlade.Category = TEXT("Weapon");
+    StarterBlade.AttackBonus = 7;
+    AddInventoryItem(StarterBlade);
+
+    FEclipseItem WandererMail;
+    WandererMail.ItemId = TEXT("wanderer_mail");
+    WandererMail.DisplayName = FText::FromString(TEXT("Wanderer's Mail"));
+    WandererMail.Description = FText::FromString(TEXT("Worn armor offering modest protection."));
+    WandererMail.Category = TEXT("Armor");
+    WandererMail.DefenseBonus = 5;
+    AddInventoryItem(WandererMail);
+
+    FEclipseItem EmberSigil;
+    EmberSigil.ItemId = TEXT("ember_sigil");
+    EmberSigil.DisplayName = FText::FromString(TEXT("Ember Sigil"));
+    EmberSigil.Description = FText::FromString(TEXT("A relic that carries a trace of old heat."));
+    EmberSigil.Category = TEXT("Relic");
+    EmberSigil.AttackBonus = 3;
+    AddInventoryItem(EmberSigil);
+    EquipInventoryItem(TEXT("ashen_blade"));
+    EquipInventoryItem(TEXT("wanderer_mail"));
+    EquipInventoryItem(TEXT("ember_sigil"));
 }
 
 void AEclipseCharacter::Tick(float DeltaSeconds)
@@ -139,12 +167,12 @@ void AEclipseCharacter::UpdateLockOn(float DeltaSeconds)
 
 void AEclipseCharacter::RequestAttack()
 {
-    ExecuteMeleeAttack(AttackDamage, AttackStaminaCost, AttackCooldown, AttackRange);
+    ExecuteMeleeAttack(static_cast<float>(AttackDamage + GetEquippedAttackBonus()), AttackStaminaCost, AttackCooldown, AttackRange);
 }
 
 void AEclipseCharacter::RequestHeavyAttack()
 {
-    ExecuteMeleeAttack(55.0f, 34.0f, 1.05f, 225.0f);
+    ExecuteMeleeAttack(55.0f + static_cast<float>(GetEquippedAttackBonus()), 34.0f, 1.05f, 225.0f);
 }
 
 void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius)
@@ -196,4 +224,63 @@ void AEclipseCharacter::RespawnAtCheckpoint()
     GetCharacterMovement()->StopMovementImmediately();
     bIsDead = false;
     EnableInput(Cast<APlayerController>(GetController()));
+}
+
+
+const FEclipseItem* AEclipseCharacter::FindInventoryItem(FName ItemId) const
+{
+    return Inventory.FindByPredicate([ItemId](const FEclipseItem& Item) { return Item.ItemId == ItemId; });
+}
+
+bool AEclipseCharacter::AddInventoryItem(const FEclipseItem& Item)
+{
+    if (Item.ItemId.IsNone() || Item.Quantity <= 0) return false;
+    if (FEclipseItem* Existing = Inventory.FindByPredicate([&Item](const FEclipseItem& Entry) { return Entry.ItemId == Item.ItemId; }))
+    {
+        Existing->Quantity += Item.Quantity;
+        return true;
+    }
+    Inventory.Add(Item);
+    return true;
+}
+
+bool AEclipseCharacter::EquipInventoryItem(FName ItemId)
+{
+    const FEclipseItem* Item = FindInventoryItem(ItemId);
+    if (!Item) return false;
+    if (Item->Category == TEXT("Weapon")) EquippedWeaponId = ItemId;
+    else if (Item->Category == TEXT("Armor")) EquippedArmorId = ItemId;
+    else if (Item->Category == TEXT("Relic")) EquippedRelicId = ItemId;
+    else return false;
+    return true;
+}
+
+int32 AEclipseCharacter::GetEquippedAttackBonus() const
+{
+    int32 Bonus = 0;
+    if (const FEclipseItem* Item = FindInventoryItem(EquippedWeaponId)) Bonus += Item->AttackBonus;
+    if (const FEclipseItem* Item = FindInventoryItem(EquippedRelicId)) Bonus += Item->AttackBonus;
+    return Bonus;
+}
+
+FString AEclipseCharacter::GetInventoryDescription() const
+{
+    FString Result = TEXT("INVENTORY\\n");
+    for (const FEclipseItem& Item : Inventory)
+    {
+        Result += FString::Printf(TEXT("%s  x%d\\n%s\\n\\n"), *Item.DisplayName.ToString(), Item.Quantity, *Item.Description.ToString());
+    }
+    return Result;
+}
+
+FString AEclipseCharacter::GetEquipmentDescription() const
+{
+    const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId);
+    const FEclipseItem* Armor = FindInventoryItem(EquippedArmorId);
+    const FEclipseItem* Relic = FindInventoryItem(EquippedRelicId);
+    return FString::Printf(TEXT("WEAPON: %s\\nARMOR: %s\\nRELIC: %s\\nATTACK BONUS: +%d"),
+        Weapon ? *Weapon->DisplayName.ToString() : TEXT("None"),
+        Armor ? *Armor->DisplayName.ToString() : TEXT("None"),
+        Relic ? *Relic->DisplayName.ToString() : TEXT("None"),
+        GetEquippedAttackBonus());
 }
