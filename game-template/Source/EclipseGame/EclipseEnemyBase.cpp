@@ -49,6 +49,7 @@ float AEclipseEnemyBase::TakeDamage(float DamageAmount, FDamageEvent const& Dama
         CurrentHealth = 0.0f;
         GetCharacterMovement()->DisableMovement();
         SetActorEnableCollision(false);
+        if (AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0))) Player->AddExperience(35);
         if (LootPickupClass && !LootItem.ItemId.IsNone() && FMath::FRand() <= LootDropChance)
         {
             const FVector DropLocation = GetActorLocation() + FVector(0.0f, 0.0f, 35.0f);
