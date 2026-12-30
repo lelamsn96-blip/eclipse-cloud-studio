@@ -509,6 +509,9 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
     for (UTextBlock* Marker : MapLandmarkMarkers)
         if (IsValid(Marker)) Marker->RemoveFromParent();
     MapLandmarkMarkers.Reset();
+    for (UBorder* Tile : MapRegionRevealTiles)
+        if (IsValid(Tile)) Tile->RemoveFromParent();
+    MapRegionRevealTiles.Reset();
 
     const FVector2D MapSize = MapWorldMax - MapWorldMin;
     TArray<FEclipseWorldMapMarkerData> DiscoveredMarkers =
@@ -535,15 +538,43 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
     const FVector PlayerLocation = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
     DiscoveredMarkers.Sort([PlayerLocation](const FEclipseWorldMapMarkerData& A, const FEclipseWorldMapMarkerData& B)
     {
+        const bool AIsRegion = A.Type == EEclipseWorldMapMarkerType::Region;
+        const bool BIsRegion = B.Type == EEclipseWorldMapMarkerType::Region;
+        if (AIsRegion != BIsRegion) return AIsRegion;
         return FVector::DistSquared(A.WorldLocation, PlayerLocation) <
             FVector::DistSquared(B.WorldLocation, PlayerLocation);
     });
+
+    // Paint discovered-region footprints first; undiscovered regions stay hidden.
+    for (const FEclipseWorldMapMarkerData& Data : DiscoveredMarkers)
+    {
+        if (Data.Type != EEclipseWorldMapMarkerType::Region) continue;
+        UBorder* RevealTile = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), NAME_None);
+        RevealTile->SetBrushColor(FLinearColor(0.42f, 0.45f, 0.34f, 0.34f));
+        if (UCanvasPanelSlot* TileSlot = MapCanvas->AddChildToCanvas(RevealTile))
+        {
+            const float TileWidth = FMath::Clamp(Data.NormalizedHalfExtent.X * 2.0f * 536.0f, 8.0f, 536.0f);
+            const float TileHeight = FMath::Clamp(Data.NormalizedHalfExtent.Y * 2.0f * 336.0f, 8.0f, 336.0f);
+            const float CenterX = 12.0f + Data.NormalizedPosition.X * 536.0f;
+            const float CenterY = 12.0f + Data.NormalizedPosition.Y * 336.0f;
+            TileSlot->SetPosition(FVector2D(
+                FMath::Clamp(CenterX - TileWidth * 0.5f, 0.0f, 536.0f - TileWidth),
+                FMath::Clamp(CenterY - TileHeight * 0.5f, 0.0f, 336.0f - TileHeight)));
+            TileSlot->SetSize(FVector2D(TileWidth, TileHeight));
+        }
+        MapRegionRevealTiles.Add(RevealTile);
+    }
+
+    if (MapPlayerMarker)
+    {
+        if (UCanvasPanelSlot* PlayerSlot = Cast<UCanvasPanelSlot>(MapPlayerMarker->Slot))
+            PlayerSlot->SetZOrder(120);
+    }
 
     int32 Added = 0;
     for (const FEclipseWorldMapMarkerData& Data : DiscoveredMarkers)
     {
         if (Added >= 24) break;
-
         FString Kind = TEXT("LOCATION");
         switch (Data.Type)
         {
@@ -560,7 +591,6 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
         UTextBlock* Marker = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), NAME_None);
         Marker->SetText(FText::FromString(FString::Printf(
             TEXT("%s  %s  %.0fm"), *Kind, *Data.DisplayName.ToString(), DistanceMeters)));
-
         if (UCanvasPanelSlot* Slot = MapCanvas->AddChildToCanvas(Marker))
         {
             Slot->SetPosition(FVector2D(
