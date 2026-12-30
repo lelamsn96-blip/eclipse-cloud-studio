@@ -15,9 +15,13 @@ class ECLIPSEGAME_API AEclipseCharacter : public ACharacter
 public:
     AEclipseCharacter();
     virtual void Tick(float DeltaSeconds) override;
+    virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Stamina")
     float GetStaminaPercent() const { return MaxStamina > 0.0f ? CurrentStamina / MaxStamina : 0.0f; }
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Health")
+    float GetHealthPercent() const { return MaxHealth > 0.0f ? CurrentHealth / MaxHealth : 0.0f; }
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Actions")
     void PerformDodge() { Dodge(); }
@@ -38,6 +42,12 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<UCameraComponent> FollowCamera;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Health")
+    float MaxHealth = 150.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|Health")
+    float CurrentHealth = 150.0f;
+
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Stamina")
     float MaxStamina = 100.0f;
 
@@ -56,10 +66,23 @@ private:
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|LockOn")
     float LockOnRange = 1800.0f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Combat")
+    float AttackDamage = 28.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Combat")
+    float AttackStaminaCost = 18.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Combat")
+    float AttackRange = 190.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Combat")
+    float AttackCooldown = 0.55f;
+
     UPROPERTY(VisibleInstanceOnly, Category = "ECLIPSE|LockOn")
     TWeakObjectPtr<AActor> LockedTarget;
 
     float DodgeCooldownRemaining = 0.0f;
+    float AttackCooldownRemaining = 0.0f;
 
     void MoveForward(float Value);
     void MoveRight(float Value);
