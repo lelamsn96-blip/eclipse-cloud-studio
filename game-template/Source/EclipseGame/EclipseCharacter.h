@@ -41,6 +41,9 @@ struct FEclipseItem
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     int32 DefenseBonus = 0;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "ECLIPSE|Upgrade")
+    int32 UpgradeLevel = 0;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     int32 Quantity = 1;
 
@@ -91,6 +94,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     bool EquipInventoryItem(FName ItemId);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Upgrade")
+    bool UpgradeWeapon(FName ItemId, int32 EchoesCost, FName MaterialItemId, int32 MaterialCost, int32 AttackPerLevel);
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Inventory")
     FString GetInventoryDescription() const;
