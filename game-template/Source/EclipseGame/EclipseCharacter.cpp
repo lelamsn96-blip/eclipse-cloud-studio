@@ -79,12 +79,15 @@ void AEclipseCharacter::Tick(float DeltaSeconds)
     AttackCooldownRemaining = FMath::Max(0.0f, AttackCooldownRemaining - DeltaSeconds);
     if (DodgeCooldownRemaining <= 0.0f && CurrentStamina < MaxStamina)
         CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenerationPerSecond * DeltaSeconds);
+    const float CarryRatio = GetInventoryWeight() / 30.0f;
+    const float MovementScale = CarryRatio > 1.0f ? 0.65f : (CarryRatio > 0.70f ? 0.85f : 1.0f);
+    GetCharacterMovement()->MaxWalkSpeed = 420.0f * MovementScale;
     UpdateLockOn(DeltaSeconds);
 }
 
 float AEclipseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-    const float MitigatedDamage = FMath::Max(1.0f, DamageAmount - static_cast<float>(GetEquippedDefenseBonus()));
+    const float MitigatedDamage = DamageAmount > 0.0f ? FMath::Max(1.0f, DamageAmount - static_cast<float>(GetEquippedDefenseBonus())) : 0.0f;
     const float AppliedDamage = FMath::Clamp(MitigatedDamage, 0.0f, CurrentHealth);
     CurrentHealth -= AppliedDamage;
     if (CurrentHealth <= 0.0f)
@@ -141,7 +144,9 @@ void AEclipseCharacter::Dodge()
         DodgeDirection = FRotationMatrix(FRotator(0.0f, Controller->GetControlRotation().Yaw, 0.0f)).GetUnitAxis(EAxis::X);
     CurrentStamina -= DodgeStaminaCost;
     DodgeCooldownRemaining = 0.65f;
-    LaunchCharacter(DodgeDirection * DodgeStrength + FVector(0.0f, 0.0f, 90.0f), true, false);
+    const float CarryRatio = GetInventoryWeight() / 30.0f;
+    const float DodgeScale = CarryRatio > 1.0f ? 0.72f : (CarryRatio > 0.70f ? 0.88f : 1.0f);
+    LaunchCharacter(DodgeDirection * DodgeStrength * DodgeScale + FVector(0.0f, 0.0f, 90.0f), true, false);
 }
 
 void AEclipseCharacter::ToggleLockOn()
@@ -288,7 +293,7 @@ FString AEclipseCharacter::GetInventoryDescription() const
     FString Result = TEXT("INVENTORY\\n");
     for (const FEclipseItem& Item : Inventory)
     {
-        Result += FString::Printf(TEXT("%s  x%d\\n%s\\n\\n"), *Item.DisplayName.ToString(), Item.Quantity, *Item.Description.ToString());
+        Result += FString::Printf(TEXT("%s  x%d\\nRarity: %d | Weight: %.1f\\n%s\\n\\n"), *Item.DisplayName.ToString(), Item.Quantity, static_cast<int32>(Item.Rarity), Item.Weight, *Item.Description.ToString());
     }
     return Result;
 }
