@@ -110,6 +110,11 @@ void AEclipseEnemyBase::ResolveEnemyAttackTelegraph()
     OnEnemyAttackResolved(bHitTarget);
 }
 
+float AEclipseEnemyBase::GetEnemyAttackTelegraphRemaining() const
+{
+    return GetWorld() ? GetWorldTimerManager().GetTimerRemaining(EnemyAttackTelegraphTimer) : 0.0f;
+}
+
 void AEclipseEnemyBase::CancelEnemyAttackTelegraph()
 {
     GetWorldTimerManager().ClearTimer(EnemyAttackTelegraphTimer);
