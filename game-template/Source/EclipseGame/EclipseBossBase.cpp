@@ -369,6 +369,17 @@ void AEclipseBossBase::TickBossWeaponTrace(FName InnerSocket, FName OuterSocket)
         }
     }
 
+    // Sweep across the blade span as well as along both socket paths to cover the full animated arc.
+    if (!bHitPlayer)
+    {
+        Hits.Reset();
+        GetWorld()->SweepMultiByChannel(Hits, CurrentInner, CurrentOuter, FQuat::Identity, ECC_Pawn, Shape, Params);
+        for (const FHitResult& Hit : Hits)
+        {
+            if (Hit.GetActor() == UGameplayStatics::GetPlayerCharacter(this, 0)) { bHitPlayer = true; break; }
+        }
+    }
+
     if (bHitPlayer)
     {
         AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
