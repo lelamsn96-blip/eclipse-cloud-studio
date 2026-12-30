@@ -299,6 +299,14 @@ void AEclipseBossBase::BeginAttackTelegraph(AEclipseCharacter* Player)
     if (!Player || !GetWorld()) return;
     CurrentAttackPattern = ChooseAttackPattern();
     const float Warning = GetAttackWarningDuration();
+    if (CurrentAttackPattern == EEclipseBossAttackPattern::CrossingStep)
+    {
+        // Start the readable diagonal reposition during the warning; collision remains CharacterMovement-driven.
+        const FVector ToPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+        const FVector SideDirection(-ToPlayer.Y, ToPlayer.X, 0.0f);
+        const float SideSign = FVector::DotProduct(Player->GetActorRightVector(), SideDirection) >= 0.0f ? -1.0f : 1.0f;
+        LaunchCharacter((SideDirection * SideSign * 390.0f) + (ToPlayer * 150.0f) + FVector(0.0f, 0.0f, 20.0f), true, false);
+    }
     TelegraphTarget = Player;
     bAttackTelegraphActive = true;
     OnBossAttackTelegraphStarted(CurrentAttackPattern, Warning, CurrentPhase);
@@ -405,14 +413,6 @@ void AEclipseBossBase::ResolveTelegraphedAttack()
             // A committed forward burst; CharacterMovement collision prevents a direct teleport through geometry.
             const FVector LungeDirection = GetActorForwardVector();
             LaunchCharacter(LungeDirection * 520.0f + FVector(0.0f, 0.0f, 35.0f), true, false);
-        }
-        else if (CurrentAttackPattern == EEclipseBossAttackPattern::CrossingStep)
-        {
-            // Move diagonally across the player's orbit, then resolve the cut from the new position.
-            const FVector ToPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-            const FVector SideDirection(-ToPlayer.Y, ToPlayer.X, 0.0f);
-            const float SideSign = FVector::DotProduct(Player->GetActorRightVector(), SideDirection) >= 0.0f ? -1.0f : 1.0f;
-            LaunchCharacter((SideDirection * SideSign * 390.0f) + (ToPlayer * 150.0f) + FVector(0.0f, 0.0f, 20.0f), true, false);
         }
 
         bHitTarget = TraceBossAttack(Player, Range, HalfWidth, DamageMultiplier, bGroundArea);
