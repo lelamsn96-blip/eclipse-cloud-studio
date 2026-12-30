@@ -5,6 +5,7 @@
 #include "AIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 AEclipseEnemyBase::AEclipseEnemyBase()
 {
