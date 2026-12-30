@@ -188,3 +188,16 @@ Crossing Step movement uses CharacterMovement launch and therefore remains subje
 A phase threshold now starts a bounded transition state (default 1.6 seconds, editable per boss). On transition, any pending telegraph, multi-hit follow-up, and recovery timer are cleared; the boss stops movement and its normal enemy brain is gated until the transition timer completes. Blueprint events expose transition start and finish so the boss asset can play a stance change, audio cue, camera treatment, arena response, or UI phase indicator. The existing phase-changed event remains available for updating phase-specific visuals and logic.
 
 This creates a protected presentation interval without forcing an animation asset into C++. The Blueprint must still provide the actual transition montage/audio/camera work. The timer and AI gate are source-level only and require in-engine checks for interruption, death during transition, multiplayer assumptions, and tuning.
+
+
+## Distinct archetype attack families
+
+The boss attack selector now gives each archetype a phase-aware candidate family rather than sharing one generic two-move list:
+- Mire-Crowned Matriarch: Burrow Rush, Bog Slam, Root Snare.
+- Bell-Tower Colossus: Chain Drag, Bell Quake.
+- Veiled Star-Seer: Rift Step, Starfall.
+- Tempest Wyrm: Tempest Breath, Storm Dive.
+- Eclipse Sovereign: Sovereign Rend, Eclipse Nova.
+- Hollow Marshal retains its existing three-phase commander moveset.
+
+The new patterns have separate warning labels, damage/range/area tuning, and recovery durations. Several also have CharacterMovement bursts during the warning. These are greybox signatures, not finished bespoke attacks: Root Snare does not apply a root status; Starfall, Bell Quake and Eclipse Nova are area checks rather than authored falling projectiles/VFX; Tempest Breath is not a projectile system. Unique skeletal animations, sound, Niagara, hit reactions, and boss-specific AI remain outstanding.
