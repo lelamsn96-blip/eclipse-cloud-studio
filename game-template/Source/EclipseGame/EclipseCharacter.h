@@ -35,6 +35,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Combat")
     void RequestHeavyAttack();
 
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
+    void SetCheckpointTransform(const FTransform& NewCheckpoint);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Checkpoint")
+    void RespawnAtCheckpoint();
+
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
@@ -86,6 +92,11 @@ private:
 
     float DodgeCooldownRemaining = 0.0f;
     float AttackCooldownRemaining = 0.0f;
+
+    FTransform CheckpointTransform;
+    bool bHasCheckpoint = false;
+    bool bIsDead = false;
+    FTimerHandle RespawnTimerHandle;
 
     void MoveForward(float Value);
     void MoveRight(float Value);
