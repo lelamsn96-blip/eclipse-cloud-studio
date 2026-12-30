@@ -5,7 +5,7 @@ Run INSIDE Unreal Editor after:
   2) BuildAshenMarchGreybox.py has created the greybox.
   3) Python Editor Script Plugin is enabled.
 
-Creates functional checkpoint actors, persistent landmark-discovery actors, and a
+Creates functional checkpoint actors, persistent landmark and region-discovery actors, and a
 first-pass shortcut blocker using the native ECLIPSE classes. This is still a
 greybox setup: no final art, authored boss encounter, boss arena, level streaming,
 or tested navigation is created.
