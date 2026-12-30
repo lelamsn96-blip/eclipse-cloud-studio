@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "EclipseCharacter.h"
+#include "Perception/AIPerceptionTypes.h"
 #include "EclipseEnemyBase.generated.h"
 
 UENUM(BlueprintType)
@@ -43,6 +44,8 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void Tick(float DeltaSeconds) override;
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy|Perception") bool HasVisualContact() const { return bHasVisualContact; }
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Enemy|Perception") FVector GetLastKnownPlayerLocation() const { return LastKnownPlayerLocation; }
 
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Enemy")
     float GetHealthPercent() const { return MaxHealth > 0.0f ? CurrentHealth / MaxHealth : 0.0f; }
@@ -83,6 +86,8 @@ protected:
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Enemy|Behavior", meta = (ClampMin = "0.0", ClampMax = "1.0"))
     float StrafeStrength = 0.68f;
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Perception") void OnPlayerPerceptionChanged(bool bCanSeePlayer, bool bHeardPlayer, FVector LastKnownLocation);
 
     UFUNCTION(BlueprintImplementableEvent, Category = "ECLIPSE|Enemy|Telegraph")
     void OnEnemyAttackTelegraphStarted(EEclipseEnemyAttackType AttackType, float WarningSeconds, bool bIsElite);
@@ -132,6 +137,17 @@ protected:
     float LootDropChance = 0.65f;
 
 private:
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Enemy|Perception") TObjectPtr<class UAIPerceptionComponent> PerceptionComponent;
+    UPROPERTY() TObjectPtr<class UAISenseConfig_Sight> SightConfig;
+    UPROPERTY() TObjectPtr<class UAISenseConfig_Hearing> HearingConfig;
+    UFUNCTION() void HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
+    void ConfigurePerception();
+    bool HasLineOfSightTo(const AActor* Target) const;
+    bool bHasVisualContact = false;
+    bool bHasHeardPlayer = false;
+    bool bIsInvestigating = false;
+    FVector LastKnownPlayerLocation = FVector::ZeroVector;
+    float PerceptionMemoryRemaining = 0.0f;
     float AttackTimer = 0.0f;
     bool bEnemyAttackTelegraphActive = false;
     EEclipseEnemyAttackType CurrentAttackType = EEclipseEnemyAttackType::Quick;
