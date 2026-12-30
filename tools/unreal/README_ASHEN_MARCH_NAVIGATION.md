@@ -31,7 +31,7 @@ When the player enters a checkpoint's activation sphere, it:
 - Clears several active combat states and saves progress to EclipseSaveSlot.
 - Resets living AEclipseEnemyBase actors to their original transforms and restores their health and poise.
 
-This first pass activates automatically on entering the sphere; it is not yet a deliberate interact-to-rest bonfire. Defeated enemies are not recreated, because that requires a persistent enemy spawn/encounter manager. The checkpoint actor also has a simple cylinder placeholder, not final art or VFX.
+This first pass activates automatically on entering the sphere and can be used again after the player leaves and re-enters; it is not yet a deliberate interact-to-rest bonfire. Defeated enemies are not recreated, because that requires a persistent enemy spawn/encounter manager. The checkpoint actor also has a simple cylinder placeholder, not final art or VFX.
 
 ## Validation still required
 
