@@ -175,11 +175,102 @@ void UEclipseMobileHUD::NativeConstruct()
     }
     CloseMenuButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleCloseMenu);
     MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
+
+    // Native, touch-friendly world map overlay. Region names are illustrative until level
+    // designers place and register the corresponding world landmarks.
+    UBorder* MapFrame = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("WorldMapPanel"));
+    MapFrame->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.045f, 0.98f));
+    MapFrame->SetPadding(FMargin(18.0f));
+    if (UCanvasPanelSlot* MapFrameSlot = RootCanvas->AddChildToCanvas(MapFrame))
+    {
+        MapFrameSlot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+        MapFrameSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+        MapFrameSlot->SetSize(FVector2D(620.0f, 560.0f));
+    }
+    WorldMapPanel = MapFrame;
+
+    UVerticalBox* MapContent = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("WorldMapContent"));
+    MapFrame->SetContent(MapContent);
+
+    UTextBlock* MapTitle = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("WorldMapTitle"));
+    MapTitle->SetText(FText::FromString(TEXT("THE SHATTERED REALM")));
+    MapTitle->SetJustification(ETextJustify::Center);
+    MapContent->AddChildToVerticalBox(MapTitle);
+
+    MapCoordinateText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MapCoordinateText"));
+    MapCoordinateText->SetText(FText::FromString(TEXT("CURRENT POSITION  |  -- , --")));
+    MapCoordinateText->SetJustification(ETextJustify::Center);
+    MapContent->AddChildToVerticalBox(MapCoordinateText);
+
+    UCanvasPanel* MapCanvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("WorldMapCanvas"));
+    if (UVerticalBoxSlot* CanvasSlot = MapContent->AddChildToVerticalBox(MapCanvas))
+    {
+        CanvasSlot->SetPadding(FMargin(0.0f, 12.0f, 0.0f, 12.0f));
+        CanvasSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+    }
+
+    UBorder* MapSurface = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("WorldMapSurface"));
+    MapSurface->SetBrushColor(FLinearColor(0.12f, 0.13f, 0.12f, 1.0f));
+    if (UCanvasPanelSlot* SurfaceSlot = MapCanvas->AddChildToCanvas(MapSurface))
+    {
+        SurfaceSlot->SetAnchors(FAnchors(0.0f, 0.0f, 1.0f, 1.0f));
+        SurfaceSlot->SetOffsets(FMargin(0.0f));
+    }
+
+    const auto AddMapLabel = [this, MapCanvas](const FName Name, const FString& Caption, const FVector2D Position, const FVector2D Size)
+    {
+        UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
+        Label->SetText(FText::FromString(Caption));
+        if (UCanvasPanelSlot* Slot = MapCanvas->AddChildToCanvas(Label))
+        {
+            Slot->SetPosition(Position);
+            Slot->SetSize(Size);
+        }
+    };
+    AddMapLabel(TEXT("MapRegionNorth"), TEXT("CROWN OF ASH"), FVector2D(190.0f, 28.0f), FVector2D(180.0f, 28.0f));
+    AddMapLabel(TEXT("MapRegionWest"), TEXT("DROWNED MARCH"), FVector2D(18.0f, 155.0f), FVector2D(170.0f, 28.0f));
+    AddMapLabel(TEXT("MapRegionEast"), TEXT("VEILED HIGHLANDS"), FVector2D(365.0f, 150.0f), FVector2D(180.0f, 28.0f));
+    AddMapLabel(TEXT("MapRegionSouth"), TEXT("HOLLOW LOWLANDS"), FVector2D(190.0f, 300.0f), FVector2D(180.0f, 28.0f));
+    AddMapLabel(TEXT("MapRegionCenter"), TEXT("ECLIPSE HEART"), FVector2D(205.0f, 165.0f), FVector2D(150.0f, 28.0f));
+
+    MapPlayerMarker = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MapPlayerMarker"));
+    MapPlayerMarker->SetText(FText::FromString(TEXT("◆")));
+    if (UCanvasPanelSlot* PlayerMarkerSlot = MapCanvas->AddChildToCanvas(MapPlayerMarker))
+    {
+        PlayerMarkerSlot->SetPosition(FVector2D(270.0f, 185.0f));
+        PlayerMarkerSlot->SetSize(FVector2D(30.0f, 30.0f));
+    }
+
+    UButton* CloseMapButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseWorldMapButton"));
+    UTextBlock* CloseMapLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseWorldMapLabel"));
+    CloseMapLabel->SetText(FText::FromString(TEXT("RETURN")));
+    CloseMapButton->AddChild(CloseMapLabel);
+    MapContent->AddChildToVerticalBox(CloseMapButton);
+    CloseMapButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleCloseMenu);
+    WorldMapPanel->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
+    if (WorldMapPanel && WorldMapPanel->GetVisibility() == ESlateVisibility::Visible)
+    {
+        if (const APawn* MapPawn = GetOwningPlayerPawn())
+        {
+            const FVector WorldLocation = MapPawn->GetActorLocation();
+            const float WorldWidth = FMath::Max(1.0f, MapWorldMax.X - MapWorldMin.X);
+            const float WorldHeight = FMath::Max(1.0f, MapWorldMax.Y - MapWorldMin.Y);
+            const float U = FMath::Clamp((WorldLocation.X - MapWorldMin.X) / WorldWidth, 0.0f, 1.0f);
+            const float V = FMath::Clamp((WorldLocation.Y - MapWorldMin.Y) / WorldHeight, 0.0f, 1.0f);
+            if (MapPlayerMarker)
+            {
+                if (UCanvasPanelSlot* MarkerSlot = Cast<UCanvasPanelSlot>(MapPlayerMarker->Slot))
+                    MarkerSlot->SetPosition(FVector2D(12.0f + U * 536.0f, 12.0f + (1.0f - V) * 336.0f));
+            }
+            if (MapCoordinateText)
+                MapCoordinateText->SetText(FText::FromString(FString::Printf(TEXT("CURRENT POSITION  |  X %.0f   Y %.0f"), WorldLocation.X, WorldLocation.Y)));
+        }
+    }
     if (const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
     {
         if (StaminaBar) StaminaBar->SetPercent(Character->GetStaminaPercent());
@@ -265,6 +356,7 @@ void UEclipseMobileHUD::HandleOpenMenu()
 void UEclipseMobileHUD::HandleCloseMenu()
 {
     if (MenuPanel) MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (WorldMapPanel) WorldMapPanel->SetVisibility(ESlateVisibility::Collapsed);
     if (APlayerController* PC = GetOwningPlayer())
     {
         UGameplayStatics::SetGamePaused(this, false);
@@ -275,6 +367,7 @@ void UEclipseMobileHUD::HandleCloseMenu()
 
 void UEclipseMobileHUD::SetMenuDetail(const FString& Detail)
 {
+    if (WorldMapPanel) WorldMapPanel->SetVisibility(ESlateVisibility::Collapsed);
     if (MenuDetailText) MenuDetailText->SetText(FText::FromString(Detail));
 }
 
