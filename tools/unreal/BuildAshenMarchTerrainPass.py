@@ -66,7 +66,7 @@ def spawn_slope(cube, label, start, end, width, thickness):
     center = (
         (start[0] + end[0]) * 0.5,
         (start[1] + end[1]) * 0.5,
-        (start[2] + end[2]) * 0.5
+        (start[2] + end[2]) * 0.5 - float(thickness) * 0.5
     )
     return spawn_box(
         cube, label, center,
@@ -92,13 +92,13 @@ def build_terrain():
     # Broad collision-bearing ground shelves. Dimensions are full X/Y/Z sizes.
     # Their top faces are aligned approximately to the route elevation in each zone.
     shelves = [
-        ("AM Terrain Shelf - Ashfall Verge", (-8200, -5200, -115), (5200, 3900, 230)),
-        ("AM Terrain Shelf - Scorched Causeway", (-4700, -2600, -165), (6000, 4200, 330)),
-        ("AM Terrain Shelf - Hollow Hamlet", (-5200, 1100, 135), (4300, 3900, 270)),
-        ("AM Terrain Shelf - March Crossroads", (500, 100, 155), (5600, 4800, 310)),
-        ("AM Terrain Shelf - Aqueduct Approach", (2200, 3900, 480), (4200, 3300, 960)),
-        ("AM Terrain Shelf - Watchers Ridge", (3400, 6000, 1180), (4200, 3600, 2360)),
-        ("AM Terrain Shelf - Cinderwatch Approach", (7600, 1700, 285), (4400, 3800, 570)),
+        ("AM Terrain Shelf - Ashfall Verge", (-8200, -5200, 135), (5200, 3900, 230)),
+        ("AM Terrain Shelf - Scorched Causeway", (-4700, -2600, -45), (6000, 4200, 330)),
+        ("AM Terrain Shelf - Hollow Hamlet", (-5200, 1100, 125), (4300, 3900, 270)),
+        ("AM Terrain Shelf - March Crossroads", (500, 100, 165), (5600, 4800, 310)),
+        ("AM Terrain Shelf - Aqueduct Approach", (2200, 3900, 170), (4200, 3300, 960)),
+        ("AM Terrain Shelf - Watchers Ridge", (3400, 6000, 270), (4200, 3600, 2360)),
+        ("AM Terrain Shelf - Cinderwatch Approach", (7600, 1700, 135), (4400, 3800, 570)),
         ("AM Terrain Shelf - Fenward Trail", (-1800, 5400, 20), (3600, 3300, 160)),
     ]
     for label, center, size in shelves:
