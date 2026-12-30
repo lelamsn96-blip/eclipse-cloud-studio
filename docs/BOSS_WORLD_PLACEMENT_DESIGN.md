@@ -94,3 +94,17 @@ Build the map from the same world-coordinate/region data as the level layout. Do
 ## Current project limitation
 
 The current code branch contains boss archetypes and a HUD/map marker prototype, but it does not yet contain the authored world levels, boss arenas, placed boss actors, checkpoint network, world-state gates, or discovery persistence described above. This specification is a design contract for the next implementation stage, not evidence those assets already exist.
+
+
+## Archetype combat identity extension
+
+The native boss selector now has phase-specific move families for the non-Marshal archetypes. This is a gameplay-pattern layer only. Each boss Blueprint still needs its own silhouette, locomotion, attack montages, telegraph language, hit reactions, death sequence, materials, audio, and arena response.
+
+New pattern families include:
+- Matriarch: Burrow Rush, Bog Slam, Root Snare.
+- Colossus: Chain Drag, Bell Quake.
+- Star-Seer: Rift Step, Starfall.
+- Wyrm: Storm Dive, Tempest Breath.
+- Sovereign: Sovereign Rend, Eclipse Nova.
+
+The patterns have separate warning labels, damage/range/area tuning, and recovery durations. Some have CharacterMovement bursts during the warning. These are not finished bespoke attacks: Root Snare does not apply a root status; Starfall, Bell Quake and Eclipse Nova are current ground-area collision checks, not authored projectiles/VFX; Tempest Breath is a forward volume, not a projectile system. Unique animations, sound, Niagara effects, hit reactions, and boss-specific AI still require implementation and in-engine tuning.
