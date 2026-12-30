@@ -23,6 +23,12 @@ class ECLIPSEGAME_API AEclipseWorldStateActor : public AActor
 public:
     AEclipseWorldStateActor();
 
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
+    FName GetPersistentKey() const { return PersistentKey; }
+
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|World State")
+    EEclipseWorldStateActorType GetWorldStateActorType() const { return ActorType; }
+
 protected:
     virtual void BeginPlay() override;
 
