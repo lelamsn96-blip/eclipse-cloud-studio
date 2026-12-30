@@ -130,7 +130,7 @@ void AEclipseEnemyBase::ResetForCheckpoint()
 void AEclipseEnemyBase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (CurrentHealth <= 0.0f) return;
+    if (!CanRunEnemyBrain() || CurrentHealth <= 0.0f) return;
     if (PoiseRecoveryDelay > 0.0f) PoiseRecoveryDelay = FMath::Max(0.0f, PoiseRecoveryDelay - DeltaSeconds);
     else if (!bIsStaggered && CurrentPoise < MaxPoise) CurrentPoise = FMath::Min(MaxPoise, CurrentPoise + PoiseRecoveryPerSecond * DeltaSeconds);
     if (bIsStaggered || bEnemyAttackTelegraphActive) return;
