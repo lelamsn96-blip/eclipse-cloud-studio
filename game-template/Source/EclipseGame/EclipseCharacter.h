@@ -104,6 +104,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Progression")
     void AddExperience(int32 Amount);
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Economy")
+    int32 GetEchoes() const { return Echoes; }
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Economy")
+    bool TrySpendEchoes(int32 Amount);
+
+    UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Economy")
+    void AddEchoes(int32 Amount);
+
     UFUNCTION(BlueprintCallable, Category = "ECLIPSE|Progression")
     FString GetStatusDescription() const;
 
