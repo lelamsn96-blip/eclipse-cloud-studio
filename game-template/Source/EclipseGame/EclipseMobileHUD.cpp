@@ -509,6 +509,9 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
     for (UTextBlock* Marker : MapLandmarkMarkers)
         if (IsValid(Marker)) Marker->RemoveFromParent();
     MapLandmarkMarkers.Reset();
+    for (UBorder* Tile : MapRegionRevealTiles)
+        if (IsValid(Tile)) Tile->RemoveFromParent();
+    MapRegionRevealTiles.Reset();
 
     TArray<AEclipseWorldStateActor*> DiscoveredRegions;
     TArray<AActor*> OtherLocations;
@@ -562,6 +565,36 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
         return FVector::DistSquared(A->GetActorLocation(), PlayerLocation) <
             FVector::DistSquared(B->GetActorLocation(), PlayerLocation);
     });
+
+    // Reveal an approximate survey patch only for each persistently discovered region.
+    for (AEclipseWorldStateActor* Region : DiscoveredRegions)
+    {
+        if (!IsValid(Region)) continue;
+        const FVector Location = Region->GetActorLocation();
+        const FVector Extent = Region->GetActivationExtent();
+        const float U = FMath::Clamp((Location.X - MapWorldMin.X) / WorldWidth, 0.0f, 1.0f);
+        const float V = FMath::Clamp((Location.Y - MapWorldMin.Y) / WorldHeight, 0.0f, 1.0f);
+        const float TileWidth = FMath::Clamp((Extent.X * 2.0f / WorldWidth) * 536.0f, 8.0f, 536.0f);
+        const float TileHeight = FMath::Clamp((Extent.Y * 2.0f / WorldHeight) * 336.0f, 8.0f, 336.0f);
+        UBorder* RevealTile = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), NAME_None);
+        RevealTile->SetBrushColor(FLinearColor(0.42f, 0.45f, 0.34f, 0.34f));
+        if (UCanvasPanelSlot* TileSlot = MapCanvas->AddChildToCanvas(RevealTile))
+        {
+            const float CenterX = 12.0f + U * 536.0f;
+            const float CenterY = 12.0f + (1.0f - V) * 336.0f;
+            TileSlot->SetPosition(FVector2D(
+                FMath::Clamp(CenterX - TileWidth * 0.5f, 0.0f, 536.0f - TileWidth),
+                FMath::Clamp(CenterY - TileHeight * 0.5f, 0.0f, 336.0f - TileHeight)));
+            TileSlot->SetSize(FVector2D(TileWidth, TileHeight));
+        }
+        MapRegionRevealTiles.Add(RevealTile);
+    }
+
+    if (MapPlayerMarker)
+    {
+        if (UCanvasPanelSlot* PlayerSlot = Cast<UCanvasPanelSlot>(MapPlayerMarker->Slot))
+            PlayerSlot->SetZOrder(120);
+    }
 
     int32 Added = 0;
     for (AEclipseWorldStateActor* Region : DiscoveredRegions)
