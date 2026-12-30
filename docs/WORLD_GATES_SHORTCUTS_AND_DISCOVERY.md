@@ -85,3 +85,17 @@ This is a first functional discovery layer, not terrain fog-of-war: undiscovered
 ## Mobile HUD combat feedback
 
 The mobile HUD now includes a boss phase label, a temporary phase-transition label, and an attack warning line showing the boss's current telegraph label and remaining warning time. It also shows a temporary player `SLOWED` indicator and countdown for movement debuffs. These indicators read native gameplay state; they do not substitute for animation-timed hit detection or authored audiovisual cues.
+
+
+## Discovered map marker data bridge
+
+The native map data bridge is exposed through `UEclipseWorldStateLibrary`:
+
+- `GetDiscoveredMapMarkers(WorldContextObject, MapMinXY, MapSizeXY)` returns marker records for discovered regions, landmarks, activated checkpoints, discovered bosses, and unlocked shortcuts/gates.
+- Each `FEclipseMapMarkerData` contains a stable key, display name, marker type, world location, and normalized map position.
+- `ProjectWorldPositionToMap(WorldPosition, MapMinXY, MapSizeXY)` maps world X/Y into a 0–1 map panel coordinate, with map Y inverted for top-down UI layout.
+- Ashen March projection bounds: minimum XY = (-12000, -9000), size XY = (24000, 18000). A UMG map can use NormalizedPosition multiplied by its image size to position marker widgets.
+- A checkpoint is added to the discovered list only when the player activates it. A boss is added when it first begins a telegraphed attack; its location is not returned before that discovery event.
+- Region and landmark keys remain persistent. Region/landmark markers are omitted until discovered. Bosses are omitted until discovered. Checkpoints are omitted until activated.
+
+This is a data/API integration stage, not a finished map screen. The repository still needs a UMG map widget, map background/terrain artwork, player-position marker, legend, zoom/pan, map-open input, and actual fog-of-war/terrain reveal. The query scans actors currently loaded in the active world; when world partition/streaming is introduced, refresh the marker list after relevant sublevels load. Boss marker persistence and map data must be tested in Unreal after compilation.
