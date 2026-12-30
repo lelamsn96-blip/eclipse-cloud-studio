@@ -193,51 +193,86 @@ void AEclipseCharacter::UpdateLockOn(float DeltaSeconds)
 
 void AEclipseCharacter::RequestAttack()
 {
-    ExecuteMeleeAttack(static_cast<float>(AttackDamage + GetEquippedAttackBonus()), AttackStaminaCost, AttackCooldown, AttackRange);
+    if (bAttackInProgress)
+    {
+        if (bComboInputOpen) bBufferedComboInput = true;
+        return;
+    }
+    StartWeaponAttack(false, 0);
 }
 
 void AEclipseCharacter::RequestHeavyAttack()
 {
-    ExecuteMeleeAttack(55.0f + static_cast<float>(GetEquippedAttackBonus()), 34.0f, 1.05f, 225.0f);
+    if (bAttackInProgress) return;
+    StartWeaponAttack(true, 0);
 }
 
-void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, float Cooldown, float Radius)
+void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep)
 {
+    if (CurrentHealth <= 0.0f || bIsDead) return;
+    const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId);
+    const EEclipseWeaponClass WeaponClass = Weapon ? Weapon->WeaponClass : EEclipseWeaponClass::StraightSword;
+    float Damage = bHeavyAttack ? 55.0f : AttackDamage;
+    float Stamina = bHeavyAttack ? 34.0f : AttackStaminaCost;
+    float Startup = bHeavyAttack ? 0.48f : 0.20f;
+    float Recovery = bHeavyAttack ? 0.72f : 0.38f;
+    float Radius = bHeavyAttack ? 225.0f : AttackRange;
     float DamageScale = 1.0f;
     float StaminaScale = 1.0f;
     float SpeedScale = 1.0f;
     float ReachScale = 1.0f;
-    if (const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId))
+    switch (WeaponClass)
     {
-        StaminaScale *= FMath::Max(0.1f, Weapon->StaminaCostMultiplier);
-        switch (Weapon->WeaponClass)
-        {
-        case EEclipseWeaponClass::Dagger: DamageScale=0.72f; StaminaScale*=0.55f; SpeedScale=0.62f; ReachScale=0.72f; break;
-        case EEclipseWeaponClass::Greatsword: DamageScale=1.55f; StaminaScale*=1.65f; SpeedScale=1.45f; ReachScale=1.25f; break;
-        case EEclipseWeaponClass::Spear: DamageScale=0.90f; StaminaScale*=1.10f; SpeedScale=1.10f; ReachScale=1.65f; break;
-        case EEclipseWeaponClass::Axe: DamageScale=1.25f; StaminaScale*=1.35f; SpeedScale=1.20f; ReachScale=1.0f; break;
-        case EEclipseWeaponClass::Hammer: DamageScale=1.45f; StaminaScale*=1.60f; SpeedScale=1.35f; ReachScale=0.95f; break;
-        case EEclipseWeaponClass::CurvedSword: DamageScale=0.90f; StaminaScale*=0.80f; SpeedScale=0.75f; ReachScale=0.95f; break;
-        case EEclipseWeaponClass::StraightSword:
-        case EEclipseWeaponClass::None:
-        default: break;
-        }
+    case EEclipseWeaponClass::Dagger: DamageScale=0.72f; StaminaScale=0.55f; SpeedScale=0.62f; ReachScale=0.72f; Startup=0.10f; Recovery=0.22f; break;
+    case EEclipseWeaponClass::Greatsword: DamageScale=1.55f; StaminaScale=1.65f; SpeedScale=1.45f; ReachScale=1.25f; Startup=0.42f; Recovery=0.68f; break;
+    case EEclipseWeaponClass::Spear: DamageScale=0.90f; StaminaScale=1.10f; SpeedScale=1.10f; ReachScale=1.65f; Startup=0.28f; Recovery=0.44f; break;
+    case EEclipseWeaponClass::Axe: DamageScale=1.25f; StaminaScale=1.35f; SpeedScale=1.20f; Startup=0.34f; Recovery=0.54f; break;
+    case EEclipseWeaponClass::Hammer: DamageScale=1.45f; StaminaScale=1.60f; SpeedScale=1.35f; Startup=0.50f; Recovery=0.76f; break;
+    case EEclipseWeaponClass::CurvedSword: DamageScale=0.90f; StaminaScale=0.80f; SpeedScale=0.75f; Startup=0.14f; Recovery=0.26f; break;
+    default: break;
     }
-    StaminaCost *= StaminaScale;
-    Cooldown *= SpeedScale;
-    Radius *= ReachScale;
-    Damage *= DamageScale;
-    if (CurrentHealth <= 0.0f || AttackCooldownRemaining > 0.0f || CurrentStamina < StaminaCost) return;
-    CurrentStamina -= StaminaCost;
-    AttackCooldownRemaining = Cooldown;
+    if (Weapon) StaminaScale *= FMath::Max(0.1f, Weapon->StaminaCostMultiplier);
+    if (!bHeavyAttack && ComboStep > 0)
+    {
+        Damage *= (ComboStep == 1 ? 1.08f : 1.18f);
+        Startup *= 0.90f;
+        Recovery *= 0.90f;
+    }
+    Stamina *= StaminaScale;
+    if (CurrentStamina < Stamina) return;
+    CurrentStamina -= Stamina;
+    PendingAttackDamage = (Damage + static_cast<float>(GetEquippedAttackBonus())) * DamageScale;
+    PendingAttackRadius = Radius * ReachScale;
+    PendingAttackStartup = Startup * SpeedScale;
+    PendingAttackRecovery = Recovery * SpeedScale;
+    bAttackInProgress = true;
+    bCurrentAttackHeavy = bHeavyAttack;
+    CurrentComboStep = ComboStep;
+    bComboInputOpen = false;
+    bBufferedComboInput = false;
+    GetWorldTimerManager().SetTimer(AttackHitTimerHandle, this, &AEclipseCharacter::ResolveWeaponAttack, PendingAttackStartup, false);
+    const float RecoveryStart = PendingAttackStartup + PendingAttackRecovery;
+    GetWorldTimerManager().SetTimer(AttackRecoveryTimerHandle, this, &AEclipseCharacter::FinishWeaponAttack, RecoveryStart, false);
+    if (!bHeavyAttack)
+        GetWorldTimerManager().SetTimer(ComboWindowTimerHandle, this, &AEclipseCharacter::OpenComboInputWindow, PendingAttackStartup + PendingAttackRecovery * 0.45f, false);
+}
+
+void AEclipseCharacter::OpenComboInputWindow()
+{
+    if (bAttackInProgress && !bCurrentAttackHeavy) bComboInputOpen = true;
+}
+
+void AEclipseCharacter::ResolveWeaponAttack()
+{
+    if (!bAttackInProgress || CurrentHealth <= 0.0f) return;
     const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
     const FVector Forward = LockedTarget.IsValid() ? (LockedTarget->GetActorLocation() - Start).GetSafeNormal() : GetActorForwardVector();
-    const FVector Center = Start + Forward * (Radius * 0.55f);
+    const FVector Center = Start + Forward * (PendingAttackRadius * 0.55f);
     FCollisionObjectQueryParams ObjectQuery;
     ObjectQuery.AddObjectTypesToQuery(ECC_Pawn);
     FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(EclipseMeleeAttack), false, this);
     TArray<FOverlapResult> Hits;
-    GetWorld()->OverlapMultiByObjectType(Hits, Center, FQuat::Identity, ObjectQuery, FCollisionShape::MakeSphere(Radius * 0.55f), QueryParams);
+    GetWorld()->OverlapMultiByObjectType(Hits, Center, FQuat::Identity, ObjectQuery, FCollisionShape::MakeSphere(PendingAttackRadius * 0.55f), QueryParams);
     AActor* BestEnemy = nullptr;
     float BestDistance = TNumericLimits<float>::Max();
     for (const FOverlapResult& Hit : Hits)
@@ -247,7 +282,19 @@ void AEclipseCharacter::ExecuteMeleeAttack(float Damage, float StaminaCost, floa
         const float Distance = FVector::DistSquared(Start, Candidate->GetActorLocation());
         if (Distance < BestDistance) { BestDistance = Distance; BestEnemy = Candidate; }
     }
-    if (BestEnemy) UGameplayStatics::ApplyDamage(BestEnemy, Damage, GetController(), this, UDamageType::StaticClass());
+    if (BestEnemy) UGameplayStatics::ApplyDamage(BestEnemy, PendingAttackDamage, GetController(), this, UDamageType::StaticClass());
+}
+
+void AEclipseCharacter::FinishWeaponAttack()
+{
+    if (!bAttackInProgress) return;
+    const bool bContinueCombo = bBufferedComboInput && !bCurrentAttackHeavy && CurrentComboStep < 2;
+    const int32 NextComboStep = CurrentComboStep + 1;
+    bAttackInProgress = false;
+    bComboInputOpen = false;
+    bBufferedComboInput = false;
+    GetWorldTimerManager().ClearTimer(ComboWindowTimerHandle);
+    if (bContinueCombo) StartWeaponAttack(false, NextComboStep);
 }
 
 void AEclipseCharacter::SetCheckpointTransform(const FTransform& NewCheckpoint)
