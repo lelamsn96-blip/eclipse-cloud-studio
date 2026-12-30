@@ -284,9 +284,23 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         }
     }
     AEclipseBossBase* ActiveBoss = nullptr;
+    float NearestBossDistanceSquared = TNumericLimits<float>::Max();
+    const APawn* PlayerPawn = GetOwningPlayerPawn();
     for (TActorIterator<AEclipseBossBase> It(GetWorld()); It; ++It)
     {
-        if (IsValid(*It) && (*It)->GetHealthPercent() > 0.0f) { ActiveBoss = *It; break; }
+        AEclipseBossBase* Candidate = *It;
+        if (!IsValid(Candidate) || Candidate->GetHealthPercent() <= 0.0f) continue;
+
+        // Only surface a boss bar for an active encounter, not every living boss in the world.
+        if (!Candidate->HasVisualContact() && !Candidate->IsAttackTelegraphActive()) continue;
+        const float DistanceSquared = PlayerPawn
+            ? FVector::DistSquared(PlayerPawn->GetActorLocation(), Candidate->GetActorLocation())
+            : 0.0f;
+        if (DistanceSquared < NearestBossDistanceSquared)
+        {
+            NearestBossDistanceSquared = DistanceSquared;
+            ActiveBoss = Candidate;
+        }
     }
     if (ActiveBoss)
     {
