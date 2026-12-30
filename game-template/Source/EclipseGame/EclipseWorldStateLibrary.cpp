@@ -2,6 +2,8 @@
 #include "EclipseSaveGame.h"
 #include "EclipseWorldStateActor.h"
 #include "EclipseCheckpoint.h"
+#include "EclipseBossBase.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
@@ -52,6 +54,12 @@ bool UEclipseWorldStateLibrary::IsCheckpointDiscovered(FName Key)
     return Save && ContainsKey(Save->DiscoveredCheckpointKeys, Key);
 }
 
+bool UEclipseWorldStateLibrary::IsBossDiscovered(FName Key)
+{
+    const UEclipseSaveGame* Save = LoadWorldSave();
+    return Save && ContainsKey(Save->DiscoveredBossKeys, Key);
+}
+
 bool UEclipseWorldStateLibrary::SetBossDefeated(FName Key)
 {
     UEclipseSaveGame* Save = LoadWorldSave();
@@ -95,6 +103,15 @@ bool UEclipseWorldStateLibrary::SetCheckpointDiscovered(FName Key)
     if (!Save) Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
     if (!Save || Key.IsNone()) return false;
     Save->DiscoveredCheckpointKeys.AddUnique(Key);
+    return UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+}
+
+bool UEclipseWorldStateLibrary::SetBossDiscovered(FName Key)
+{
+    UEclipseSaveGame* Save = LoadWorldSave();
+    if (!Save) Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
+    if (!Save || Key.IsNone()) return false;
+    Save->DiscoveredBossKeys.AddUnique(Key);
     return UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
 }
 
@@ -147,6 +164,21 @@ TArray<FEclipseMapMarkerData> UEclipseWorldStateLibrary::GetDiscoveredMapMarkers
         default:
             continue;
         }
+        Markers.Add(Marker);
+    }
+
+    for (TActorIterator<AEclipseBossBase> It(World); It; ++It)
+    {
+        const AEclipseBossBase* Boss = *It;
+        if (!IsValid(Boss)) continue;
+        const FName Key = Boss->GetPersistentBossKey();
+        if (!IsBossDiscovered(Key)) continue;
+        FEclipseMapMarkerData Marker;
+        Marker.Key = Key;
+        Marker.DisplayName = Boss->GetBossTitle();
+        Marker.Type = EEclipseMapMarkerType::Boss;
+        Marker.WorldLocation = Boss->GetActorLocation();
+        Marker.NormalizedPosition = ProjectWorldPositionToMap(Marker.WorldLocation, MapMinXY, MapSizeXY);
         Markers.Add(Marker);
     }
 
