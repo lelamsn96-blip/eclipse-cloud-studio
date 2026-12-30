@@ -214,3 +214,10 @@ The expanded archetype attacks now have individual warning durations rather than
 
 
 The player character also exposes `IsMovementSlowed`, `GetMovementSlowRemaining`, and the Blueprint event `OnMovementSlowChanged(bool, RemainingSeconds)`. A character Blueprint can use this to display a restrained status icon, trigger a brief root/earth visual effect, or play a status sound; the native code does not force any specific UI or VFX asset.
+
+
+## Mobile HUD boss-readability and status pass
+
+The native mobile HUD now displays the active boss phase, a phase-transition label, and the current attack telegraph name with its remaining warning time. The warning is visible only while an activated boss is telegraphing an attack, and the boss phase/telegraph labels are hidden when no eligible boss is active. This uses the existing boss getters; it does not add attack animations or change their collision timing.
+
+The player HUD also displays a temporary `SLOWED` status line with the remaining duration while the Root Snare movement debuff is active. It hides automatically when the effect expires. These are functional text indicators; custom icons, status VFX, audio and localization remain presentation tasks.
