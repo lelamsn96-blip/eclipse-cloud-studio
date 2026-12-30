@@ -23,6 +23,18 @@ void AEclipseBossEncounterController::BeginPlay()
     Super::BeginPlay();
     EntranceTrigger->OnComponentBeginOverlap.AddDynamic(this, &AEclipseBossEncounterController::HandleEntranceOverlap);
 
+    // Restore the completed encounter even when the defeated boss actor destroys itself on load.
+    if (!BossPersistentKey.IsNone() && UEclipseWorldStateLibrary::IsBossDefeated(BossPersistentKey))
+    {
+        EncounterState = EEclipseBossEncounterState::Defeated;
+        if (!DefeatUnlockKey.IsNone())
+            UEclipseWorldStateLibrary::SetShortcutUnlocked(DefeatUnlockKey);
+        OnEncounterStateChanged(EncounterState);
+        OnArenaSealChanged(false);
+        EntranceTrigger->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        return;
+    }
+
     if (!IsValid(Boss))
     {
         UE_LOG(LogTemp, Warning, TEXT("ECLIPSE boss encounter controller %s has no Boss assigned."), *GetName());
@@ -32,9 +44,7 @@ void AEclipseBossEncounterController::BeginPlay()
 
     if (Boss->IsDefeated())
     {
-        EncounterState = EEclipseBossEncounterState::Defeated;
-        OnEncounterStateChanged(EncounterState);
-        OnArenaSealChanged(false);
+        CompleteEncounter();
         return;
     }
 
