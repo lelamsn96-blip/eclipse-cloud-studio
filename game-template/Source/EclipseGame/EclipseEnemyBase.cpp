@@ -103,6 +103,20 @@ void AEclipseEnemyBase::Tick(float DeltaSeconds)
     AEclipseCharacter* Player = Cast<AEclipseCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player || Player->GetHealthPercent() <= 0.0f) return;
     const bool bCanSeePlayer = bHasVisualContact && HasLineOfSightTo(Player);
+    if (bCanSeePlayer && bPatrolMoveIssued)
+    {
+        if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
+        bPatrolMoveIssued = false;
+        bPatrolTargetValid = false;
+        bPatrolWaiting = false;
+    }
+    if (!bCanSeePlayer && bRetreating)
+    {
+        if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
+        bRetreating = false;
+        bRetreatMoveIssued = false;
+        bRetreatSpent = true;
+    }
     const FVector ToPlayer = (bCanSeePlayer ? Player->GetActorLocation() : LastKnownPlayerLocation) - GetActorLocation();
     const float Distance = ToPlayer.Size();
     const FVector ToAttackingPlayer = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal();
@@ -193,6 +207,7 @@ void AEclipseEnemyBase::UpdatePatrol(float DeltaSeconds)
         if (PatrolPauseRemaining > 0.0f) return;
         bPatrolWaiting = false;
         bPatrolTargetValid = false;
+        bPatrolMoveIssued = false;
     }
     if (!bPatrolTargetValid)
     {
@@ -205,9 +220,17 @@ void AEclipseEnemyBase::UpdatePatrol(float DeltaSeconds)
         const float Radius = FMath::Sqrt(FMath::FRand()) * PatrolRadius;
         PatrolTargetLocation = PatrolHomeLocation + FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, 0.0f);
         bPatrolTargetValid = true;
+        bPatrolMoveIssued = false;
     }
-    if (AAIController* AI = Cast<AAIController>(GetController()))
-        AI->MoveToLocation(PatrolTargetLocation, 90.0f, true, true, false, false, nullptr, true);
+    if (!bPatrolMoveIssued)
+    {
+        if (AAIController* AI = Cast<AAIController>(GetController()))
+        {
+            const EPathFollowingRequestResult::Type Result =
+                AI->MoveToLocation(PatrolTargetLocation, 90.0f, true, true, false, false, nullptr, true);
+            bPatrolMoveIssued = Result != EPathFollowingRequestResult::Failed;
+        }
+    }
 }
 
 bool AEclipseEnemyBase::TryRetreatFromPlayer(AEclipseCharacter* Player, const FVector& ToPlayer, float Distance)
@@ -220,18 +243,28 @@ bool AEclipseEnemyBase::TryRetreatFromPlayer(AEclipseCharacter* Player, const FV
     {
         if (GetHealthPercent() > RetreatHealthThreshold) return false;
         bRetreating = true;
+        bRetreatMoveIssued = false;
         RetreatCommitRemaining = 2.8f;
+        const FVector Away = (-ToPlayer).GetSafeNormal2D();
+        const FVector Side = FVector::CrossProduct(FVector::UpVector, Away).GetSafeNormal();
+        const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
+        RetreatTargetLocation = GetActorLocation() + Away * RetreatDistance + Side * 260.0f * SideSign;
     }
     RetreatCommitRemaining = FMath::Max(0.0f, RetreatCommitRemaining - GetWorld()->GetDeltaSeconds());
-    const FVector Away = (-ToPlayer).GetSafeNormal2D();
-    const FVector Side = FVector::CrossProduct(FVector::UpVector, Away).GetSafeNormal();
-    const float SideSign = (GetUniqueID() & 1) == 0 ? 1.0f : -1.0f;
-    const FVector RetreatTarget = GetActorLocation() + Away * RetreatDistance + Side * 260.0f * SideSign;
-    if (AAIController* AI = Cast<AAIController>(GetController()))
-        AI->MoveToLocation(RetreatTarget, 100.0f, true, true, false, false, nullptr, true);
+    if (!bRetreatMoveIssued)
+    {
+        if (AAIController* AI = Cast<AAIController>(GetController()))
+        {
+            const EPathFollowingRequestResult::Type Result =
+                AI->MoveToLocation(RetreatTargetLocation, 100.0f, true, true, false, false, nullptr, true);
+            bRetreatMoveIssued = Result != EPathFollowingRequestResult::Failed;
+        }
+    }
     if (Distance > RetreatDistance * 0.85f || RetreatCommitRemaining <= 0.0f)
     {
+        if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
         bRetreating = false;
+        bRetreatMoveIssued = false;
         bRetreatSpent = true;
         AttackTimer = FMath::Max(AttackTimer, 1.0f);
     }
