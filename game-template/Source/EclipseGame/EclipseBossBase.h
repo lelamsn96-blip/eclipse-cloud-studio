@@ -66,6 +66,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
     FText GetBossTitle() const { return BossTitle; }
 
+    UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss|Persistence")
+    FName GetPersistentBossKey() const { return PersistentBossKey; }
+
     UFUNCTION(BlueprintPure, Category = "ECLIPSE|Boss")
     int32 GetBossPhase() const { return CurrentPhase; }
 
