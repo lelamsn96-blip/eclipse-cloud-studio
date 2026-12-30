@@ -169,7 +169,8 @@ bool AEclipseEnemyBase::ShouldCommitGroupAttack(const AEclipseCharacter* Player)
     for (TActorIterator<AEclipseEnemyBase> It(GetWorld()); It; ++It)
     {
         const AEclipseEnemyBase* Other = *It;
-        if (!Other || Other == this || Other->CurrentHealth <= 0.0f) continue;
+        if (!Other || Other == this || Other->CurrentHealth <= 0.0f ||
+            (!Other->bHasVisualContact && !Other->bIsInvestigating && !Other->bHasHeardPlayer)) continue;
         const float OtherDistanceSquared = FVector::DistSquared(Other->GetActorLocation(), PlayerLocation);
         if (OtherDistanceSquared > FMath::Square(950.0f)) continue;
         if (OtherDistanceSquared < BestDistanceSquared ||
