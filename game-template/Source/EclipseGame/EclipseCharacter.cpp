@@ -11,6 +11,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Perception/AISense_Hearing.h"
 
 
 AEclipseCharacter::AEclipseCharacter()
@@ -197,6 +198,7 @@ void AEclipseCharacter::Dodge()
     const float CarryRatio = GetInventoryWeight() / 30.0f;
     const float DodgeScale = CarryRatio > 1.0f ? 0.72f : (CarryRatio > 0.70f ? 0.88f : 1.0f);
     LaunchCharacter(DodgeDirection * DodgeStrength * DodgeScale + FVector(0.0f, 0.0f, 90.0f), true, false);
+    UAISense_Hearing::ReportNoiseEvent(GetWorld(), GetActorLocation(), 1.0f, this, 2200.0f, FName(TEXT("PlayerDodge")));
 }
 
 void AEclipseCharacter::EndDodgeIFrames() { bDodgeIFramesActive = false; }
@@ -324,6 +326,7 @@ void AEclipseCharacter::StartWeaponAttack(bool bHeavyAttack, int32 ComboStep, fl
     PendingAttackStartup = Startup * SpeedScale * (bHeavyAttack ? (1.0f + 0.35f * ChargeRatio) : 1.0f);
     PendingAttackRecovery = Recovery * SpeedScale;
     bAttackInProgress = true;
+    UAISense_Hearing::ReportNoiseEvent(GetWorld(), GetActorLocation(), bHeavyAttack ? 1.0f : 0.65f, this, bHeavyAttack ? 2600.0f : 1500.0f, FName(TEXT("PlayerWeaponAttack")));
     bAttackStartupActive = true;
     bCurrentAttackHeavy = bHeavyAttack;
     CurrentComboStep = ComboStep;
