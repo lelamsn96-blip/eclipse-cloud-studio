@@ -245,6 +245,43 @@ void UEclipseMobileHUD::NativeConstruct()
         SensitivitySlot->SetPadding(FMargin(0.0f, 5.0f));
     SensitivityButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::CycleLookSensitivity);
 
+    // Settings live on a separate page so the main pause menu remains uncluttered.
+    UBorder* SettingsFrame = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("SettingsPanel"));
+    SettingsFrame->SetBrushColor(FLinearColor(0.035f, 0.045f, 0.065f, 0.98f));
+    SettingsFrame->SetPadding(FMargin(20.0f));
+    if (UCanvasPanelSlot* SettingsSlot = RootCanvas->AddChildToCanvas(SettingsFrame))
+    {
+        SettingsSlot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+        SettingsSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+        SettingsSlot->SetSize(FVector2D(340.0f, 390.0f));
+    }
+    SettingsPanel = SettingsFrame;
+
+    UVerticalBox* SettingsContent = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("SettingsContent"));
+    SettingsFrame->SetContent(SettingsContent);
+    UTextBlock* SettingsTitle = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("SettingsTitle"));
+    SettingsTitle->SetText(UEclipseLocalizationLibrary::Localize(TEXT("settings")));
+    SettingsTitle->SetJustification(ETextJustify::Center);
+    SettingsContent->AddChildToVerticalBox(SettingsTitle);
+
+    LanguageButton->RemoveFromParent();
+    GraphicsButton->RemoveFromParent();
+    SensitivityButton->RemoveFromParent();
+    for (UButton* SettingButton : { LanguageButton, GraphicsButton, SensitivityButton })
+    {
+        SettingButton->SetBackgroundColor(FLinearColor(0.06f, 0.07f, 0.085f, 0.96f));
+        if (UVerticalBoxSlot* SettingSlot = SettingsContent->AddChildToVerticalBox(SettingButton))
+            SettingSlot->SetPadding(FMargin(0.0f, 12.0f));
+    }
+
+    CloseSettingsButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseSettingsButton"));
+    UTextBlock* CloseSettingsLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseSettingsLabel"));
+    CloseSettingsButton->AddChild(CloseSettingsLabel);
+    if (UVerticalBoxSlot* BackSlot = SettingsContent->AddChildToVerticalBox(CloseSettingsButton))
+        BackSlot->SetPadding(FMargin(0.0f, 18.0f, 0.0f, 0.0f));
+    CloseSettingsButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleCloseSettings);
+    SettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+
     CloseMenuButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseMenuButton"));
     UTextBlock* CloseLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseMenuLabel"));
     CloseLabel->SetText(FText::FromString(TEXT("RETURN TO GAME")));
@@ -487,6 +524,7 @@ void UEclipseMobileHUD::HandleUseFlask()
 void UEclipseMobileHUD::HandleOpenMenu()
 {
     if (!MenuPanel) return;
+    if (SettingsPanel) SettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
     MenuPanel->SetVisibility(ESlateVisibility::Visible);
     if (APlayerController* PC = GetOwningPlayer())
     {
@@ -502,6 +540,7 @@ void UEclipseMobileHUD::HandleOpenMenu()
 void UEclipseMobileHUD::HandleCloseMenu()
 {
     if (MenuPanel) MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (SettingsPanel) SettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
     if (WorldMapPanel) WorldMapPanel->SetVisibility(ESlateVisibility::Collapsed);
     if (APlayerController* PC = GetOwningPlayer())
     {
@@ -509,6 +548,12 @@ void UEclipseMobileHUD::HandleCloseMenu()
         PC->SetInputMode(FInputModeGameOnly());
         PC->SetShowMouseCursor(false);
     }
+}
+
+void UEclipseMobileHUD::HandleCloseSettings()
+{
+    if (SettingsPanel) SettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (MenuPanel) MenuPanel->SetVisibility(ESlateVisibility::Visible);
 }
 
 void UEclipseMobileHUD::SetMenuDetail(const FString& Detail)
@@ -680,21 +725,10 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
 
 void UEclipseMobileHUD::ShowSettings()
 {
-    const FText LanguageName = UEclipseLocalizationLibrary::GetLanguageDisplayName(
-        UEclipseLocalizationLibrary::GetLanguageCode());
-    const UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
-    const int32 Quality = Settings ? FMath::Clamp(Settings->GetOverallScalabilityLevel(), 0, 3) : 1;
-    const FName QualityKey = Quality == 0 ? FName(TEXT("low"))
-        : Quality == 1 ? FName(TEXT("medium"))
-        : Quality == 2 ? FName(TEXT("high")) : FName(TEXT("epic"));
-    SetMenuDetail(FString::Printf(TEXT("%s: %s\n%s: %s\n%s: %d%%\n\n%s"),
-        *UEclipseLocalizationLibrary::Localize(TEXT("language")).ToString(),
-        *LanguageName.ToString(),
-        *UEclipseLocalizationLibrary::Localize(TEXT("graphics_quality")).ToString(),
-        *UEclipseLocalizationLibrary::Localize(QualityKey).ToString(),
-        *UEclipseLocalizationLibrary::Localize(TEXT("camera_sensitivity")).ToString(),
-        FMath::RoundToInt(UEclipseLocalizationLibrary::GetLookSensitivity() * 100.0f),
-        *UEclipseLocalizationLibrary::Localize(TEXT("settings_pending")).ToString()));
+    if (MenuPanel) MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (WorldMapPanel) WorldMapPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (SettingsPanel) SettingsPanel->SetVisibility(ESlateVisibility::Visible);
+    ApplyLocalization();
 }
 
 void UEclipseMobileHUD::CycleLanguage()
@@ -761,6 +795,9 @@ void UEclipseMobileHUD::ApplyLocalization()
     SetTextByName(TEXT("SettingsEntry_Label"), TEXT("settings"));
     SetTextByName(TEXT("CloseMenuLabel"), TEXT("return_game"));
     SetTextByName(TEXT("CloseWorldMapLabel"), TEXT("return"));
+    SetTextByName(TEXT("CloseSettingsLabel"), TEXT("return"));
+    if (UTextBlock* SettingsTitle = Cast<UTextBlock>(WidgetTree->FindWidget(TEXT("SettingsTitle"))))
+        SettingsTitle->SetText(UEclipseLocalizationLibrary::Localize(TEXT("settings")));
     if (UTextBlock* MapTitle = Cast<UTextBlock>(WidgetTree->FindWidget(TEXT("WorldMapTitle"))))
         MapTitle->SetText(FText::FromString(FString::Printf(TEXT("%s  |  %s"),
             *UEclipseLocalizationLibrary::Localize(TEXT("ashen_march")).ToString(),
@@ -805,7 +842,7 @@ void UEclipseMobileHUD::ApplyLocalization()
         FName(TEXT("HeavyAttackButton_Text")), FName(TEXT("ParryButton_Text")), FName(TEXT("GuardButton_Text")),
         FName(TEXT("FlaskButton_Text")), FName(TEXT("InventoryEntry_Label")), FName(TEXT("EquipmentEntry_Label")),
         FName(TEXT("StatusEntry_Label")), FName(TEXT("MapEntry_Label")), FName(TEXT("SettingsEntry_Label")),
-        FName(TEXT("CloseMenuLabel")), FName(TEXT("CloseWorldMapLabel")) })
+        FName(TEXT("CloseMenuLabel")), FName(TEXT("CloseWorldMapLabel")), FName(TEXT("CloseSettingsLabel")) })
     {
         if (UTextBlock* TextWidget = Cast<UTextBlock>(WidgetTree->FindWidget(Name)))
             TextWidget->SetJustification(FlowJustification);
