@@ -43,7 +43,7 @@ Translated interface areas include combat controls, health/stamina labels, menu 
 - **Camera sensitivity:** cycles 75%, 100%, 125%, and 150%; the value is saved in `EclipseSaveSlot`, cached to avoid per-frame save reads, and applied to yaw/pitch look input.
 - **Language:** cycles the 12 supported languages and persists the selected code.
 
-The three working settings controls are currently placed directly in the main menu rather than a separate settings page. Audio volume, separate music/effects sliders, remapping, vibration, UI scale, and advanced accessibility options are not implemented yet. They must not be represented as working controls until their runtime systems and settings persistence are added.
+The working language, graphics-quality, and camera-sensitivity controls are grouped on a dedicated settings page, with a return control to the pause menu. Audio volume, separate music/effects sliders, remapping, vibration, UI scale, and advanced accessibility options are not implemented yet. They must not be represented as working controls until their runtime systems and settings persistence are added.
 
 ## Arabic and font requirements
 
