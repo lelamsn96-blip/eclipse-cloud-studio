@@ -174,7 +174,7 @@ void UEclipseMobileHUD::NativeConstruct()
     MenuContent->AddChildToVerticalBox(MenuTitle);
 
     MenuDetailText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MenuDetailText"));
-    MenuDetailText->SetText(FText::FromString(TEXT("Choose a section. Game data screens are being connected.")));
+    MenuDetailText->SetText(UEclipseLocalizationLibrary::Localize(TEXT("choose_section")));
     MenuContent->AddChildToVerticalBox(MenuDetailText);
 
     const auto AddMenuEntry = [this, MenuContent](const FName Name, const FString Caption)
@@ -367,7 +367,8 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
             const int32 Phase = ActiveBoss->GetBossPhase();
             BossPhaseText->SetText(FText::FromString(ActiveBoss->IsPhaseTransitionActive()
                 ? UEclipseLocalizationLibrary::Localize(TEXT("phase_transition")).ToString()
-                : FString::Printf(TEXT("PHASE %d"), Phase)));
+                : FString::Printf(TEXT("%s %d"),
+                    *UEclipseLocalizationLibrary::Localize(TEXT("phase")).ToString(), Phase)));
             BossPhaseText->SetVisibility(ESlateVisibility::Visible);
         }
         if (BossAttackWarningText)
@@ -674,7 +675,10 @@ void UEclipseMobileHUD::ApplyLocalization()
     SetTextByName(TEXT("SettingsEntry_Label"), TEXT("settings"));
     SetTextByName(TEXT("CloseMenuLabel"), TEXT("return_game"));
     SetTextByName(TEXT("CloseWorldMapLabel"), TEXT("return"));
-    SetTextByName(TEXT("WorldMapTitle"), TEXT("world_map"));
+    if (UTextBlock* MapTitle = Cast<UTextBlock>(WidgetTree->FindWidget(TEXT("WorldMapTitle"))))
+        MapTitle->SetText(FText::FromString(FString::Printf(TEXT("%s  |  %s"),
+            *UEclipseLocalizationLibrary::Localize(TEXT("ashen_march")).ToString(),
+            *UEclipseLocalizationLibrary::Localize(TEXT("field_survey")).ToString())));
     if (LanguageButtonLabel)
         LanguageButtonLabel->SetText(FText::Format(
             FText::FromString(TEXT("{0}: {1}")),
