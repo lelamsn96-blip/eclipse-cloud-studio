@@ -59,6 +59,9 @@ public:
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|World")
     TArray<FName> DiscoveredBossKeys;
 
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|Settings")
+    FName SavedLanguageCode = TEXT("en");
+
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save")
     FTransform SavedCheckpoint = FTransform::Identity;
 };
