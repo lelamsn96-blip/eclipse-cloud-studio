@@ -6,6 +6,7 @@
 
 class USpringArmComponent;
 class UCameraComponent;
+class UStaticMeshComponent;
 
 UENUM(BlueprintType)
 enum class EEclipseItemRarity : uint8
@@ -205,6 +206,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<UCameraComponent> FollowCamera;
+
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Visual")
+    TObjectPtr<UStaticMeshComponent> PrototypeBody;
 
     UPROPERTY(EditDefaultsOnly, Category = "ECLIPSE|Health")
     float MaxHealth = 150.0f;
