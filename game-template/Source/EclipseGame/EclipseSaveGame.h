@@ -62,6 +62,9 @@ public:
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|Settings")
     FName SavedLanguageCode = TEXT("en");
 
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save|Settings")
+    float SavedLookSensitivity = 1.0f;
+
     UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Save")
     FTransform SavedCheckpoint = FTransform::Identity;
 };
