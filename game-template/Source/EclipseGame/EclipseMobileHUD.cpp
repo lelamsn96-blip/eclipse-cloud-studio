@@ -663,6 +663,8 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
         UTextBlock* Marker = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), NAME_None);
         Marker->SetText(FText::FromString(FString::Printf(
             TEXT("%s  %s  %.0fm"), *Kind, *Data.DisplayName.ToString(), DistanceMeters)));
+        Marker->SetJustification(UEclipseLocalizationLibrary::GetLanguageCode() == FName(TEXT("ar"))
+            ? ETextJustify::Right : ETextJustify::Left);
         if (UCanvasPanelSlot* Slot = MapCanvas->AddChildToCanvas(Marker))
         {
             Slot->SetPosition(FVector2D(
@@ -780,9 +782,15 @@ void UEclipseMobileHUD::ApplyLocalization()
 
     const bool bArabic = UEclipseLocalizationLibrary::GetLanguageCode() == FName(TEXT("ar"));
     const ETextJustify::Type FlowJustification = bArabic ? ETextJustify::Right : ETextJustify::Left;
-    for (const FName Name : { FName(TEXT("HealthLabel")), FName(TEXT("StaminaLabel")),
-        FName(TEXT("MapCoordinateText")), FName(TEXT("MapDiscoverySummary")),
-        FName(TEXT("MenuDetailText")), FName(TEXT("LanguageButton_Label")) })
+    for (const FName Name : {
+        FName(TEXT("HealthLabel")), FName(TEXT("StaminaLabel")), FName(TEXT("StatusEffectText")),
+        FName(TEXT("MapCoordinateText")), FName(TEXT("MapDiscoverySummary")), FName(TEXT("MenuDetailText")),
+        FName(TEXT("LanguageButton_Label")), FName(TEXT("GraphicsButton_Label")), FName(TEXT("SensitivityButton_Label")),
+        FName(TEXT("DodgeButton_Text")), FName(TEXT("LockOnButton_Text")), FName(TEXT("AttackButton_Text")),
+        FName(TEXT("HeavyAttackButton_Text")), FName(TEXT("ParryButton_Text")), FName(TEXT("GuardButton_Text")),
+        FName(TEXT("FlaskButton_Text")), FName(TEXT("InventoryEntry_Label")), FName(TEXT("EquipmentEntry_Label")),
+        FName(TEXT("StatusEntry_Label")), FName(TEXT("MapEntry_Label")), FName(TEXT("SettingsEntry_Label")),
+        FName(TEXT("CloseMenuLabel")), FName(TEXT("CloseWorldMapLabel")) })
     {
         if (UTextBlock* TextWidget = Cast<UTextBlock>(WidgetTree->FindWidget(Name)))
             TextWidget->SetJustification(FlowJustification);
