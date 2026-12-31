@@ -4,6 +4,7 @@
 #include "EclipseBossBase.h"
 #include "EclipseWorldStateActor.h"
 #include "EclipseWorldStateLibrary.h"
+#include "EclipseLocalizationLibrary.h"
 #include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -200,6 +201,13 @@ void UEclipseMobileHUD::NativeConstruct()
     MapEntry->OnClicked.AddDynamic(this, &UEclipseMobileHUD::ShowMap);
     SettingsEntry->OnClicked.AddDynamic(this, &UEclipseMobileHUD::ShowSettings);
 
+    LanguageButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("LanguageButton"));
+    LanguageButtonLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("LanguageButton_Label"));
+    LanguageButton->AddChild(LanguageButtonLabel);
+    if (UVerticalBoxSlot* LanguageSlot = MenuContent->AddChildToVerticalBox(LanguageButton))
+        LanguageSlot->SetPadding(FMargin(0.0f, 5.0f));
+    LanguageButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::CycleLanguage);
+
     CloseMenuButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseMenuButton"));
     UTextBlock* CloseLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseMenuLabel"));
     CloseLabel->SetText(FText::FromString(TEXT("RETURN TO GAME")));
@@ -276,6 +284,7 @@ void UEclipseMobileHUD::NativeConstruct()
     MapContent->AddChildToVerticalBox(CloseMapButton);
     CloseMapButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::HandleCloseMenu);
     WorldMapPanel->SetVisibility(ESlateVisibility::Collapsed);
+    ApplyLocalization();
 }
 
 void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -296,7 +305,10 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
                     MarkerSlot->SetPosition(FVector2D(12.0f + U * 536.0f, 12.0f + (1.0f - V) * 336.0f));
             }
             if (MapCoordinateText)
-                MapCoordinateText->SetText(FText::FromString(FString::Printf(TEXT("CURRENT POSITION  |  X %.0f   Y %.0f"), WorldLocation.X, WorldLocation.Y)));
+                MapCoordinateText->SetText(FText::FromString(FString::Printf(
+                    TEXT("%s  |  X %.0f   Y %.0f"),
+                    *UEclipseLocalizationLibrary::Localize(TEXT("current_position")).ToString(),
+                    WorldLocation.X, WorldLocation.Y)));
         }
     }
     if (const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
@@ -308,7 +320,8 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
             if (Character->IsMovementSlowed())
             {
                 StatusEffectText->SetText(FText::FromString(FString::Printf(
-                    TEXT("SLOWED  %.1fs"), Character->GetMovementSlowRemaining())));
+                    TEXT("%s  %.1fs"), *UEclipseLocalizationLibrary::Localize(TEXT("slowed")).ToString(),
+                    Character->GetMovementSlowRemaining())));
                 StatusEffectText->SetVisibility(ESlateVisibility::Visible);
             }
             else
@@ -319,7 +332,8 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         if (GuardButton)
         {
             if (UTextBlock* GuardLabel = Cast<UTextBlock>(GuardButton->GetChildAt(0)))
-                GuardLabel->SetText(FText::FromString(Character->IsGuarding() ? TEXT("GUARD ON") : TEXT("GUARD")));
+                GuardLabel->SetText(UEclipseLocalizationLibrary::Localize(
+                    Character->IsGuarding() ? TEXT("guard_on") : TEXT("guard")));
         }
     }
     AEclipseBossBase* ActiveBoss = nullptr;
@@ -352,7 +366,7 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
         {
             const int32 Phase = ActiveBoss->GetBossPhase();
             BossPhaseText->SetText(FText::FromString(ActiveBoss->IsPhaseTransitionActive()
-                ? TEXT("PHASE TRANSITION")
+                ? UEclipseLocalizationLibrary::Localize(TEXT("phase_transition")).ToString()
                 : FString::Printf(TEXT("PHASE %d"), Phase)));
             BossPhaseText->SetVisibility(ESlateVisibility::Visible);
         }
@@ -489,7 +503,9 @@ void UEclipseMobileHUD::ShowMap()
         }
         if (MapCoordinateText)
             MapCoordinateText->SetText(FText::FromString(FString::Printf(
-                TEXT("CURRENT POSITION  |  X %.0f   Y %.0f"), Location.X, Location.Y)));
+                TEXT("%s  |  X %.0f   Y %.0f"),
+                *UEclipseLocalizationLibrary::Localize(TEXT("current_position")).ToString(),
+                Location.X, Location.Y)));
     }
 
     if (APlayerController* PC = GetOwningPlayer())
@@ -531,8 +547,11 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
 
     if (MapDiscoverySummary)
         MapDiscoverySummary->SetText(FText::FromString(FString::Printf(
-            TEXT("REGIONS DISCOVERED  %d / %d    |    MAP MARKERS  %d"),
-            DiscoveredRegions, FMath::Max(9, TotalRegions), DiscoveredMarkers.Num())));
+            TEXT("%s  %d / %d    |    %s  %d"),
+            *UEclipseLocalizationLibrary::Localize(TEXT("regions_discovered")).ToString(),
+            DiscoveredRegions, FMath::Max(9, TotalRegions),
+            *UEclipseLocalizationLibrary::Localize(TEXT("map_markers")).ToString(),
+            DiscoveredMarkers.Num())));
 
     const APawn* Pawn = GetOwningPlayerPawn();
     const FVector PlayerLocation = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
@@ -606,5 +625,68 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
 
 void UEclipseMobileHUD::ShowSettings()
 {
-    SetMenuDetail(TEXT("SETTINGS | Graphics, audio, accessibility and touch controls will be implemented as separate settings pages."));
+    const FText LanguageName = UEclipseLocalizationLibrary::GetLanguageDisplayName(
+        UEclipseLocalizationLibrary::GetLanguageCode());
+    SetMenuDetail(FString::Printf(TEXT("%s: %s\\n\\n%s"),
+        *UEclipseLocalizationLibrary::Localize(TEXT("language")).ToString(),
+        *LanguageName.ToString(),
+        TEXT("Graphics, audio and touch-control pages are separate upcoming settings systems.")));
+    if (LanguageButton) LanguageButton->SetVisibility(ESlateVisibility::Visible);
+}
+
+void UEclipseMobileHUD::CycleLanguage()
+{
+    const TArray<FName> Languages = UEclipseLocalizationLibrary::GetSupportedLanguageCodes();
+    if (Languages.IsEmpty()) return;
+    const FName Current = UEclipseLocalizationLibrary::GetLanguageCode();
+    int32 Index = Languages.IndexOfByKey(Current);
+    Index = (Index + 1) % Languages.Num();
+    if (UEclipseLocalizationLibrary::SetLanguageCode(Languages[Index]))
+    {
+        ApplyLocalization();
+        ShowSettings();
+    }
+}
+
+void UEclipseMobileHUD::ApplyLocalization()
+{
+    auto SetTextByName = [this](const FName WidgetName, const FName Key)
+    {
+        if (UTextBlock* TextWidget = Cast<UTextBlock>(WidgetTree->FindWidget(WidgetName)))
+            TextWidget->SetText(UEclipseLocalizationLibrary::Localize(Key));
+    };
+
+    SetTextByName(TEXT("HealthLabel"), TEXT("vitality"));
+    SetTextByName(TEXT("StaminaLabel"), TEXT("endurance"));
+    SetTextByName(TEXT("DodgeButton_Text"), TEXT("dodge"));
+    SetTextByName(TEXT("LockOnButton_Text"), TEXT("lock"));
+    SetTextByName(TEXT("AttackButton_Text"), TEXT("light"));
+    SetTextByName(TEXT("HeavyAttackButton_Text"), TEXT("heavy"));
+    SetTextByName(TEXT("ParryButton_Text"), TEXT("parry"));
+    SetTextByName(TEXT("GuardButton_Text"), TEXT("guard"));
+    SetTextByName(TEXT("FlaskButton_Text"), TEXT("flask"));
+    SetTextByName(TEXT("MenuButton_Text"), TEXT("menu"));
+    SetTextByName(TEXT("InventoryEntry_Label"), TEXT("inventory"));
+    SetTextByName(TEXT("EquipmentEntry_Label"), TEXT("equipment"));
+    SetTextByName(TEXT("StatusEntry_Label"), TEXT("status"));
+    SetTextByName(TEXT("MapEntry_Label"), TEXT("world_map"));
+    SetTextByName(TEXT("SettingsEntry_Label"), TEXT("settings"));
+    SetTextByName(TEXT("CloseMenuLabel"), TEXT("return_game"));
+    SetTextByName(TEXT("CloseWorldMapLabel"), TEXT("return"));
+    SetTextByName(TEXT("WorldMapTitle"), TEXT("world_map"));
+    if (LanguageButtonLabel)
+        LanguageButtonLabel->SetText(FText::Format(
+            FText::FromString(TEXT("{0}: {1}")),
+            UEclipseLocalizationLibrary::Localize(TEXT("language")),
+            UEclipseLocalizationLibrary::GetLanguageDisplayName(UEclipseLocalizationLibrary::GetLanguageCode())));
+
+    const bool bArabic = UEclipseLocalizationLibrary::GetLanguageCode() == FName(TEXT("ar"));
+    const ETextJustify::Type FlowJustification = bArabic ? ETextJustify::Right : ETextJustify::Left;
+    for (const FName Name : { FName(TEXT("HealthLabel")), FName(TEXT("StaminaLabel")),
+        FName(TEXT("MapCoordinateText")), FName(TEXT("MapDiscoverySummary")),
+        FName(TEXT("MenuDetailText")), FName(TEXT("LanguageButton_Label")) })
+    {
+        if (UTextBlock* TextWidget = Cast<UTextBlock>(WidgetTree->FindWidget(Name)))
+            TextWidget->SetJustification(FlowJustification);
+    }
 }
