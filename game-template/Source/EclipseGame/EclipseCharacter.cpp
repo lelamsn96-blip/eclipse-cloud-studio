@@ -1,4 +1,5 @@
 #include "EclipseCharacter.h"
+#include "EclipseLocalizationLibrary.h"
 #include "EclipseSaveGame.h"
 #include "EclipseCheckpoint.h"
 
@@ -616,10 +617,15 @@ int32 AEclipseCharacter::GetEquippedAttackBonus() const
 
 FString AEclipseCharacter::GetInventoryDescription() const
 {
-    FString Result = TEXT("INVENTORY\\n");
+    FString Result = UEclipseLocalizationLibrary::Localize(TEXT("inventory_title")).ToString() + TEXT("\\n");
     for (const FEclipseItem& Item : Inventory)
     {
-        Result += FString::Printf(TEXT("%s  x%d\\nRarity: %d | Weight: %.1f\\n%s\\n\\n"), *Item.DisplayName.ToString(), Item.Quantity, static_cast<int32>(Item.Rarity), Item.Weight, *Item.Description.ToString());
+        Result += FString::Printf(TEXT("%s  x%d\\n%s: %d | %s: %.1f\\n%s\\n\\n"),
+            *Item.DisplayName.ToString(), Item.Quantity,
+            *UEclipseLocalizationLibrary::Localize(TEXT("rarity")).ToString(),
+            static_cast<int32>(Item.Rarity),
+            *UEclipseLocalizationLibrary::Localize(TEXT("weight")).ToString(),
+            Item.Weight, *Item.Description.ToString());
     }
     return Result;
 }
@@ -629,11 +635,16 @@ FString AEclipseCharacter::GetEquipmentDescription() const
     const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId);
     const FEclipseItem* Armor = FindInventoryItem(EquippedArmorId);
     const FEclipseItem* Relic = FindInventoryItem(EquippedRelicId);
-    return FString::Printf(TEXT("WEAPON: %s\\nARMOR: %s\\nRELIC: %s\\nATTACK BONUS: +%d\\nDEFENSE: +%d\\nCARRIED WEIGHT: %.1f"),
-        Weapon ? *FString::Printf(TEXT("%s +%d"), *Weapon->DisplayName.ToString(), Weapon->UpgradeLevel) : TEXT("None"),
-        Armor ? *Armor->DisplayName.ToString() : TEXT("None"),
-        Relic ? *Relic->DisplayName.ToString() : TEXT("None"),
-        GetEquippedAttackBonus(), GetEquippedDefenseBonus(), GetInventoryWeight());
+    return FString::Printf(TEXT("%s: %s\\n%s: %s\\n%s: %s\\n%s: +%d\\n%s: +%d\\n%s: %.1f"),
+        *UEclipseLocalizationLibrary::Localize(TEXT("weapon")).ToString(),
+        Weapon ? *FString::Printf(TEXT("%s +%d"), *Weapon->DisplayName.ToString(), Weapon->UpgradeLevel) : *UEclipseLocalizationLibrary::Localize(TEXT("none")).ToString(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("armor")).ToString(),
+        Armor ? *Armor->DisplayName.ToString() : *UEclipseLocalizationLibrary::Localize(TEXT("none")).ToString(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("relic")).ToString(),
+        Relic ? *Relic->DisplayName.ToString() : *UEclipseLocalizationLibrary::Localize(TEXT("none")).ToString(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("attack_bonus")).ToString(), GetEquippedAttackBonus(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("defense")).ToString(), GetEquippedDefenseBonus(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("carried_weight")).ToString(), GetInventoryWeight());
 }
 
 
@@ -685,7 +696,14 @@ void AEclipseCharacter::AddEchoes(int32 Amount)
 
 FString AEclipseCharacter::GetStatusDescription() const
 {
-    return FString::Printf(TEXT("LEVEL: %d\\nEXPERIENCE: %d / %d\\nECHOES: %d\\nVITALITY: %.0f / %.0f\\nENDURANCE: %.0f / %.0f\\nATTACK: %d\\nDEFENSE: %d"), CharacterLevel, CurrentExperience, ExperienceToNextLevel, Echoes, CurrentHealth, MaxHealth, CurrentStamina, MaxStamina, static_cast<int32>(AttackDamage) + GetEquippedAttackBonus(), GetEquippedDefenseBonus());
+    return FString::Printf(TEXT("%s: %d\\n%s: %d / %d\\n%s: %d\\n%s: %.0f / %.0f\\n%s: %.0f / %.0f\\n%s: %d\\n%s: %d"),
+        *UEclipseLocalizationLibrary::Localize(TEXT("level")).ToString(), CharacterLevel,
+        *UEclipseLocalizationLibrary::Localize(TEXT("experience")).ToString(), CurrentExperience, ExperienceToNextLevel,
+        *UEclipseLocalizationLibrary::Localize(TEXT("echoes")).ToString(), Echoes,
+        *UEclipseLocalizationLibrary::Localize(TEXT("vitality")).ToString(), CurrentHealth, MaxHealth,
+        *UEclipseLocalizationLibrary::Localize(TEXT("endurance")).ToString(), CurrentStamina, MaxStamina,
+        *UEclipseLocalizationLibrary::Localize(TEXT("attack")).ToString(), static_cast<int32>(AttackDamage) + GetEquippedAttackBonus(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("defense")).ToString(), GetEquippedDefenseBonus());
 }
 
 
