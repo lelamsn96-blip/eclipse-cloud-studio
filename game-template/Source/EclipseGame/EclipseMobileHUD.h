@@ -65,6 +65,12 @@ private:
     TObjectPtr<UButton> CloseMenuButton;
 
     UPROPERTY()
+    TObjectPtr<UButton> LanguageButton;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> LanguageButtonLabel;
+
+    UPROPERTY()
     TObjectPtr<UWidget> MenuPanel;
 
     UPROPERTY()
@@ -139,6 +145,10 @@ private:
     UFUNCTION()
     void ShowSettings();
 
+    UFUNCTION()
+    void CycleLanguage();
+
+    void ApplyLocalization();
     void SetMenuDetail(const FString& Detail);
     void RefreshWorldMapMarkers();
 };
