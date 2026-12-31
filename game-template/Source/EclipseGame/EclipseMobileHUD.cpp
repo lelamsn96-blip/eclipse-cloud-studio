@@ -594,17 +594,18 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
     for (const FEclipseWorldMapMarkerData& Data : DiscoveredMarkers)
     {
         if (Added >= 24) break;
-        FString Kind = TEXT("LOCATION");
+        FName KindKey = TEXT("location");
         switch (Data.Type)
         {
-        case EEclipseWorldMapMarkerType::Region: Kind = TEXT("REGION"); break;
-        case EEclipseWorldMapMarkerType::Landmark: Kind = TEXT("LANDMARK"); break;
-        case EEclipseWorldMapMarkerType::Checkpoint: Kind = TEXT("REST POINT"); break;
-        case EEclipseWorldMapMarkerType::Boss: Kind = TEXT("BOSS"); break;
-        case EEclipseWorldMapMarkerType::Gate: Kind = TEXT("GATE"); break;
-        case EEclipseWorldMapMarkerType::Shortcut: Kind = TEXT("SHORTCUT"); break;
+        case EEclipseWorldMapMarkerType::Region: KindKey = TEXT("region"); break;
+        case EEclipseWorldMapMarkerType::Landmark: KindKey = TEXT("landmark"); break;
+        case EEclipseWorldMapMarkerType::Checkpoint: KindKey = TEXT("rest_point"); break;
+        case EEclipseWorldMapMarkerType::Boss: KindKey = TEXT("boss"); break;
+        case EEclipseWorldMapMarkerType::Gate: KindKey = TEXT("gate"); break;
+        case EEclipseWorldMapMarkerType::Shortcut: KindKey = TEXT("shortcut"); break;
         default: break;
         }
+        const FString Kind = UEclipseLocalizationLibrary::Localize(KindKey).ToString();
 
         const float DistanceMeters = FVector::Dist2D(PlayerLocation, Data.WorldLocation) / 100.0f;
         UTextBlock* Marker = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), NAME_None);
@@ -630,7 +631,7 @@ void UEclipseMobileHUD::ShowSettings()
     SetMenuDetail(FString::Printf(TEXT("%s: %s\\n\\n%s"),
         *UEclipseLocalizationLibrary::Localize(TEXT("language")).ToString(),
         *LanguageName.ToString(),
-        TEXT("Graphics, audio and touch-control pages are separate upcoming settings systems.")));
+        *UEclipseLocalizationLibrary::Localize(TEXT("settings_pending")).ToString()));
     if (LanguageButton) LanguageButton->SetVisibility(ESlateVisibility::Visible);
 }
 
