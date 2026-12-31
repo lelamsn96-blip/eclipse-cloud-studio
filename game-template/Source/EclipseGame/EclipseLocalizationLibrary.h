@@ -16,6 +16,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="ECLIPSE|Localization")
     static bool SetLanguageCode(FName LanguageCode);
 
+    UFUNCTION(BlueprintPure, Category="ECLIPSE|Settings")
+    static float GetLookSensitivity();
+
+    UFUNCTION(BlueprintCallable, Category="ECLIPSE|Settings")
+    static bool SetLookSensitivity(float Sensitivity);
+
     UFUNCTION(BlueprintPure, Category="ECLIPSE|Localization")
     static TArray<FName> GetSupportedLanguageCodes();
 
