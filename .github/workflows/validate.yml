@@ -2,7 +2,7 @@ name: Validate studio foundation
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "unreal-5.8-test"]
   pull_request:
   workflow_dispatch:
 
@@ -98,3 +98,34 @@ jobs:
 
       - name: Check task queue CLI
         run: python scripts/task_manager.py list
+
+      - name: Validate Unreal project scaffold (static only)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("game-template")
+          project = json.loads((root / "EclipseGame.uproject").read_text(encoding="utf-8"))
+          assert project["EngineAssociation"] == "5.8"
+          assert any(m["Name"] == "EclipseGame" for m in project["Modules"])
+          for rel in [
+              "Config/DefaultEngine.ini",
+              "Config/DefaultInput.ini",
+              "Source/EclipseGame.Target.cs",
+              "Source/EclipseGameEditor.Target.cs",
+              "Source/EclipseGame/EclipseGame.Build.cs",
+              "Source/EclipseGame/EclipseGameMode.cpp",
+              "Source/EclipseGame/EclipseCharacter.cpp",
+              "Source/EclipseGame/EclipseEnemyBase.cpp",
+              "Source/EclipseGame/EclipseMobileHUD.cpp",
+          ]:
+              path = root / rel
+              assert path.is_file() and path.stat().st_size > 0, f"Missing: {path}"
+          mode = (root / "Source/EclipseGame/EclipseGameMode.cpp").read_text(encoding="utf-8")
+          assert "BuildRuntimeTestArena();" in mode
+          assert "SpawnActor<AEclipseEnemyBase>" in mode
+          character = (root / "Source/EclipseGame/EclipseCharacter.cpp").read_text(encoding="utf-8")
+          assert "PrototypeBody->SetStaticMesh" in character
+          print("Unreal scaffold files and JSON configuration passed static checks.")
+          print("This does NOT compile or launch Unreal Engine.")
+          PY
