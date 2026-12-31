@@ -628,7 +628,7 @@ void UEclipseMobileHUD::ShowSettings()
 {
     const FText LanguageName = UEclipseLocalizationLibrary::GetLanguageDisplayName(
         UEclipseLocalizationLibrary::GetLanguageCode());
-    SetMenuDetail(FString::Printf(TEXT("%s: %s\\n\\n%s"),
+    SetMenuDetail(FString::Printf(TEXT("%s: %s\n\n%s"),
         *UEclipseLocalizationLibrary::Localize(TEXT("language")).ToString(),
         *LanguageName.ToString(),
         *UEclipseLocalizationLibrary::Localize(TEXT("settings_pending")).ToString()));
