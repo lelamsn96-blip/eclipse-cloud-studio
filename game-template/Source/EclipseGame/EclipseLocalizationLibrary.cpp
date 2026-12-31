@@ -68,6 +68,7 @@ namespace
             {TEXT("medium"), MakeRow(TEXT("MEDIUM"), TEXT("متوسط"), TEXT("MEDIO"), TEXT("MOYEN"), TEXT("MITTEL"), TEXT("ORTA"), TEXT("MÉDIO"), TEXT("MEDIO"), TEXT("СРЕДНЕЕ"), TEXT("中"), TEXT("中"), TEXT("중간"))},
             {TEXT("high"), MakeRow(TEXT("HIGH"), TEXT("عالٍ"), TEXT("ALTO"), TEXT("ÉLEVÉ"), TEXT("HOCH"), TEXT("YÜKSEK"), TEXT("ALTO"), TEXT("ALTO"), TEXT("ВЫСОКОЕ"), TEXT("高"), TEXT("高"), TEXT("높음"))},
             {TEXT("epic"), MakeRow(TEXT("EPIC"), TEXT("فائق"), TEXT("ÉPICO"), TEXT("ÉPIQUE"), TEXT("EPISCH"), TEXT("DESTANSI"), TEXT("ÉPICO"), TEXT("EPICO"), TEXT("ЭПИЧЕСКОЕ"), TEXT("最高"), TEXT("史诗"), TEXT("에픽"))},
+            {TEXT("camera_sensitivity"), MakeRow(TEXT("CAMERA SENSITIVITY"), TEXT("حساسية الكاميرا"), TEXT("SENSIBILIDAD DE CÁMARA"), TEXT("SENSIBILITÉ DE LA CAMÉRA"), TEXT("KAMEREMPfindLICHKEIT"), TEXT("KAMERA HASSASİYETİ"), TEXT("SENSIBILIDADE DA CÂMERA"), TEXT("SENSIBILITÀ TELECAMERA"), TEXT("ЧУВСТВИТЕЛЬНОСТЬ КАМЕРЫ"), TEXT("カメラ感度"), TEXT("镜头灵敏度"), TEXT("카메라 감도"))},
             {TEXT("location"), MakeRow(TEXT("LOCATION"), TEXT("موقع"), TEXT("UBICACIÓN"), TEXT("LIEU"), TEXT("ORT"), TEXT("KONUM"), TEXT("LOCAL"), TEXT("POSIZIONE"), TEXT("МЕСТО"), TEXT("場所"), TEXT("地点"), TEXT("위치"))},
             {TEXT("region"), MakeRow(TEXT("REGION"), TEXT("منطقة"), TEXT("REGIÓN"), TEXT("RÉGION"), TEXT("REGION"), TEXT("BÖLGE"), TEXT("REGIÃO"), TEXT("REGIONE"), TEXT("ОБЛАСТЬ"), TEXT("地域"), TEXT("区域"), TEXT("지역"))},
             {TEXT("landmark"), MakeRow(TEXT("LANDMARK"), TEXT("معلم"), TEXT("HITO"), TEXT("REPÈRE"), TEXT("WAHRZEICHEN"), TEXT("YAPI"), TEXT("MARCO"), TEXT("PUNTO DI RIFERIMENTO"), TEXT("ОРИЕНТИР"), TEXT("目印"), TEXT("地标"), TEXT("랜드마크"))},
@@ -93,6 +94,21 @@ namespace
         };
         return Table;
     }
+}
+
+float UEclipseLocalizationLibrary::GetLookSensitivity()
+{
+    const UEclipseSaveGame* Save = LoadLocalizationSave();
+    return Save ? FMath::Clamp(Save->SavedLookSensitivity, 0.5f, 2.0f) : 1.0f;
+}
+
+bool UEclipseLocalizationLibrary::SetLookSensitivity(float Sensitivity)
+{
+    UEclipseSaveGame* Save = LoadLocalizationSave();
+    if (!Save) Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
+    if (!Save) return false;
+    Save->SavedLookSensitivity = FMath::Clamp(Sensitivity, 0.5f, 2.0f);
+    return UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
 }
 
 FName UEclipseLocalizationLibrary::GetLanguageCode()
