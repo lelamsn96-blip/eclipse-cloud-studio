@@ -601,7 +601,7 @@ void UEclipseMobileHUD::RefreshWorldMapMarkers()
         MapDiscoverySummary->SetText(FText::FromString(FString::Printf(
             TEXT("%s  %d / %d    |    %s  %d"),
             *UEclipseLocalizationLibrary::Localize(TEXT("regions_discovered")).ToString(),
-            DiscoveredRegions, FMath::Max(9, TotalRegions),
+            DiscoveredRegions, TotalRegions,
             *UEclipseLocalizationLibrary::Localize(TEXT("map_markers")).ToString(),
             DiscoveredMarkers.Num())));
 
@@ -765,6 +765,13 @@ void UEclipseMobileHUD::ApplyLocalization()
         MapTitle->SetText(FText::FromString(FString::Printf(TEXT("%s  |  %s"),
             *UEclipseLocalizationLibrary::Localize(TEXT("ashen_march")).ToString(),
             *UEclipseLocalizationLibrary::Localize(TEXT("field_survey")).ToString())));
+    if (MapCoordinateText)
+        MapCoordinateText->SetText(FText::FromString(FString::Printf(TEXT("%s  |  -- , --"),
+            *UEclipseLocalizationLibrary::Localize(TEXT("current_position")).ToString())));
+    if (MapDiscoverySummary)
+        MapDiscoverySummary->SetText(FText::FromString(FString::Printf(TEXT("%s  0  |  %s  0"),
+            *UEclipseLocalizationLibrary::Localize(TEXT("regions_discovered")).ToString(),
+            *UEclipseLocalizationLibrary::Localize(TEXT("map_markers")).ToString())));
     if (LanguageButtonLabel)
         LanguageButtonLabel->SetText(FText::Format(
             FText::FromString(TEXT("{0}: {1}")),
