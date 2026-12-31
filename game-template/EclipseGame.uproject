@@ -1,8 +1,8 @@
 {
   "FileVersion": 3,
-  "EngineAssociation": "5.7",
+  "EngineAssociation": "5.8",
   "Category": "Games",
-  "Description": "ECLIPSE mobile third-person action RPG starter project",
+  "Description": "ECLIPSE mobile third-person action RPG starter project - isolated Unreal 5.8 compatibility test",
   "Modules": [
     {
       "Name": "EclipseGame",
