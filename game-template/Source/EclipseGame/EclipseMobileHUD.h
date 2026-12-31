@@ -89,6 +89,12 @@ private:
     TObjectPtr<UWidget> MenuPanel;
 
     UPROPERTY()
+    TObjectPtr<UWidget> SettingsPanel;
+
+    UPROPERTY()
+    TObjectPtr<UButton> CloseSettingsButton;
+
+    UPROPERTY()
     TObjectPtr<UTextBlock> MenuDetailText;
 
     UPROPERTY()
@@ -144,6 +150,9 @@ private:
 
     UFUNCTION()
     void HandleCloseMenu();
+
+    UFUNCTION()
+    void HandleCloseSettings();
 
     UFUNCTION()
     void ShowInventory();
