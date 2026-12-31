@@ -682,11 +682,19 @@ void UEclipseMobileHUD::ShowSettings()
 {
     const FText LanguageName = UEclipseLocalizationLibrary::GetLanguageDisplayName(
         UEclipseLocalizationLibrary::GetLanguageCode());
-    SetMenuDetail(FString::Printf(TEXT("%s: %s\n\n%s"),
+    const UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+    const int32 Quality = Settings ? FMath::Clamp(Settings->GetOverallScalabilityLevel(), 0, 3) : 1;
+    const FName QualityKey = Quality == 0 ? FName(TEXT("low"))
+        : Quality == 1 ? FName(TEXT("medium"))
+        : Quality == 2 ? FName(TEXT("high")) : FName(TEXT("epic"));
+    SetMenuDetail(FString::Printf(TEXT("%s: %s\n%s: %s\n%s: %d%%\n\n%s"),
         *UEclipseLocalizationLibrary::Localize(TEXT("language")).ToString(),
         *LanguageName.ToString(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("graphics_quality")).ToString(),
+        *UEclipseLocalizationLibrary::Localize(QualityKey).ToString(),
+        *UEclipseLocalizationLibrary::Localize(TEXT("camera_sensitivity")).ToString(),
+        FMath::RoundToInt(UEclipseLocalizationLibrary::GetLookSensitivity() * 100.0f),
         *UEclipseLocalizationLibrary::Localize(TEXT("settings_pending")).ToString()));
-    if (LanguageButton) LanguageButton->SetVisibility(ESlateVisibility::Visible);
 }
 
 void UEclipseMobileHUD::CycleLanguage()
