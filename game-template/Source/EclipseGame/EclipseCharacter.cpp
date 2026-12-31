@@ -9,6 +9,9 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/InputComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -34,6 +37,30 @@ AEclipseCharacter::AEclipseCharacter()
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 520.0f, 0.0f);
     GetCharacterMovement()->MaxWalkSpeed = 420.0f;
     GetCharacterMovement()->BrakingDecelerationWalking = 1800.0f;
+
+    // Temporary readable third-person placeholder until authored character assets are added.
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    const auto AddVisualPart = [this](const FName Name, UStaticMesh* Mesh, const FVector& Location, const FVector& Scale)
+    {
+        UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Part->SetupAttachment(GetRootComponent());
+        Part->SetStaticMesh(Mesh);
+        Part->SetRelativeLocation(Location);
+        Part->SetRelativeScale3D(Scale);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetCastShadow(true);
+    };
+    if (CubeAsset.Succeeded())
+    {
+        AddVisualPart(TEXT("PlaceholderTorso"), CubeAsset.Object, FVector(0, 0, 8), FVector(0.34f, 0.24f, 0.48f));
+        AddVisualPart(TEXT("PlaceholderLeftArm"), CubeAsset.Object, FVector(0, -38, 4), FVector(0.16f, 0.15f, 0.42f));
+        AddVisualPart(TEXT("PlaceholderRightArm"), CubeAsset.Object, FVector(0, 38, 4), FVector(0.16f, 0.15f, 0.42f));
+        AddVisualPart(TEXT("PlaceholderLeftLeg"), CubeAsset.Object, FVector(0, -17, -52), FVector(0.17f, 0.17f, 0.42f));
+        AddVisualPart(TEXT("PlaceholderRightLeg"), CubeAsset.Object, FVector(0, 17, -52), FVector(0.17f, 0.17f, 0.42f));
+    }
+    if (SphereAsset.Succeeded())
+        AddVisualPart(TEXT("PlaceholderHead"), SphereAsset.Object, FVector(0, 0, 62), FVector(0.22f, 0.22f, 0.25f));
 }
 
 void AEclipseCharacter::BeginPlay()
