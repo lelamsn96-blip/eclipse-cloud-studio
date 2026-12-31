@@ -1,0 +1,45 @@
+name: Unreal project preflight
+
+on:
+  push:
+    branches: ["experiment/unreal-5.8"]
+    paths:
+      - "game-template/**"
+      - "scripts/unreal_preflight.py"
+      - ".github/workflows/unreal-project-preflight.yml"
+  pull_request:
+    branches: ["experiment/unreal-5.8"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unreal-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  project-preflight:
+    name: Validate Unreal project structure (no engine build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Validate Unreal project descriptor and module layout
+        run: python scripts/unreal_preflight.py
+
+      - name: Run repository unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Record engine-build boundary
+        run: |
+          {
+            echo "### Unreal engine build"
+            echo "- Project preflight: completed"
+            echo "- UnrealBuildTool compile: not run (UE 5.8 is not installed on this runner)"
+            echo "- Editor launch / map validation: not run"
+            echo "- Android cook / package / device test: not run"
+          } >> "$GITHUB_STEP_SUMMARY"
