@@ -48,21 +48,21 @@ void AEclipseGameMode::BuildRuntimeTestArena()
     };
 
     // Temporary greybox arena: 30m x 30m floor, perimeter walls and combat pillars.
-    SpawnBlock(FVector(0, 0, -60), FVector(30, 30, 1));
+    SpawnBlock(FVector(0, 0, -146), FVector(30, 30, 1));
     SpawnBlock(FVector(0, 1500, 180), FVector(30, 1, 4));
     SpawnBlock(FVector(0, -1500, 180), FVector(30, 1, 4));
     SpawnBlock(FVector(1500, 0, 180), FVector(1, 30, 4));
     SpawnBlock(FVector(-1500, 0, 180), FVector(1, 30, 4));
 
-    SpawnBlock(FVector(550, 450, 100), FVector(1.2f, 1.2f, 2));
-    SpawnBlock(FVector(-550, 450, 100), FVector(1.2f, 1.2f, 2));
-    SpawnBlock(FVector(550, -450, 100), FVector(1.2f, 1.2f, 2));
-    SpawnBlock(FVector(-550, -450, 100), FVector(1.2f, 1.2f, 2));
+    SpawnBlock(FVector(550, 450, 4), FVector(1.2f, 1.2f, 2));
+    SpawnBlock(FVector(-550, 450, 4), FVector(1.2f, 1.2f, 2));
+    SpawnBlock(FVector(550, -450, 4), FVector(1.2f, 1.2f, 2));
+    SpawnBlock(FVector(-550, -450, 4), FVector(1.2f, 1.2f, 2));
 
     // One visible AI opponent for the first combat test.
     World->SpawnActor<AEclipseEnemyBase>(
         AEclipseEnemyBase::StaticClass(),
-        FVector(720.0f, 0.0f, 100.0f),
+        FVector(720.0f, 0.0f, 0.0f),
         FRotator(0.0f, 180.0f, 0.0f));
 
     if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>())
