@@ -617,10 +617,10 @@ int32 AEclipseCharacter::GetEquippedAttackBonus() const
 
 FString AEclipseCharacter::GetInventoryDescription() const
 {
-    FString Result = UEclipseLocalizationLibrary::Localize(TEXT("inventory_title")).ToString() + TEXT("\\n");
+    FString Result = UEclipseLocalizationLibrary::Localize(TEXT("inventory_title")).ToString() + TEXT("\n");
     for (const FEclipseItem& Item : Inventory)
     {
-        Result += FString::Printf(TEXT("%s  x%d\\n%s: %d | %s: %.1f\\n%s\\n\\n"),
+        Result += FString::Printf(TEXT("%s  x%d\n%s: %d | %s: %.1f\n%s\n\n"),
             *Item.DisplayName.ToString(), Item.Quantity,
             *UEclipseLocalizationLibrary::Localize(TEXT("rarity")).ToString(),
             static_cast<int32>(Item.Rarity),
@@ -635,7 +635,7 @@ FString AEclipseCharacter::GetEquipmentDescription() const
     const FEclipseItem* Weapon = FindInventoryItem(EquippedWeaponId);
     const FEclipseItem* Armor = FindInventoryItem(EquippedArmorId);
     const FEclipseItem* Relic = FindInventoryItem(EquippedRelicId);
-    return FString::Printf(TEXT("%s: %s\\n%s: %s\\n%s: %s\\n%s: +%d\\n%s: +%d\\n%s: %.1f"),
+    return FString::Printf(TEXT("%s: %s\n%s: %s\n%s: %s\n%s: +%d\n%s: +%d\n%s: %.1f"),
         *UEclipseLocalizationLibrary::Localize(TEXT("weapon")).ToString(),
         Weapon ? *FString::Printf(TEXT("%s +%d"), *Weapon->DisplayName.ToString(), Weapon->UpgradeLevel) : *UEclipseLocalizationLibrary::Localize(TEXT("none")).ToString(),
         *UEclipseLocalizationLibrary::Localize(TEXT("armor")).ToString(),
@@ -696,7 +696,7 @@ void AEclipseCharacter::AddEchoes(int32 Amount)
 
 FString AEclipseCharacter::GetStatusDescription() const
 {
-    return FString::Printf(TEXT("%s: %d\\n%s: %d / %d\\n%s: %d\\n%s: %.0f / %.0f\\n%s: %.0f / %.0f\\n%s: %d\\n%s: %d"),
+    return FString::Printf(TEXT("%s: %d\n%s: %d / %d\n%s: %d\n%s: %.0f / %.0f\n%s: %.0f / %.0f\n%s: %d\n%s: %d"),
         *UEclipseLocalizationLibrary::Localize(TEXT("level")).ToString(), CharacterLevel,
         *UEclipseLocalizationLibrary::Localize(TEXT("experience")).ToString(), CurrentExperience, ExperienceToNextLevel,
         *UEclipseLocalizationLibrary::Localize(TEXT("echoes")).ToString(), Echoes,
