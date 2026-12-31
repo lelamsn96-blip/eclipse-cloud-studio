@@ -12,10 +12,19 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "EngineUtils.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 
 AEclipseEnemyBase::AEclipseEnemyBase()
 {
     PrimaryActorTick.bCanEverTick = true;
+    PrototypeBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PrototypeBody"));
+    PrototypeBody->SetupAttachment(RootComponent);
+    PrototypeBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PrototypeBody->SetRelativeLocation(FVector(0.0f, 0.0f, -8.0f));
+    PrototypeBody->SetRelativeScale3D(FVector(0.55f, 0.42f, 0.9f));
+    if (UStaticMesh* BodyMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+        PrototypeBody->SetStaticMesh(BodyMesh);
     Tags.AddUnique(FName("Enemy"));
     AIControllerClass = AAIController::StaticClass();
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
