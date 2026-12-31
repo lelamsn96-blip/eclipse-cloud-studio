@@ -108,6 +108,9 @@ jobs:
           project = json.loads((root / "EclipseGame.uproject").read_text(encoding="utf-8"))
           assert project["EngineAssociation"] == "5.8"
           assert any(m["Name"] == "EclipseGame" for m in project["Modules"])
+          engine_ini = (root / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
+          assert "EditorStartupMap=/Engine/Maps/Entry" in engine_ini
+          assert "GameDefaultMap=/Engine/Maps/Entry" in engine_ini
           for rel in [
               "Config/DefaultEngine.ini",
               "Config/DefaultInput.ini",
