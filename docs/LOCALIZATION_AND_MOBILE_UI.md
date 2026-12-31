@@ -11,6 +11,7 @@ The native `UEclipseMobileHUD` now provides these touch-first gameplay elements:
 - A dark translucent touch-control treatment with warm, high-contrast labels.
 - Pause/menu panel with inventory, equipment, character status, world map, and settings entries.
 - Existing world map with persistent discovered regions, landmarks, rest points, bosses, gates, and shortcuts. The discovered-region counter reports the number of region actors actually placed in the level; it no longer substitutes a placeholder minimum.
+- The player marker now rotates through eight directional arrow glyphs to show the character's current facing direction while the map is open.
 
 The action buttons use a dark translucent treatment with warm text. Button dimensions and the fixed map/menu canvas still need responsive safe-area review on several Android aspect ratios.
 
