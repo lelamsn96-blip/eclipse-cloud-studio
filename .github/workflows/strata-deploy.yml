@@ -1,0 +1,33 @@
+name: Deploy ECLIPSE to SimplyStream
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Unreal project
+        uses: actions/checkout@v4
+        with:
+          ref: unreal-5.8-test
+
+      - name: Install Strata CLI
+        run: curl -fsSL https://api.stratavcs.com/v1/cli/install.sh | sh
+
+      - name: Send ECLIPSE to Strata
+        working-directory: game-template
+        env:
+          STRATA_TOKEN: ${{ secrets.STRATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STRATA_TOKEN:-}" ]; then
+            echo "::error::Missing STRATA_TOKEN repository secret."
+            exit 1
+          fi
+          strata init --repo eclipse
+          strata commit -m "ECLIPSE Unreal 5.8 initial cloud build"
+          strata push
