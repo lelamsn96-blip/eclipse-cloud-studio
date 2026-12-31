@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Components/StaticMeshComponent.h"
 #include "EclipseCharacter.h"
 #include "Perception/AIPerceptionTypes.h"
 #include "EclipseEnemyBase.generated.h"
@@ -40,6 +41,12 @@ class ECLIPSEGAME_API AEclipseEnemyBase : public ACharacter
 
 public:
     AEclipseEnemyBase();
+
+protected:
+    UPROPERTY(VisibleAnywhere, Category = "ECLIPSE|Visual")
+    TObjectPtr<UStaticMeshComponent> PrototypeBody;
+
+public:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void Tick(float DeltaSeconds) override;
