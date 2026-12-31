@@ -17,6 +17,7 @@ AEclipseWorldBuilder::AEclipseWorldBuilder()
 {
     PrimaryActorTick.bCanEverTick = false;
     USceneComponent* SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
+    SceneRoot->SetMobility(EComponentMobility::Static);
     RootComponent = SceneRoot;
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
