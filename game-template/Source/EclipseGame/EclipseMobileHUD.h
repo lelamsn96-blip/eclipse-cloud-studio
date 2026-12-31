@@ -80,6 +80,12 @@ private:
     TObjectPtr<UTextBlock> GraphicsButtonLabel;
 
     UPROPERTY()
+    TObjectPtr<UButton> SensitivityButton;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> SensitivityButtonLabel;
+
+    UPROPERTY()
     TObjectPtr<UWidget> MenuPanel;
 
     UPROPERTY()
@@ -159,6 +165,9 @@ private:
 
     UFUNCTION()
     void CycleGraphicsQuality();
+
+    UFUNCTION()
+    void CycleLookSensitivity();
 
     void ApplyLocalization();
     void SetMenuDetail(const FString& Detail);
