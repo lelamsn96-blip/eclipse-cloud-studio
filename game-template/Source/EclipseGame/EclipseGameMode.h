@@ -12,4 +12,7 @@ class ECLIPSEGAME_API AEclipseGameMode : public AGameModeBase
 public:
     AEclipseGameMode();
     virtual void BeginPlay() override;
+
+private:
+    void BuildRuntimeTestArena();
 };
