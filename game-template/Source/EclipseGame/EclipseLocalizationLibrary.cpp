@@ -4,6 +4,10 @@
 
 namespace
 {
+    FName GCachedLanguageCode = NAME_None;
+    bool bLanguageCacheInitialized = false;
+    float GCachedLookSensitivity = -1.0f;
+
     UEclipseSaveGame* LoadLocalizationSave()
     {
         if (!UGameplayStatics::DoesSaveGameExist(TEXT("EclipseSaveSlot"), 0)) return nullptr;
@@ -68,7 +72,7 @@ namespace
             {TEXT("medium"), MakeRow(TEXT("MEDIUM"), TEXT("متوسط"), TEXT("MEDIO"), TEXT("MOYEN"), TEXT("MITTEL"), TEXT("ORTA"), TEXT("MÉDIO"), TEXT("MEDIO"), TEXT("СРЕДНЕЕ"), TEXT("中"), TEXT("中"), TEXT("중간"))},
             {TEXT("high"), MakeRow(TEXT("HIGH"), TEXT("عالٍ"), TEXT("ALTO"), TEXT("ÉLEVÉ"), TEXT("HOCH"), TEXT("YÜKSEK"), TEXT("ALTO"), TEXT("ALTO"), TEXT("ВЫСОКОЕ"), TEXT("高"), TEXT("高"), TEXT("높음"))},
             {TEXT("epic"), MakeRow(TEXT("EPIC"), TEXT("فائق"), TEXT("ÉPICO"), TEXT("ÉPIQUE"), TEXT("EPISCH"), TEXT("DESTANSI"), TEXT("ÉPICO"), TEXT("EPICO"), TEXT("ЭПИЧЕСКОЕ"), TEXT("最高"), TEXT("史诗"), TEXT("에픽"))},
-            {TEXT("camera_sensitivity"), MakeRow(TEXT("CAMERA SENSITIVITY"), TEXT("حساسية الكاميرا"), TEXT("SENSIBILIDAD DE CÁMARA"), TEXT("SENSIBILITÉ DE LA CAMÉRA"), TEXT("KAMEREMPfindLICHKEIT"), TEXT("KAMERA HASSASİYETİ"), TEXT("SENSIBILIDADE DA CÂMERA"), TEXT("SENSIBILITÀ TELECAMERA"), TEXT("ЧУВСТВИТЕЛЬНОСТЬ КАМЕРЫ"), TEXT("カメラ感度"), TEXT("镜头灵敏度"), TEXT("카메라 감도"))},
+            {TEXT("camera_sensitivity"), MakeRow(TEXT("CAMERA SENSITIVITY"), TEXT("حساسية الكاميرا"), TEXT("SENSIBILIDAD DE CÁMARA"), TEXT("SENSIBILITÉ DE LA CAMÉRA"), TEXT("KAMERASEMPFINDLICHKEIT"), TEXT("KAMERA HASSASİYETİ"), TEXT("SENSIBILIDADE DA CÂMERA"), TEXT("SENSIBILITÀ TELECAMERA"), TEXT("ЧУВСТВИТЕЛЬНОСТЬ КАМЕРЫ"), TEXT("カメラ感度"), TEXT("镜头灵敏度"), TEXT("카메라 감도"))},
             {TEXT("location"), MakeRow(TEXT("LOCATION"), TEXT("موقع"), TEXT("UBICACIÓN"), TEXT("LIEU"), TEXT("ORT"), TEXT("KONUM"), TEXT("LOCAL"), TEXT("POSIZIONE"), TEXT("МЕСТО"), TEXT("場所"), TEXT("地点"), TEXT("위치"))},
             {TEXT("region"), MakeRow(TEXT("REGION"), TEXT("منطقة"), TEXT("REGIÓN"), TEXT("RÉGION"), TEXT("REGION"), TEXT("BÖLGE"), TEXT("REGIÃO"), TEXT("REGIONE"), TEXT("ОБЛАСТЬ"), TEXT("地域"), TEXT("区域"), TEXT("지역"))},
             {TEXT("landmark"), MakeRow(TEXT("LANDMARK"), TEXT("معلم"), TEXT("HITO"), TEXT("REPÈRE"), TEXT("WAHRZEICHEN"), TEXT("YAPI"), TEXT("MARCO"), TEXT("PUNTO DI RIFERIMENTO"), TEXT("ОРИЕНТИР"), TEXT("目印"), TEXT("地标"), TEXT("랜드마크"))},
@@ -76,7 +80,7 @@ namespace
             {TEXT("boss"), MakeRow(TEXT("BOSS"), TEXT("زعيم"), TEXT("JEFE"), TEXT("BOSS"), TEXT("BOSS"), TEXT("BOSS"), TEXT("CHEFE"), TEXT("BOSS"), TEXT("БОСС"), TEXT("ボス"), TEXT("首领"), TEXT("보스"))},
             {TEXT("gate"), MakeRow(TEXT("GATE"), TEXT("بوابة"), TEXT("PUERTA"), TEXT("PORTE"), TEXT("TOR"), TEXT("KAPI"), TEXT("PORTÃO"), TEXT("PORTA"), TEXT("ВОРОТА"), TEXT("門"), TEXT("大门"), TEXT("관문"))},
             {TEXT("shortcut"), MakeRow(TEXT("SHORTCUT"), TEXT("طريق مختصر"), TEXT("ATAJO"), TEXT("RACCOURCI"), TEXT("ABKÜRZUNG"), TEXT("KISAYOL"), TEXT("ATALHO"), TEXT("SCORCIATOIA"), TEXT("СОКРАЩЕНИЕ"), TEXT("近道"), TEXT("捷径"), TEXT("지름길"))},
-            {TEXT("settings_pending"), MakeRow(TEXT("Graphics, audio and touch controls are separate settings pages in development."), TEXT("إعدادات الرسومات والصوت والتحكم باللمس قيد التطوير."), TEXT("Los ajustes gráficos, de audio y táctiles están en desarrollo."), TEXT("Les réglages graphiques, audio et tactiles sont en développement."), TEXT("Grafik-, Audio- und Touch-Einstellungen sind in Entwicklung."), TEXT("Grafik, ses ve dokunmatik kontroller geliştiriliyor."), TEXT("As opções gráficas, de áudio e toque estão em desenvolvimento."), TEXT("Le impostazioni grafiche, audio e touch sono in sviluppo."), TEXT("Настройки графики, звука и сенсорного управления в разработке."), TEXT("画質・音声・タッチ操作の設定は開発中です。"), TEXT("画面、音频和触控设置正在开发中。"), TEXT("그래픽, 오디오 및 터치 설정은 개발 중입니다."))},
+            {TEXT("settings_pending"), MakeRow(TEXT("Audio and advanced touch settings are still in development."), TEXT("إعدادات الصوت والتحكم المتقدم باللمس قيد التطوير."), TEXT("Los ajustes de audio y controles táctiles avanzados están en desarrollo."), TEXT("Les réglages audio et tactiles avancés sont en développement."), TEXT("Audio- und erweiterte Touch-Einstellungen sind in Entwicklung."), TEXT("Ses ve gelişmiş dokunmatik ayarları geliştiriliyor."), TEXT("As opções de áudio e controles táteis avançados estão em desenvolvimento."), TEXT("Le impostazioni audio e touch avanzate sono in sviluppo."), TEXT("Настройки звука и расширенного сенсорного управления в разработке."), TEXT("音声と高度なタッチ操作の設定は開発中です。"), TEXT("音频和高级触控设置仍在开发中。"), TEXT("오디오 및 고급 터치 설정은 개발 중입니다."))},
             {TEXT("inventory_title"), MakeRow(TEXT("INVENTORY"), TEXT("الحقيبة"), TEXT("INVENTARIO"), TEXT("INVENTAIRE"), TEXT("INVENTAR"), TEXT("ENVANTER"), TEXT("INVENTÁRIO"), TEXT("INVENTARIO"), TEXT("ИНВЕНТАРЬ"), TEXT("所持品"), TEXT("物品栏"), TEXT("인벤토리"))},
             {TEXT("rarity"), MakeRow(TEXT("RARITY"), TEXT("الندرة"), TEXT("RAREZA"), TEXT("RARETÉ"), TEXT("SELTENHEIT"), TEXT("NADİRLİK"), TEXT("RARIDADE"), TEXT("RARITÀ"), TEXT("РЕДКОСТЬ"), TEXT("レア度"), TEXT("稀有度"), TEXT("희귀도"))},
             {TEXT("weight"), MakeRow(TEXT("WEIGHT"), TEXT("الوزن"), TEXT("PESO"), TEXT("POIDS"), TEXT("GEWICHT"), TEXT("AĞIRLIK"), TEXT("PESO"), TEXT("PESO"), TEXT("ВЕС"), TEXT("重量"), TEXT("重量"), TEXT("무게"))},
@@ -98,8 +102,12 @@ namespace
 
 float UEclipseLocalizationLibrary::GetLookSensitivity()
 {
-    const UEclipseSaveGame* Save = LoadLocalizationSave();
-    return Save ? FMath::Clamp(Save->SavedLookSensitivity, 0.5f, 2.0f) : 1.0f;
+    if (GCachedLookSensitivity < 0.0f)
+    {
+        const UEclipseSaveGame* Save = LoadLocalizationSave();
+        GCachedLookSensitivity = Save ? FMath::Clamp(Save->SavedLookSensitivity, 0.5f, 2.0f) : 1.0f;
+    }
+    return GCachedLookSensitivity;
 }
 
 bool UEclipseLocalizationLibrary::SetLookSensitivity(float Sensitivity)
@@ -108,14 +116,21 @@ bool UEclipseLocalizationLibrary::SetLookSensitivity(float Sensitivity)
     if (!Save) Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
     if (!Save) return false;
     Save->SavedLookSensitivity = FMath::Clamp(Sensitivity, 0.5f, 2.0f);
-    return UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+    const bool bSaved = UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+    if (bSaved) GCachedLookSensitivity = Save->SavedLookSensitivity;
+    return bSaved;
 }
 
 FName UEclipseLocalizationLibrary::GetLanguageCode()
 {
-    if (const UEclipseSaveGame* Save = LoadLocalizationSave())
-        if (SupportedLanguages().Contains(Save->SavedLanguageCode)) return Save->SavedLanguageCode;
-    return TEXT("en");
+    if (!bLanguageCacheInitialized)
+    {
+        const UEclipseSaveGame* Save = LoadLocalizationSave();
+        GCachedLanguageCode = Save && SupportedLanguages().Contains(Save->SavedLanguageCode)
+            ? Save->SavedLanguageCode : FName(TEXT("en"));
+        bLanguageCacheInitialized = true;
+    }
+    return GCachedLanguageCode;
 }
 
 bool UEclipseLocalizationLibrary::SetLanguageCode(FName LanguageCode)
@@ -125,7 +140,13 @@ bool UEclipseLocalizationLibrary::SetLanguageCode(FName LanguageCode)
     if (!Save) Save = Cast<UEclipseSaveGame>(UGameplayStatics::CreateSaveGameObject(UEclipseSaveGame::StaticClass()));
     if (!Save) return false;
     Save->SavedLanguageCode = LanguageCode;
-    return UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+    const bool bSaved = UGameplayStatics::SaveGameToSlot(Save, TEXT("EclipseSaveSlot"), 0);
+    if (bSaved)
+    {
+        GCachedLanguageCode = LanguageCode;
+        bLanguageCacheInitialized = true;
+    }
+    return bSaved;
 }
 
 TArray<FName> UEclipseLocalizationLibrary::GetSupportedLanguageCodes()
