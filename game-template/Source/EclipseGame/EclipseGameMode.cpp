@@ -1,5 +1,6 @@
 #include "EclipseGameMode.h"
 #include "EclipseCharacter.h"
+#include "EclipseEnemyBase.h"
 #include "EclipseMobileHUD.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/StaticMesh.h"
@@ -57,6 +58,12 @@ void AEclipseGameMode::BuildRuntimeTestArena()
     SpawnBlock(FVector(-550, 450, 100), FVector(1.2f, 1.2f, 2));
     SpawnBlock(FVector(550, -450, 100), FVector(1.2f, 1.2f, 2));
     SpawnBlock(FVector(-550, -450, 100), FVector(1.2f, 1.2f, 2));
+
+    // One visible AI opponent for the first combat test.
+    World->SpawnActor<AEclipseEnemyBase>(
+        AEclipseEnemyBase::StaticClass(),
+        FVector(720.0f, 0.0f, 100.0f),
+        FRotator(0.0f, 180.0f, 0.0f));
 
     if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>())
     {
