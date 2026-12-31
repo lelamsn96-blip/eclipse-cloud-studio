@@ -18,6 +18,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Math/RotationMatrix.h"
+#include "Engine/Engine.h"
+#include "GameFramework/GameUserSettings.h"
 
 void UEclipseMobileHUD::NativeConstruct()
 {
@@ -207,6 +209,13 @@ void UEclipseMobileHUD::NativeConstruct()
     if (UVerticalBoxSlot* LanguageSlot = MenuContent->AddChildToVerticalBox(LanguageButton))
         LanguageSlot->SetPadding(FMargin(0.0f, 5.0f));
     LanguageButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::CycleLanguage);
+
+    GraphicsButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("GraphicsButton"));
+    GraphicsButtonLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("GraphicsButton_Label"));
+    GraphicsButton->AddChild(GraphicsButtonLabel);
+    if (UVerticalBoxSlot* GraphicsSlot = MenuContent->AddChildToVerticalBox(GraphicsButton))
+        GraphicsSlot->SetPadding(FMargin(0.0f, 5.0f));
+    GraphicsButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::CycleGraphicsQuality);
 
     CloseMenuButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseMenuButton"));
     UTextBlock* CloseLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseMenuLabel"));
@@ -650,6 +659,19 @@ void UEclipseMobileHUD::CycleLanguage()
     }
 }
 
+void UEclipseMobileHUD::CycleGraphicsQuality()
+{
+    if (!GEngine) return;
+    UGameUserSettings* Settings = GEngine->GetGameUserSettings();
+    if (!Settings) return;
+    const int32 NextQuality = (Settings->GetOverallScalabilityLevel() + 1) % 4;
+    Settings->SetOverallScalabilityLevel(NextQuality);
+    Settings->ApplySettings(false);
+    Settings->SaveSettings();
+    ApplyLocalization();
+    ShowSettings();
+}
+
 void UEclipseMobileHUD::ApplyLocalization()
 {
     auto SetTextByName = [this](const FName WidgetName, const FName Key)
@@ -684,6 +706,18 @@ void UEclipseMobileHUD::ApplyLocalization()
             FText::FromString(TEXT("{0}: {1}")),
             UEclipseLocalizationLibrary::Localize(TEXT("language")),
             UEclipseLocalizationLibrary::GetLanguageDisplayName(UEclipseLocalizationLibrary::GetLanguageCode())));
+    if (GraphicsButtonLabel)
+    {
+        const UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+        const int32 Quality = Settings ? FMath::Clamp(Settings->GetOverallScalabilityLevel(), 0, 3) : 1;
+        const FName QualityKey = Quality == 0 ? FName(TEXT("low"))
+            : Quality == 1 ? FName(TEXT("medium"))
+            : Quality == 2 ? FName(TEXT("high")) : FName(TEXT("epic"));
+        GraphicsButtonLabel->SetText(FText::Format(
+            FText::FromString(TEXT("{0}: {1}")),
+            UEclipseLocalizationLibrary::Localize(TEXT("graphics_quality")),
+            UEclipseLocalizationLibrary::Localize(QualityKey)));
+    }
 
     const bool bArabic = UEclipseLocalizationLibrary::GetLanguageCode() == FName(TEXT("ar"));
     const ETextJustify::Type FlowJustification = bArabic ? ETextJustify::Right : ETextJustify::Left;
