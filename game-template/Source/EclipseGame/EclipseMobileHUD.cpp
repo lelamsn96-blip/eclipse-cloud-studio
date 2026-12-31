@@ -111,6 +111,17 @@ void UEclipseMobileHUD::NativeConstruct()
     }
     StatusEffectText->SetVisibility(ESlateVisibility::Collapsed);
 
+    CompassText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CompassText"));
+    CompassText->SetText(FText::FromString(TEXT("N  |  000°")));
+    CompassText->SetJustification(ETextJustify::Center);
+    if (UCanvasPanelSlot* CompassSlot = RootCanvas->AddChildToCanvas(CompassText))
+    {
+        CompassSlot->SetAnchors(FAnchors(0.5f, 0.025f, 0.5f, 0.025f));
+        CompassSlot->SetAlignment(FVector2D(0.5f, 0.0f));
+        CompassSlot->SetPosition(FVector2D(0.0f, 0.0f));
+        CompassSlot->SetSize(FVector2D(180.0f, 28.0f));
+    }
+
     StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("StaminaBar"));
     StaminaBar->SetPercent(1.0f);
     StaminaBar->SetFillColorAndOpacity(FLinearColor(0.72f, 0.58f, 0.24f, 1.0f));
@@ -126,6 +137,11 @@ void UEclipseMobileHUD::NativeConstruct()
         UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), Name);
         UTextBlock* Text = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(*(Name.ToString() + TEXT("_Text"))));
         Text->SetText(FText::FromString(Caption));
+        FSlateFontInfo ActionFont = Text->GetFont();
+        ActionFont.Size = 15;
+        Text->SetFont(ActionFont);
+        Text->SetColorAndOpacity(FSlateColor(FLinearColor(0.90f, 0.86f, 0.73f, 1.0f)));
+        Button->SetBackgroundColor(FLinearColor(0.035f, 0.045f, 0.060f, 0.92f));
         Button->AddChild(Text);
         if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(Button))
         {
@@ -184,6 +200,11 @@ void UEclipseMobileHUD::NativeConstruct()
         UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), Name);
         UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), FName(*(Name.ToString() + TEXT("_Label"))));
         Label->SetText(FText::FromString(Caption));
+        FSlateFontInfo MenuFont = Label->GetFont();
+        MenuFont.Size = 16;
+        Label->SetFont(MenuFont);
+        Label->SetColorAndOpacity(FSlateColor(FLinearColor(0.88f, 0.83f, 0.69f, 1.0f)));
+        Button->SetBackgroundColor(FLinearColor(0.06f, 0.07f, 0.085f, 0.96f));
         Button->AddChild(Label);
         if (UVerticalBoxSlot* Slot = MenuContent->AddChildToVerticalBox(Button))
         {
@@ -318,6 +339,20 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
                     TEXT("%s  |  X %.0f   Y %.0f"),
                     *UEclipseLocalizationLibrary::Localize(TEXT("current_position")).ToString(),
                     WorldLocation.X, WorldLocation.Y)));
+        }
+    }
+    if (const APawn* CompassPawn = GetOwningPlayerPawn())
+    {
+        if (CompassText)
+        {
+            static const TCHAR* Directions[] = {
+                TEXT("N"), TEXT("NE"), TEXT("E"), TEXT("SE"),
+                TEXT("S"), TEXT("SW"), TEXT("W"), TEXT("NW")
+            };
+            const float Yaw = FMath::Fmod(CompassPawn->GetActorRotation().Yaw + 360.0f, 360.0f);
+            const int32 DirectionIndex = FMath::RoundToInt(Yaw / 45.0f) % 8;
+            CompassText->SetText(FText::FromString(FString::Printf(
+                TEXT("%s  |  %03.0f°"), Directions[DirectionIndex], Yaw)));
         }
     }
     if (const AEclipseCharacter* Character = Cast<AEclipseCharacter>(GetOwningPlayerPawn()))
