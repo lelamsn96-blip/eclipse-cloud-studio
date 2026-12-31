@@ -3,6 +3,8 @@
 #include "EclipseEnemyBase.h"
 
 #include "Camera/CameraComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -16,6 +18,13 @@
 AEclipseCharacter::AEclipseCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+    PrototypeBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PrototypeBody"));
+    PrototypeBody->SetupAttachment(RootComponent);
+    PrototypeBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PrototypeBody->SetRelativeLocation(FVector(0.0f, 0.0f, -8.0f));
+    PrototypeBody->SetRelativeScale3D(FVector(0.48f, 0.34f, 0.82f));
+    if (UStaticMesh* BodyMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+        PrototypeBody->SetStaticMesh(BodyMesh);
     CheckpointTransform = FTransform::Identity;
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
