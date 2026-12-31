@@ -20,10 +20,11 @@ This is a **source scaffold**, not a compiled or editor-verified Unreal project.
 8. Package an APK and test it on a physical Android device.
 
 ## Current limitations
-- No map, character mesh, animation, input mapping assets, UI, combat, enemies, bosses, or world art are included yet.
+- A temporary runtime greybox arena is spawned in C++ at game start (floor, perimeter walls, pillars, directional light). It is not a saved `.umap` asset.
+- No character mesh, animation, authored input mapping assets, enemy meshes, boss assets, or world art are included yet.
 - Android SDK/NDK signing and packaging have not been run.
 - This scaffold has not been compiled by Unreal and is not evidence of engine compatibility.
 - Do not store signing keys, credentials, or private tokens in this repository.
 
 ## Next implementation milestone
-Create the first test map and third-person character, then add touch movement/camera controls, stamina, lock-on, dodge, and one test enemy in small independently testable steps.
+Replace the temporary runtime greybox with a saved Unreal level, then add a visible third-person character mesh, touch movement/camera controls, and one test enemy in small independently testable steps.
