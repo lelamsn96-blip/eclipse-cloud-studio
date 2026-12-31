@@ -71,6 +71,12 @@ private:
     TObjectPtr<UTextBlock> LanguageButtonLabel;
 
     UPROPERTY()
+    TObjectPtr<UButton> GraphicsButton;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> GraphicsButtonLabel;
+
+    UPROPERTY()
     TObjectPtr<UWidget> MenuPanel;
 
     UPROPERTY()
@@ -147,6 +153,9 @@ private:
 
     UFUNCTION()
     void CycleLanguage();
+
+    UFUNCTION()
+    void CycleGraphicsQuality();
 
     void ApplyLocalization();
     void SetMenuDetail(const FString& Detail);
