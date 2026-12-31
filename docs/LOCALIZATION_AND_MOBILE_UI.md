@@ -8,6 +8,7 @@ The native `UEclipseMobileHUD` now provides these touch-first gameplay elements:
 - Boss title, health bar, phase display, and attack-warning countdown.
 - Dodge, target lock, light attack, heavy attack, parry, guard, and flask controls.
 - A live eight-direction compass with heading in degrees.
+- A dark translucent touch-control treatment with warm, high-contrast labels.
 - Pause/menu panel with inventory, equipment, character status, world map, and settings entries.
 - Existing world map with persistent discovered regions, landmarks, rest points, bosses, gates, and shortcuts.
 
@@ -39,7 +40,7 @@ Translated interface areas include combat controls, health/stamina labels, menu 
 ## Settings
 
 - **Graphics quality:** cycles Low, Medium, High, and Epic through `UGameUserSettings`, applies the new scalability preset, and saves the engine setting.
-- **Camera sensitivity:** cycles 75%, 100%, 125%, and 150%; the value is saved in `EclipseSaveSlot` and applied to yaw/pitch look input.
+- **Camera sensitivity:** cycles 75%, 100%, 125%, and 150%; the value is saved in `EclipseSaveSlot`, cached to avoid per-frame save reads, and applied to yaw/pitch look input.
 - **Language:** cycles the 12 supported languages and persists the selected code.
 
 Audio volume, separate music/effects sliders, remapping, vibration, UI scale, and advanced accessibility options are not implemented yet. They must not be represented as working controls until their runtime systems and settings persistence are added.
