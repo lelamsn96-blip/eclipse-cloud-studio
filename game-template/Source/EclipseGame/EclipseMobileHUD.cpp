@@ -344,7 +344,8 @@ void UEclipseMobileHUD::NativeConstruct()
     // No fictional/unvisited regions are pre-revealed on the prototype map.
 
     MapPlayerMarker = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MapPlayerMarker"));
-    MapPlayerMarker->SetText(FText::FromString(TEXT("◆")));
+    MapPlayerMarker->SetText(FText::FromString(TEXT("↑")));
+    MapPlayerMarker->SetColorAndOpacity(FSlateColor(FLinearColor(0.95f, 0.78f, 0.32f, 1.0f)));
     if (UCanvasPanelSlot* PlayerMarkerSlot = MapCanvas->AddChildToCanvas(MapPlayerMarker))
     {
         PlayerMarkerSlot->SetPosition(FVector2D(270.0f, 185.0f));
@@ -383,6 +384,16 @@ void UEclipseMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
                     TEXT("%s  |  X %.0f   Y %.0f"),
                     *UEclipseLocalizationLibrary::Localize(TEXT("current_position")).ToString(),
                     WorldLocation.X, WorldLocation.Y)));
+            if (MapPlayerMarker)
+            {
+                static const TCHAR* MapArrows[] = {
+                    TEXT("↑"), TEXT("↗"), TEXT("→"), TEXT("↘"),
+                    TEXT("↓"), TEXT("↙"), TEXT("←"), TEXT("↖")
+                };
+                const float MapYaw = FMath::Fmod(MapPawn->GetActorRotation().Yaw + 360.0f, 360.0f);
+                const int32 ArrowIndex = FMath::RoundToInt(MapYaw / 45.0f) % 8;
+                MapPlayerMarker->SetText(FText::FromString(MapArrows[ArrowIndex]));
+            }
         }
     }
     if (const APawn* CompassPawn = GetOwningPlayerPawn())
