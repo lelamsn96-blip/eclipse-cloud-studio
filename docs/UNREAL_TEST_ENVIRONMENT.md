@@ -45,3 +45,36 @@ exist. No free, always-available Unreal 5.8 cloud runner has been verified.
 Do not mark any of these stages as passed until their actual logs and outputs
 are available. Never store signing keys, engine credentials, or provider tokens
 in the repository.
+
+## Candidate cloud validation route: SimplyStream / Strata
+
+A documented alternative is SimplyStream's Strata service:
+
+- It accepts Unreal Engine 5.8 projects and performs the browser build on its
+  own infrastructure, without requiring Unreal Editor on the Android device.
+- A Strata run builds the browser version, publishes it, and checks it on a
+  cloud GPU. Its project pages expose build history and quality captures,
+  including desktop-class and mobile-class graphics checks.
+- The Free plan is listed as $0/month and includes two Strata runs per day
+  (shared queue, one concurrent run), ten GameTS script tests per day, and
+  $10 in trial credits. Extra runs can consume credits; cloud-streaming
+  sessions also consume credits.
+- This is a browser/WebGPU validation path, not a native Android APK build.
+  It may help us validate project startup, visuals, and gameplay in a browser,
+  but it does not replace the Android SDK/NDK packaging and device-test stages.
+
+Official references:
+- https://simplystream.com/docs/getting-started
+- https://simplystream.com/pricing
+- https://simplystream.com/docs/strata
+
+### Activation boundary
+
+This route is not connected to this repository yet. The project owner must
+create/sign in to a SimplyStream account, create or select a Strata project,
+and approve the first project connection. Only after that can we safely
+configure a repository workflow using a user-created Strata token stored as
+a GitHub Actions secret. Never commit the token to source control.
+
+Until the account connection and a successful Strata run are confirmed, this
+remains a documented candidate—not a completed engine test.
