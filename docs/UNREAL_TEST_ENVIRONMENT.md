@@ -78,3 +78,31 @@ a GitHub Actions secret. Never commit the token to source control.
 
 Until the account connection and a successful Strata run are confirmed, this
 remains a documented candidate—not a completed engine test.
+
+## Owner setup checklist for the first Strata connection
+
+The repository is prepared, but the owner must authorize the external service:
+
+1. Open https://app.simplystream.com/ and create/sign in to a Free account.
+2. Create a project for this game and select Unreal Engine 5.8.
+3. Open that project's Agents and integrations page and create an agent token.
+4. Add the token to this GitHub repository as an Actions secret named
+   `STRATA_TOKEN` (Settings → Secrets and variables → Actions → New repository
+   secret). Do not paste it into chat, an issue, a commit, or a source file.
+5. Share only the Strata project name/slug in chat so the workflow can be
+   configured without exposing credentials.
+
+The Free plan currently lists two Strata runs per rolling 24 hours, one at a
+time, with a shared queue. The $10 trial credits are for cloud streaming and
+extra runs; ordinary in-browser play is listed at $0 per minute. Keep cloud
+streaming disabled unless the owner deliberately chooses it.
+
+### Phone compatibility note
+
+A successful Strata GPU check proves the build starts on its test GPUs; it does
+not prove that every Android phone supports WebGPU. After the first build,
+open the play URL in an up-to-date Chrome browser on the target phone. If it
+does not launch, inspect Chrome's WebGPU availability (for example
+`chrome://gpu`) and use the build's mobile-class quality captures to diagnose
+graphics issues. Do not treat the desktop-class pass as proof of Android
+compatibility.
