@@ -40,6 +40,9 @@ private:
     TObjectPtr<UTextBlock> StaminaLabel;
 
     UPROPERTY()
+    TObjectPtr<UTextBlock> CompassText;
+
+    UPROPERTY()
     TObjectPtr<UButton> DodgeButton;
 
     UPROPERTY()
