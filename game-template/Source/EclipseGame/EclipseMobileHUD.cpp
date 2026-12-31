@@ -238,6 +238,13 @@ void UEclipseMobileHUD::NativeConstruct()
         GraphicsSlot->SetPadding(FMargin(0.0f, 5.0f));
     GraphicsButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::CycleGraphicsQuality);
 
+    SensitivityButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("SensitivityButton"));
+    SensitivityButtonLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("SensitivityButton_Label"));
+    SensitivityButton->AddChild(SensitivityButtonLabel);
+    if (UVerticalBoxSlot* SensitivitySlot = MenuContent->AddChildToVerticalBox(SensitivityButton))
+        SensitivitySlot->SetPadding(FMargin(0.0f, 5.0f));
+    SensitivityButton->OnClicked.AddDynamic(this, &UEclipseMobileHUD::CycleLookSensitivity);
+
     CloseMenuButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("CloseMenuButton"));
     UTextBlock* CloseLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("CloseMenuLabel"));
     CloseLabel->SetText(FText::FromString(TEXT("RETURN TO GAME")));
@@ -694,6 +701,18 @@ void UEclipseMobileHUD::CycleLanguage()
     }
 }
 
+void UEclipseMobileHUD::CycleLookSensitivity()
+{
+    const float Current = UEclipseLocalizationLibrary::GetLookSensitivity();
+    const TArray<float> Steps = { 0.75f, 1.0f, 1.25f, 1.5f };
+    int32 Index = 0;
+    for (int32 i = 0; i < Steps.Num(); ++i)
+        if (FMath::IsNearlyEqual(Current, Steps[i], 0.03f)) { Index = i; break; }
+    UEclipseLocalizationLibrary::SetLookSensitivity(Steps[(Index + 1) % Steps.Num()]);
+    ApplyLocalization();
+    ShowSettings();
+}
+
 void UEclipseMobileHUD::CycleGraphicsQuality()
 {
     if (!GEngine) return;
@@ -741,6 +760,11 @@ void UEclipseMobileHUD::ApplyLocalization()
             FText::FromString(TEXT("{0}: {1}")),
             UEclipseLocalizationLibrary::Localize(TEXT("language")),
             UEclipseLocalizationLibrary::GetLanguageDisplayName(UEclipseLocalizationLibrary::GetLanguageCode())));
+    if (SensitivityButtonLabel)
+        SensitivityButtonLabel->SetText(FText::Format(
+            FText::FromString(TEXT("{0}: {1}%")),
+            UEclipseLocalizationLibrary::Localize(TEXT("camera_sensitivity")),
+            FText::AsNumber(FMath::RoundToInt(UEclipseLocalizationLibrary::GetLookSensitivity() * 100.0f))));
     if (GraphicsButtonLabel)
     {
         const UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
