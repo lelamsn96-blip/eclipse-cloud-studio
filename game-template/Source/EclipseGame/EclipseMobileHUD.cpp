@@ -180,7 +180,7 @@ void UEclipseMobileHUD::NativeConstruct()
     {
         PanelSlot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
         PanelSlot->SetAlignment(FVector2D(0.5f, 0.5f));
-        PanelSlot->SetSize(FVector2D(340.0f, 460.0f));
+        PanelSlot->SetSize(FVector2D(340.0f, 600.0f));
     }
     MenuPanel = Panel;
 
