@@ -189,8 +189,17 @@ void AEclipseCharacter::MoveRight(float Value)
         AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
     }
 }
-void AEclipseCharacter::Turn(float Value) { if (!LockedTarget.IsValid()) AddControllerYawInput(Value); }
-void AEclipseCharacter::LookUp(float Value) { if (!LockedTarget.IsValid()) AddControllerPitchInput(Value); }
+void AEclipseCharacter::Turn(float Value)
+{
+    if (!LockedTarget.IsValid())
+        AddControllerYawInput(Value * UEclipseLocalizationLibrary::GetLookSensitivity());
+}
+
+void AEclipseCharacter::LookUp(float Value)
+{
+    if (!LockedTarget.IsValid())
+        AddControllerPitchInput(Value * UEclipseLocalizationLibrary::GetLookSensitivity());
+}
 
 void AEclipseCharacter::Dodge()
 {
